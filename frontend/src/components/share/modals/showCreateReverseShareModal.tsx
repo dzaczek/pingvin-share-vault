@@ -1,4 +1,5 @@
 import {
+  Textarea,
   Button,
   Col,
   Grid,
@@ -95,6 +96,8 @@ const Body = ({
   const form = useForm({
     initialValues: {
       token: generatedToken,
+      description: "",
+      easyUpload: false,
       maxShareSize: userMaxShareSize,
       maxUseCount: 1,
       sendEmailNotification: false,
@@ -179,6 +182,8 @@ const Body = ({
         values.simplified,
         values.publicAccess,
         values.token,
+        values.description.trim() || undefined,
+        values.simplified && values.easyUpload,
       )
       .then(({ token }) => {
         modals.closeAll();
@@ -192,6 +197,11 @@ const Body = ({
     <Group>
       <form onSubmit={onSubmit}>
         <Stack align="stretch">
+          <Textarea
+            label={t("reverse.private")}
+            maxLength={512}
+            {...form.getInputProps("description")}
+          />
           <CustomUrlInput
             form={form}
             fieldName="token"
@@ -304,6 +314,12 @@ const Body = ({
               {...form.getInputProps("sendEmailNotification", {
                 type: "checkbox",
               })}
+            />
+          )}
+          {form.values.simplified && (
+            <Switch
+              label={t("reverse.easy")}
+              {...form.getInputProps("easyUpload", { type: "checkbox" })}
             />
           )}
           {!reverseShareSimpleOnly && (

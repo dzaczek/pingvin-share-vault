@@ -5,6 +5,7 @@ import {
   Length,
   Matches,
   Max,
+  MaxLength,
   Min,
 } from "class-validator";
 import { i18nValidationMessage } from "nestjs-i18n";
@@ -28,9 +29,15 @@ export class CreateReverseShareDTO {
 
   @IsBoolean()
   simplified: boolean;
+  @IsOptional() @IsBoolean() easyUpload?: boolean;
 
   @IsBoolean()
   publicAccess: boolean;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(512)
+  description?: string;
 
   @IsString()
   @IsOptional()

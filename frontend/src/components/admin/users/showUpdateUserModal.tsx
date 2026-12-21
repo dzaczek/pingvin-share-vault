@@ -1,3 +1,4 @@
+import useUser from "../../../hooks/user.hook";
 import {
   Accordion,
   Button,
@@ -56,6 +57,7 @@ const Body = ({
   customPasswordPolicy: CustomPasswordPolicy;
 }) => {
   const t = useTranslate();
+  const { user: current, refreshUser } = useUser();
   const [activeTab, setActiveTab] = useState<string | null>("general");
 
   const accountForm = useForm({
@@ -189,7 +191,8 @@ const Body = ({
                   ? values.storageQuotaLimit.toString()
                   : null,
               })
-              .then(() => {
+              .then(async () => {
+                if (current?.id === user.id) await refreshUser();
                 getUsers();
                 modals.closeAll();
               })

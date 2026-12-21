@@ -727,6 +727,10 @@ export class ShareService {
         include: { security: true },
       }));
 
+    if (body.security?.password && currentShare.security?.restrictToRecipients)
+      throw new BadRequestException(
+        "Cannot set a password on a share restricted to recipients.",
+      );
     const isUpdaterAdmin = user?.isAdmin === true;
     if (!currentShare.creatorId && !isUpdaterAdmin) {
       throw new ForbiddenException(this.i18n.t("share.anonymousNoUpdate"));

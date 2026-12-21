@@ -16,35 +16,43 @@ export function getServerSideProps(context: GetServerSidePropsContext) {
 const Share = ({ reverseShareToken }: { reverseShareToken: string }) => {
   const modals = useModals();
   const t = useTranslate();
-  const [isLoading, setIsLoading] = useState(true);
+  const [readyToken, setReadyToken] = useState<string>();
 
   const [maxShareSize, setMaxShareSize] = useState(0);
+  const [easy, setEasy] = useState(false);
   const [simplified, setSimplified] = useState(false);
 
   useEffect(() => {
+    let active = true;
     shareService
       .setReverseShare(reverseShareToken)
       .then((reverseShareTokenData) => {
+        if (!active) return;
         setMaxShareSize(parseInt(reverseShareTokenData.maxShareSize));
+        setEasy(!!reverseShareTokenData.easyUpload);
         setSimplified(reverseShareTokenData.simplified);
-        setIsLoading(false);
+        setReadyToken(reverseShareToken);
       })
       .catch(() => {
+        if (!active) return;
         showErrorModal(
           modals,
           t("upload.reverse-share.error.invalid.title"),
           t("upload.reverse-share.error.invalid.description"),
           "go-home",
         );
-        setIsLoading(false);
       });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [reverseShareToken]);
 
-  if (isLoading) return <LoadingOverlay visible />;
+  if (readyToken !== reverseShareToken) return <LoadingOverlay visible />;
 
   return (
     <Upload
       isReverseShare
+      easyToken={easy && simplified ? reverseShareToken : undefined}
       maxShareSize={maxShareSize}
       simplified={simplified}
     />

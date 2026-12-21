@@ -1,3 +1,4 @@
+import SharePassword from "../../core/SharePassword";
 import {
   Accordion,
   Alert,
@@ -8,7 +9,6 @@ import {
   Group,
   MultiSelect,
   NumberInput,
-  PasswordInput,
   Select,
   Stack,
   Text,
@@ -83,7 +83,7 @@ const showCreateUploadModal = (
   });
 };
 
-const generateAvailableLink = async (
+export const generateAvailableLink = async (
   shareIdLength: number,
   times: number = 10,
 ): Promise<string> => {
@@ -164,7 +164,7 @@ export const CreateUploadModalBody = ({
       name: undefined,
       link: generatedLink,
       recipients: [] as string[],
-      password: undefined,
+      password: undefined as string | undefined,
       maxViews: undefined,
       description: undefined,
       expiration_num: defaultTimespan.value,
@@ -460,7 +460,10 @@ export const CreateUploadModalBody = ({
               <Accordion.Panel>
                 <Stack align="stretch">
                   {!form.values.restrictToRecipients && (
-                    <PasswordInput
+                    <SharePassword
+                      onGenerate={(value) =>
+                        form.setFieldValue("password", value)
+                      }
                       variant="filled"
                       placeholder={t(
                         "upload.modal.accordion.security.password.placeholder",

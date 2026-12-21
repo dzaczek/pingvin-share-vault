@@ -6,6 +6,12 @@
   "orientation": "portrait",
   "scope": "/",
   "start_url": "/",
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "files", "accept": ["*/*"] }] }
+  },
   "icons": [
     {
       "src": "img/icons/icon-72x72.png",

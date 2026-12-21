@@ -112,3 +112,20 @@ describe("the VirusTotal lookup on a file", () => {
     open.mockRestore();
   });
 });
+
+it("only requests image previews once the gallery is opened", () => {
+  renderWithProviders(
+    <FileList
+      files={[...files, { id: "photo", name: "trip.jpg", size: "42" }]}
+      setShare={() => undefined}
+      share={share}
+      isLoading={false}
+    />,
+  );
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Photo gallery/ }));
+  expect(screen.getByRole("img")).toHaveAttribute(
+    "src",
+    "/api/shares/share-id/files/photo?download=false",
+  );
+});

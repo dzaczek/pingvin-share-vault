@@ -1,3 +1,4 @@
+import { consumeSharedFiles } from "../../utils/shareTarget.util";
 import {
   Box,
   Button,
@@ -5,6 +6,7 @@ import {
   Divider,
   Group,
   Paper,
+  Progress,
   RingProgress,
   Space,
   Stack,
@@ -28,6 +30,7 @@ import showCompletedUploadModal, {
   Body as CompletedUploadBody,
 } from "../../components/upload/modals/showCompletedUploadModal";
 import showCreateUploadModal, {
+  generateAvailableLink,
   CreateUploadModalBody,
   SimplifiedCreateUploadModalModal,
 } from "../../components/upload/modals/showCreateUploadModal";
@@ -60,11 +63,15 @@ const Upload = ({
   maxShareSize,
   isReverseShare = false,
   simplified,
+  easyToken,
 }: {
   maxShareSize?: number;
   isReverseShare: boolean;
   simplified: boolean;
+  easyToken?: string;
 }) => {
+  const busy = useRef(false);
+  const [sent, setSent] = useState(false);
   const modals = useModals();
   const router = useRouter();
   const t = useTranslate();
@@ -94,6 +101,40 @@ const Upload = ({
     return files.reduce((acc, file) => acc + file.size, 0);
   }, [files]);
 
+  const sharedRequest = useRef<string>();
+  useEffect(() => {
+    const id = router.query?.shared;
+    if (
+      isReverseShare ||
+      typeof id !== "string" ||
+      !id ||
+      sharedRequest.current === id ||
+      !router.isReady
+    )
+      return;
+    sharedRequest.current = id;
+    void router.replace("/upload", undefined, { shallow: true });
+    consumeSharedFiles(id)
+      .then((incoming) => {
+        if (!incoming.length) {
+          toast.error(t("upload.sharedError"));
+          return;
+        }
+        if (
+          incoming.reduce((n, file) => n + file.size, 0) + currentFilesSize >
+          maxShareSize!
+        ) {
+          toast.error(
+            t("upload.dropzone.notify.file-too-big", {
+              maxSize: byteToHumanSizeString(maxShareSize!),
+            }),
+          );
+          return;
+        }
+        setFiles((previous) => [...previous, ...incoming]);
+      })
+      .catch(() => toast.error(t("upload.sharedError")));
+  }, [router.isReady, router.query?.shared, isReverseShare]);
   const autoOpenCreateUploadModal = config.get("share.autoOpenShareModal");
 
   const uploadFiles = async (share: CreateShare, files: FileUpload[]) => {
@@ -109,6 +150,10 @@ const Upload = ({
     } catch (e) {
       toast.axiosError(e);
       setisUploading(false);
+      if (easyToken) {
+        busy.current = false;
+        setFiles([]);
+      }
       return;
     }
 
@@ -201,7 +246,13 @@ const Upload = ({
       }),
     );
 
-    Promise.all(fileUploadPromises);
+    await Promise.all(fileUploadPromises);
+    if (easyToken && files.some((file) => file.uploadingProgress === -1)) {
+      busy.current = false;
+      setisUploading(false);
+      setFiles([]);
+      toast.error(t("upload.notify.generic-error"));
+    }
   };
 
   const createUploadOptions = {
@@ -234,6 +285,31 @@ const Upload = ({
     );
     if (filtered.length === 0) return;
 
+    if (easyToken) {
+      if (busy.current) return;
+      busy.current = true;
+      setSent(false);
+      setisUploading(true);
+      setFiles(filtered);
+      void (async () => {
+        try {
+          const id = await generateAvailableLink(
+            createUploadOptions.shareIdLength,
+          );
+          await shareService.setReverseShare(easyToken);
+          await uploadFiles(
+            { id, expiration: "never", recipients: [], security: {} },
+            filtered,
+          );
+        } catch (e) {
+          busy.current = false;
+          setisUploading(false);
+          setFiles([]);
+          toast.axiosError(e);
+        }
+      })();
+      return;
+    }
     if (autoOpenCreateUploadModal && !uploadPanel) {
       setFiles(filtered);
       showCreateUploadModalCallback(filtered);
@@ -274,7 +350,10 @@ const Upload = ({
         .completeShare(createdShare.id)
         .then((share) => {
           setisUploading(false);
-          if (uploadPanel) setCompletedShare(share);
+          if (easyToken) {
+            busy.current = false;
+            setSent(true);
+          } else if (uploadPanel) setCompletedShare(share);
           else
             showCompletedUploadModal(
               modals,
@@ -284,7 +363,14 @@ const Upload = ({
             );
           setFiles([]);
         })
-        .catch(() => toast.error(t("upload.notify.generic-error")));
+        .catch(() => {
+          if (easyToken) {
+            busy.current = false;
+            setisUploading(false);
+            setFiles([]);
+          }
+          toast.error(t("upload.notify.generic-error"));
+        });
     }
   }, [files]);
 
@@ -311,6 +397,32 @@ const Upload = ({
     );
   }
 
+  if (easyToken)
+    return (
+      <Stack>
+        <Meta title={t("upload.title")} />
+        <Text role="status">{t(sent ? "reverse.sent" : "reverse.easy")}</Text>
+        {isUploading ? (
+          files.map((file) => (
+            <Stack spacing={4} key={getNormalizedFileName(file)}>
+              <Text>{getNormalizedFileName(file)}</Text>
+              <Progress
+                aria-label={getNormalizedFileName(file)}
+                value={Math.max(0, file.uploadingProgress)}
+                animate
+              />
+            </Stack>
+          ))
+        ) : (
+          <Dropzone
+            maxShareSize={maxShareSize}
+            currentFilesSize={0}
+            onFilesChanged={handleDropzoneFilesChanged}
+            isUploading={false}
+          />
+        )}
+      </Stack>
+    );
   if (uploadPanel) {
     const uploadedBytes = files.reduce(
       (n, file) => n + (file.size * Math.max(file.uploadingProgress, 0)) / 100,
