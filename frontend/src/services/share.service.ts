@@ -1,3 +1,4 @@
+import { downloadUrl } from "../utils/fileUrl.util";
 import { deleteCookie, setCookie } from "cookies-next";
 import mime from "mime-types";
 import axios from "axios";
@@ -156,14 +157,13 @@ const downloadFile = async (
   fileId: string,
   recipientId?: string,
 ) => {
-  const recipientQuery = recipientId
-    ? `?recipient=${encodeURIComponent(recipientId)}`
-    : "";
   // Not a next page: the api route streams the file itself, so the browser has
   // to fetch it as a document. A router push would try to render a page that
   // does not exist.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.href = `${window.location.origin}/api/shares/${shareId}/files/${fileId}${recipientQuery}`;
+  window.location.href = new URL(
+    downloadUrl(shareId, fileId, recipientId),
+    window.location.origin,
+  ).href;
 };
 
 // Every file of a share, each as its own download. Moving window.location
@@ -175,14 +175,14 @@ const downloadFiles = (
   fileIds: string[],
   recipientId?: string,
 ) => {
-  const recipientQuery = recipientId
-    ? `&recipient=${encodeURIComponent(recipientId)}`
-    : "";
   fileIds.forEach((fileId, i) =>
     setTimeout(() => {
       const iframe = document.createElement("iframe");
       iframe.style.display = "none";
-      iframe.src = `${window.location.origin}/api/shares/${shareId}/files/${fileId}?download=true${recipientQuery}`;
+      iframe.src = new URL(
+        downloadUrl(shareId, fileId, recipientId, true),
+        window.location.origin,
+      ).href;
       document.body.appendChild(iframe);
       // long enough for the download to have started, it carries on without it
       setTimeout(() => iframe.remove(), 60_000);

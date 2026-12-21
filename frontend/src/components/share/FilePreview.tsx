@@ -1,3 +1,4 @@
+import { filePath, previewUrl } from "../../utils/fileUrl.util";
 import {
   Button,
   Center,
@@ -47,7 +48,7 @@ const FilePreview = ({
         component="a"
         target="_blank"
         rel="noreferrer"
-        href={`/api/shares/${shareId}/files/${fileId}?download=false`}
+        href={previewUrl(shareId, fileId)}
       >
         <FormattedMessage id="share.modal.file-preview.original_file" />
       </Button>
@@ -82,7 +83,7 @@ const AudioPreview = () => {
       <Stack align="center" spacing={10} style={{ width: "100%" }}>
         <audio controls style={{ width: "100%" }}>
           <source
-            src={`/api/shares/${shareId}/files/${fileId}?download=false`}
+            src={previewUrl(shareId, fileId)}
             onError={() => setIsNotSupported(true)}
           />
         </audio>
@@ -97,7 +98,7 @@ const VideoPreview = () => {
   return (
     <video width="100%" controls>
       <source
-        src={`/api/shares/${shareId}/files/${fileId}?download=false`}
+        src={previewUrl(shareId, fileId)}
         onError={() => setIsNotSupported(true)}
       />
     </video>
@@ -109,7 +110,7 @@ const ImagePreview = () => {
     React.useContext(FilePreviewContext);
   return (
     <img
-      src={`/api/shares/${shareId}/files/${fileId}?download=false`}
+      src={previewUrl(shareId, fileId)}
       alt={`${fileId}_preview`}
       width="100%"
       onError={() => setIsNotSupported(true)}
@@ -124,7 +125,7 @@ const TextPreview = () => {
 
   useEffect(() => {
     api
-      .get(`/shares/${shareId}/files/${fileId}?download=false`)
+      .get(filePath(shareId, fileId) + "?download=false")
       .then((res) => setText(res.data ?? "Preview couldn't be fetched."));
   }, [shareId, fileId]);
 
@@ -166,8 +167,7 @@ const PdfPreview = () => {
     // Not a next page: the api route streams the file itself, so the browser
     // has to fetch it as a document. A router push would try to render a page
     // that does not exist.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = `/api/shares/${shareId}/files/${fileId}?download=false`;
+    window.location.href = previewUrl(shareId, fileId);
   }, [shareId, fileId]);
 
   return null;
