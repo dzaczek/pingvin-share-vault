@@ -366,60 +366,74 @@ export class S3FileService {
     const s3Instance = this.getS3Instance();
     const bucketName = this.config.get("s3.bucketName");
 
-    const fallbackDeleteByDb = async (reason: string) => {
-      const files = await this.prisma.file.findMany({
-        where: { shareId },
-        select: { name: true },
-      });
-      void reason;
-
-      for (const f of files) {
-        const key = `${this.getS3Path()}${shareId}/${f.name}`;
-        try {
-          await s3Instance.send(
-            new DeleteObjectCommand({
-              Bucket: bucketName,
-              Key: key,
-            }),
-          );
-        } catch {
-          // ignore per-object failure
-        }
+    const removeIndividually = async (keys: string[]) => {
+      for (const Key of keys) {
+        await s3Instance.send(
+          new DeleteObjectCommand({ Bucket: bucketName, Key }),
+        );
       }
     };
 
-    try {
-      // List all objects under the given prefix
-      const listResponse = await s3Instance.send(
-        new ListObjectsV2Command({
-          Bucket: bucketName,
-          Prefix: prefix,
-        }),
-      );
+    let continuation: string | undefined;
+    do {
+      const command = new ListObjectsV2Command({
+        Bucket: bucketName,
+        Prefix: prefix,
+        ContinuationToken: continuation,
+      });
+      const page = await s3Instance
+        .send(command)
+        .catch(async (error: unknown) => {
+          // Some installations allow deletion but deny bucket listing.
+          if (
+            continuation ||
+            !(error instanceof Error) ||
+            !["AccessDenied", "NotImplemented"].includes(error.name)
+          )
+            throw error;
+          const files = await this.prisma.file.findMany({
+            where: { shareId },
+            select: { name: true },
+          });
+          if (!files.length) throw error;
+          await removeIndividually(files.map((file) => prefix + file.name));
+          return null;
+        });
+      if (!page) return;
 
-      if (!listResponse.Contents || listResponse.Contents.length === 0) {
-        return;
+      const keys = (page.Contents ?? []).map(({ Key }) => {
+        if (!Key?.startsWith(prefix))
+          throw new Error("Unexpected S3 object prefix");
+        return Key;
+      });
+      if (
+        page.IsTruncated &&
+        (!page.NextContinuationToken ||
+          page.NextContinuationToken === continuation)
+      )
+        throw new Error("Missing or repeated S3 continuation token");
+
+      if (keys.length) {
+        const batch = new DeleteObjectsCommand({
+          Bucket: bucketName,
+          Delete: { Objects: keys.map((Key) => ({ Key })) },
+        });
+        // A successful HTTP response can still contain per-object errors.
+        // Retrying the listed keys is safe for missing objects and covers
+        // providers that do not implement bulk deletion.
+        const failed = await s3Instance.send(batch).then(
+          (result) => result.Errors ?? [],
+          () => keys.map((Key) => ({ Key })),
+        );
+        const retry = failed.map(({ Key }) => {
+          if (!Key || !keys.includes(Key))
+            throw new Error("Unexpected S3 delete response");
+          return Key;
+        });
+        await removeIndividually(retry);
       }
-
-      // Extract the keys of the files to be deleted
-      const objectsToDelete = listResponse.Contents.map((file) => ({
-        Key: file.Key!,
-      }));
-
-      // Delete all files in a single request (up to 1000 objects at once)
-      await s3Instance.send(
-        new DeleteObjectsCommand({
-          Bucket: bucketName,
-          Delete: {
-            Objects: objectsToDelete,
-          },
-        }),
-      );
-    } catch (error) {
-      // try deleting by known file names from DB instead.
-      await fallbackDeleteByDb("list_or_bulk_delete_failed");
-      void error;
-    }
+      continuation = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (continuation);
   }
 
   async getFileSize(shareId: string, fileName: string): Promise<number> {

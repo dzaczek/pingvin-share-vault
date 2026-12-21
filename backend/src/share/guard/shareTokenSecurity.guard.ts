@@ -47,7 +47,8 @@ export class ShareTokenSecurity extends ShareSecurityGuard {
       },
     });
 
-    if (!share) throw new NotFoundException(this.tokenI18n.t("share.notFound"));
+    if (!share || share.removedReason)
+      throw new NotFoundException(this.tokenI18n.t("share.notFound"));
 
     const user = await this.authenticateUser(context);
 

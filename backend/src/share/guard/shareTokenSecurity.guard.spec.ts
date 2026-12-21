@@ -99,4 +99,9 @@ describe("ShareTokenSecurity", () => {
     });
     await expect(run({ id: "rs-owner" })).resolves.toBe(true);
   });
+
+  it("denies tokens after a share is removed even if its files remain", async () => {
+    share.removedReason = "removed";
+    await expect(run(null)).rejects.toBeInstanceOf(NotFoundException);
+  });
 });
