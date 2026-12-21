@@ -27,7 +27,7 @@ const Open = () => {
 };
 
 const switchFor = (label: string) =>
-  screen.findByRole("checkbox", { name: new RegExp(label) });
+  screen.findByRole("switch", { name: new RegExp(label) });
 
 const setCookies = (cookies: Record<string, string>) => {
   for (const [name, value] of Object.entries(cookies)) {

@@ -68,14 +68,14 @@ const Stat = ({
   children?: ReactNode;
 }) => (
   <Paper withBorder p="md" radius="md">
-    <Text size="xs" color="dimmed" transform="uppercase" weight={600}>
+    <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
       {label}
     </Text>
-    <Text size="xl" weight={700} mt={4}>
+    <Text size="xl" fw={700} mt={4}>
       {value}
     </Text>
     {hint && (
-      <Text size="xs" color="dimmed">
+      <Text size="xs" c="dimmed">
         {hint}
       </Text>
     )}
@@ -90,20 +90,20 @@ const HeaderRow = ({
   prefix: string;
   columns: string[];
 }) => (
-  <thead>
-    <tr>
+  <Table.Thead>
+    <Table.Tr>
       {columns.map((column) => (
-        <th key={column}>
+        <Table.Th key={column}>
           <FormattedMessage id={`${prefix}.${column}`} />
-        </th>
+        </Table.Th>
       ))}
-    </tr>
-  </thead>
+    </Table.Tr>
+  </Table.Thead>
 );
 
 const Empty = ({ id }: { id: string }) => (
   <Center p="xl">
-    <Text color="dimmed">
+    <Text c="dimmed">
       <FormattedMessage id={id} />
     </Text>
   </Center>
@@ -187,19 +187,19 @@ const UserPage = () => {
     <>
       <Meta title={user.displayName || user.username} />
       <Anchor component={Link} href="/admin/users" size="sm">
-        <Group spacing={4}>
+        <Group gap={4}>
           <TbArrowLeft />
           <FormattedMessage id="admin.users.title" />
         </Group>
       </Anchor>
 
-      <Group position="apart" align="flex-start" mt="md" mb="lg">
+      <Group justify="space-between" align="flex-start" mt="md" mb="lg">
         <div>
           <Title order={3}>{user.displayName || user.username}</Title>
-          <Text color="dimmed">
+          <Text c="dimmed">
             {user.username} · {user.email}
           </Text>
-          <Group spacing="xs" mt="xs">
+          <Group gap="xs" mt="xs">
             {user.isAdmin && <Badge color="violet">Admin</Badge>}
             {user.isLdap && <Badge>LDAP</Badge>}
             {user.oauth.map((o) => (
@@ -227,7 +227,7 @@ const UserPage = () => {
               </Badge>
             )}
           </Group>
-          <Text size="xs" color="dimmed" mt="xs">
+          <Text size="xs" c="dimmed" mt="xs">
             <FormattedMessage
               id="admin.userOverview.created"
               values={{ date: date(user.createdAt) }}
@@ -238,7 +238,7 @@ const UserPage = () => {
           {!user.isLdap && (
             <Button
               variant="light"
-              leftIcon={<TbEdit />}
+              leftSection={<TbEdit />}
               onClick={() =>
                 showUpdateUserModal(
                   modals,
@@ -254,7 +254,7 @@ const UserPage = () => {
           <Button
             variant="light"
             color="red"
-            leftIcon={<TbLogout />}
+            leftSection={<TbLogout />}
             disabled={overview.sessions.length === 0}
             onClick={revokeSessions}
           >
@@ -264,11 +264,8 @@ const UserPage = () => {
       </Group>
 
       <SimpleGrid
-        cols={4}
-        breakpoints={[
-          { maxWidth: "md", cols: 2 },
-          { maxWidth: "xs", cols: 1 },
-        ]}
+        cols={{ base: 1, md: 4, xs: 2 }}
+
         mb="lg"
       >
         <Stat
@@ -319,7 +316,7 @@ const UserPage = () => {
         />
       </SimpleGrid>
 
-      <Text size="sm" color="dimmed" mb="lg">
+      <Text size="sm" c="dimmed" mb="lg">
         <FormattedMessage
           id="admin.userOverview.permissions"
           values={{
@@ -365,7 +362,7 @@ const UserPage = () => {
           />
         </Tabs.Panel>
         <Tabs.Panel value="files-of">
-          <Text size="sm" color="dimmed" mb="sm">
+          <Text size="sm" c="dimmed" mb="sm">
             <FormattedMessage id="admin.userOverview.files-of.description" />
           </Text>
           <AuditLogTable
@@ -374,7 +371,7 @@ const UserPage = () => {
           />
         </Tabs.Panel>
         <Tabs.Panel value="identities">
-          <Stack spacing="lg">
+          <Stack gap="lg">
             {(["deviceId", "visitorId", "ipAddress"] as const).map((kind) => (
               <IdentityTable
                 key={kind}
@@ -390,22 +387,22 @@ const UserPage = () => {
             <Empty id="admin.userOverview.sessions.none" />
           ) : (
             <Box sx={{ overflowX: "auto" }}>
-              <Table fontSize="sm" striped>
+              <Table fz="sm" striped>
                 <HeaderRow
                   prefix="admin.userOverview.sessions"
                   columns={["created", "expires", "method"]}
                 />
-                <tbody>
+                <Table.Tbody>
                   {overview.sessions.map((s) => (
-                    <tr key={s.id}>
-                      <td>{date(s.createdAt)}</td>
-                      <td>{date(s.expiresAt)}</td>
-                      <td>
+                    <Table.Tr key={s.id}>
+                      <Table.Td>{date(s.createdAt)}</Table.Td>
+                      <Table.Td>{date(s.expiresAt)}</Table.Td>
+                      <Table.Td>
                         {s.oauth ?? t("admin.userOverview.sessions.password")}
-                      </td>
-                    </tr>
+                      </Table.Td>
+                    </Table.Tr>
                   ))}
-                </tbody>
+                </Table.Tbody>
               </Table>
             </Box>
           )}
@@ -424,9 +421,9 @@ const SharesTable = ({ overview }: { overview: UserOverview }) => {
     return <Empty id="admin.userOverview.shares.none" />;
 
   return (
-    <Stack spacing="lg">
+    <Stack gap="lg">
       <Box sx={{ overflowX: "auto" }}>
-        <Table fontSize="sm" striped>
+        <Table fz="sm" striped>
           <HeaderRow
             prefix="admin.userOverview.shares"
             columns={[
@@ -439,10 +436,10 @@ const SharesTable = ({ overview }: { overview: UserOverview }) => {
               "state",
             ]}
           />
-          <tbody>
+          <Table.Tbody>
             {overview.shares.map((share) => (
-              <tr key={share.id}>
-                <td>
+              <Table.Tr key={share.id}>
+                <Table.Td>
                   <Anchor
                     href={`/share/${share.id}`}
                     target="_blank"
@@ -450,17 +447,17 @@ const SharesTable = ({ overview }: { overview: UserOverview }) => {
                   >
                     {share.name || share.id}
                   </Anchor>
-                </td>
-                <td>{date(share.createdAt)}</td>
-                <td>{expiry(share.expiration)}</td>
-                <td>{share.files}</td>
-                <td>{byteToHumanSizeString(share.size)}</td>
-                <td>
+                </Table.Td>
+                <Table.Td>{date(share.createdAt)}</Table.Td>
+                <Table.Td>{expiry(share.expiration)}</Table.Td>
+                <Table.Td>{share.files}</Table.Td>
+                <Table.Td>{byteToHumanSizeString(share.size)}</Table.Td>
+                <Table.Td>
                   {share.views}
                   {share.maxViews ? ` / ${share.maxViews}` : ""}
-                </td>
-                <td>
-                  <Group spacing={4} noWrap>
+                </Table.Td>
+                <Table.Td>
+                  <Group gap={4} wrap="nowrap">
                     {share.expired && (
                       <Badge color="gray">
                         <FormattedMessage id="admin.userOverview.shares.expired" />
@@ -483,10 +480,10 @@ const SharesTable = ({ overview }: { overview: UserOverview }) => {
                       {share.scanStatus}
                     </Badge>
                   </Group>
-                </td>
-              </tr>
+                </Table.Td>
+              </Table.Tr>
             ))}
-          </tbody>
+          </Table.Tbody>
         </Table>
       </Box>
 
@@ -496,7 +493,7 @@ const SharesTable = ({ overview }: { overview: UserOverview }) => {
             <FormattedMessage id="admin.userOverview.reverse-shares" />
           </Title>
           <Box sx={{ overflowX: "auto" }}>
-            <Table fontSize="sm" striped>
+            <Table fz="sm" striped>
               <HeaderRow
                 prefix="admin.userOverview.reverse-shares"
                 columns={[
@@ -507,17 +504,19 @@ const SharesTable = ({ overview }: { overview: UserOverview }) => {
                   "received",
                 ]}
               />
-              <tbody>
+              <Table.Tbody>
                 {overview.reverseShares.map((rs) => (
-                  <tr key={rs.id}>
-                    <td>{date(rs.createdAt)}</td>
-                    <td>{expiry(rs.shareExpiration)}</td>
-                    <td>{rs.remainingUses}</td>
-                    <td>{byteToHumanSizeString(parseInt(rs.maxShareSize))}</td>
-                    <td>{rs.shares}</td>
-                  </tr>
+                  <Table.Tr key={rs.id}>
+                    <Table.Td>{date(rs.createdAt)}</Table.Td>
+                    <Table.Td>{expiry(rs.shareExpiration)}</Table.Td>
+                    <Table.Td>{rs.remainingUses}</Table.Td>
+                    <Table.Td>
+                      {byteToHumanSizeString(parseInt(rs.maxShareSize))}
+                    </Table.Td>
+                    <Table.Td>{rs.shares}</Table.Td>
+                  </Table.Tr>
                 ))}
-              </tbody>
+              </Table.Tbody>
             </Table>
           </Box>
         </div>
@@ -540,20 +539,20 @@ const IdentityTable = ({
       <FormattedMessage id={`admin.userOverview.identities.${kind}`} />
     </Title>
     {rows.length === 0 ? (
-      <Text size="sm" color="dimmed">
+      <Text size="sm" c="dimmed">
         -
       </Text>
     ) : (
       <Box sx={{ overflowX: "auto" }}>
-        <Table fontSize="sm" striped>
+        <Table fz="sm" striped>
           <HeaderRow
             prefix="admin.userOverview.identities"
             columns={["value", "events", "first-seen", "last-seen"]}
           />
-          <tbody>
+          <Table.Tbody>
             {rows.map((row) => (
-              <tr key={row.value}>
-                <td>
+              <Table.Tr key={row.value}>
+                <Table.Td>
                   <Anchor
                     component="button"
                     size="sm"
@@ -562,13 +561,13 @@ const IdentityTable = ({
                   >
                     {row.value}
                   </Anchor>
-                </td>
-                <td>{row.count}</td>
-                <td>{date(row.firstSeen)}</td>
-                <td>{date(row.lastSeen)}</td>
-              </tr>
+                </Table.Td>
+                <Table.Td>{row.count}</Table.Td>
+                <Table.Td>{date(row.firstSeen)}</Table.Td>
+                <Table.Td>{date(row.lastSeen)}</Table.Td>
+              </Table.Tr>
             ))}
-          </tbody>
+          </Table.Tbody>
         </Table>
       </Box>
     )}

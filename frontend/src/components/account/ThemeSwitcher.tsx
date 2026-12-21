@@ -1,13 +1,12 @@
 import {
   Box,
   Center,
-  ColorScheme,
   SegmentedControl,
   Select,
   Stack,
   Text,
-  useMantineColorScheme,
 } from "@mantine/core";
+import { ColorScheme, useMantineColorScheme } from "../../utils/colorScheme";
 import { useColorScheme } from "@mantine/hooks";
 import { useState } from "react";
 import { TbDeviceLaptop, TbMoon, TbSun } from "react-icons/tb";
@@ -23,7 +22,7 @@ import {
 import WallpaperGallery from "../admin/configuration/WallpaperGallery";
 
 const Label = ({ id }: { id: string }) => (
-  <Text size="sm" weight={500} mb={-8}>
+  <Text size="sm" fw={500} mb={-8}>
     <FormattedMessage id={id} />
   </Text>
 );

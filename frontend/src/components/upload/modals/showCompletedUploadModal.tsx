@@ -1,6 +1,8 @@
 import { Button, Stack, Text, Collapse } from "@mantine/core";
 import { useModals } from "@mantine/modals";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { useState } from "react";
 import moment from "moment";
 import { useRouter } from "next/router";
@@ -59,7 +61,7 @@ export const Body = ({
   return (
     <Stack align="stretch">
       <CopyTextField link={link} toggleQR={handleToggleQR} />
-      <Collapse in={showQR}>
+      <Collapse expanded={showQR}>
         <QRCode link={link} />
       </Collapse>
       {share.notifyReverseShareCreator === true && (
@@ -67,7 +69,7 @@ export const Body = ({
           size="sm"
           sx={(theme) => ({
             color:
-              theme.colorScheme === "dark"
+              theme.other.colorScheme === "dark"
                 ? theme.colors.gray[3]
                 : theme.colors.dark[4],
           })}

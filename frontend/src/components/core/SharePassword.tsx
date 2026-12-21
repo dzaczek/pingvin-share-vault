@@ -11,7 +11,7 @@ export default function SharePassword({
   ...props
 }: PasswordInputProps & { onGenerate: (value: string) => void }) {
   return (
-    <Stack spacing={4}>
+    <Stack gap={4}>
       <PasswordInput {...props} />
       <Button
         type="button"

@@ -83,7 +83,7 @@ const AppearanceConfig = ({
           {rows((key) => key === "appearance.uiStyle")}
           <Tabs
             value={styleTab}
-            onTabChange={(tab) => tab && setOpened({ under: uiStyle, tab })}
+            onChange={(tab) => tab && setOpened({ under: uiStyle, tab })}
             variant="pills"
             keepMounted
           >
@@ -101,7 +101,7 @@ const AppearanceConfig = ({
               ))}
             </Tabs.List>
             <Tabs.Panel value="standard">
-              <Text color="dimmed" size="sm">
+              <Text c="dimmed" size="sm">
                 <FormattedMessage id="admin.config.appearance.tab.standard.empty" />
               </Text>
             </Tabs.Panel>
@@ -109,7 +109,7 @@ const AppearanceConfig = ({
               <Stack>{rows((key) => key.startsWith("appearance.glass"))}</Stack>
             </Tabs.Panel>
             <Tabs.Panel value="precision">
-              <Text color="dimmed" size="sm">
+              <Text c="dimmed" size="sm">
                 <FormattedMessage id="admin.config.appearance.tab.precision.empty" />
               </Text>
             </Tabs.Panel>

@@ -1,11 +1,8 @@
-import {
-  Box,
-  CSSObject,
-  Global,
-  keyframes,
-  MantineTheme,
-  MantineThemeOverride,
-} from "@mantine/core";
+import { darken } from "@mantine/core";
+import { lighten } from "@mantine/core";
+import { alpha as withAlpha } from "@mantine/core";
+import { Box, MantineTheme, MantineThemeOverride } from "@mantine/core";
+import { CSSObject, Global, keyframes } from "@mantine/emotion";
 import { useReducedMotion } from "@mantine/hooks";
 import { useEffect, useState } from "react";
 import { GlassSettings } from "../hooks/uiStyle.hook";
@@ -18,20 +15,21 @@ import { GlassSettings } from "../hooks/uiStyle.hook";
 // transparency or more contrast, or when the browser cannot blur.
 
 const solid = (theme: MantineTheme, color?: string) =>
-  color ?? (theme.colorScheme === "dark" ? theme.colors.dark[6] : theme.white);
+  color ??
+  (theme.other.colorScheme === "dark" ? theme.colors.dark[6] : theme.white);
 
 export const glassSurface = (
   theme: MantineTheme,
   glass: GlassSettings,
   { variant = glass.variant, color }: { variant?: string; color?: string } = {},
 ): CSSObject => {
-  const dark = theme.colorScheme === "dark";
+  const dark = theme.other.colorScheme === "dark";
   const alpha = variant === "clear" ? (dark ? 0.15 : 0.2) : dark ? 0.55 : 0.6;
   const filter = `blur(${glass.blur}px) saturate(${variant === "clear" ? 200 : 180}%)`;
 
   return {
     background: color
-      ? theme.fn.rgba(color, 0.78)
+      ? withAlpha(color, 0.78)
       : dark
         ? `rgba(28, 28, 34, ${alpha})`
         : `rgba(255, 255, 255, ${alpha})`,
@@ -61,7 +59,7 @@ export const glassSurface = (
 };
 
 const contentSurface = (theme: MantineTheme): CSSObject => {
-  const dark = theme.colorScheme === "dark";
+  const dark = theme.other.colorScheme === "dark";
   return {
     background: dark ? "rgba(37, 38, 43, 0.62)" : "rgba(255, 255, 255, 0.72)",
     backdropFilter: "blur(12px) saturate(150%)",
@@ -91,7 +89,11 @@ const press: CSSObject = {
 export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
   components: {
     Button: {
-      styles: (theme, params: { color?: string }, { variant }) => {
+      styles: (
+        theme: MantineTheme,
+        params: { color?: string; variant?: string },
+      ) => {
+        const { variant } = params;
         if (!["filled", "default", "light", "outline"].includes(variant ?? ""))
           return { root: { borderRadius: theme.radius.xl, ...press } };
         const tinted = variant === "filled" && glass.tint;
@@ -102,14 +104,20 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
             "&:not([data-disabled])": {
               ...glassSurface(theme, glass, {
                 color: tinted
-                  ? theme.fn.variant({ variant: "filled", color: params.color })
-                      .background
+                  ? theme.variantColorResolver({
+                      theme,
+                      variant: "filled",
+                      color: params.color,
+                    }).background
                   : undefined,
               }),
               color: tinted
                 ? theme.white
-                : theme.fn.variant({ variant: "light", color: params.color })
-                    .color,
+                : theme.variantColorResolver({
+                    theme,
+                    variant: "light",
+                    color: params.color,
+                  }).color,
               "&:hover": { filter: "brightness(1.08)" },
             },
           },
@@ -117,7 +125,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       },
     },
     ActionIcon: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: { borderRadius: theme.radius.xl, ...press },
       }),
     },
@@ -130,7 +138,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
     // cards hold content, so they get a lighter material without the glass
     // highlights, still see through enough to belong on the background
     Paper: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           ...contentSurface(theme),
           "&:has(> table)": { overflowX: "auto" },
@@ -139,8 +147,8 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
     },
     // quiet gray rows instead of white blocks, which look patchy on glass
     Table: {
-      styles: (theme) => {
-        const dark = theme.colorScheme === "dark";
+      styles: (theme: MantineTheme) => {
+        const dark = theme.other.colorScheme === "dark";
         const line = `1px solid rgba(${dark ? "255, 255, 255, 0.08" : "0, 0, 0, 0.06"})`;
         return {
           root: {
@@ -168,7 +176,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
     },
     // the sidebar and the bar on top of the settings pages are navigation
     Navbar: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           ...glassSurface(theme, glass, { variant: "regular" }),
           borderRadius: 0,
@@ -179,7 +187,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       }),
     },
     Header: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           ...glassSurface(theme, glass, { variant: "regular" }),
           borderRadius: 0,
@@ -194,7 +202,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       styles: { root: { background: "transparent", borderTop: "none" } },
     },
     SegmentedControl: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         // a gray track like Apple's fill color, so the white thumb still
         // shows up on a white card
         root: {
@@ -208,7 +216,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
         indicator: {
           borderRadius: `calc(${theme.radius.xl} - 4px)`,
           background:
-            theme.colorScheme === "dark"
+            theme.other.colorScheme === "dark"
               ? "rgba(255, 255, 255, 0.2)"
               : theme.white,
           boxShadow:
@@ -221,7 +229,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       }),
     },
     Menu: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         dropdown: {
           ...glassSurface(theme, glass, { variant: "regular" }),
           borderRadius: 16,
@@ -231,7 +239,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       }),
     },
     Popover: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         dropdown: {
           ...glassSurface(theme, glass, { variant: "regular" }),
           borderRadius: 16,
@@ -239,7 +247,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       }),
     },
     Select: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         dropdown: {
           ...glassSurface(theme, glass, { variant: "regular" }),
           borderRadius: 14,
@@ -248,7 +256,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       }),
     },
     Modal: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         content: {
           ...glassSurface(theme, glass, { variant: "regular" }),
           borderRadius: 24,
@@ -257,7 +265,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
       }),
     },
     Notification: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           ...glassSurface(theme, glass, { variant: "regular" }),
           borderRadius: 18,
@@ -302,7 +310,7 @@ export const joinComponents = (
             const resolve = (styles: any) =>
               (typeof styles === "function" ? styles(...args) : styles) ?? {};
             const a = resolve(first.styles);
-            const b = resolve(override.styles);
+            const b = resolve(override?.styles);
             return Object.fromEntries(
               [...new Set([...Object.keys(a), ...Object.keys(b)])].map(
                 (part) => [part, { ...a[part], ...b[part] }],
@@ -357,7 +365,7 @@ const Veil = () => (
       zIndex: -1,
       pointerEvents: "none",
       background:
-        theme.colorScheme === "dark"
+        theme.other.colorScheme === "dark"
           ? "rgba(0, 0, 0, 0.45)"
           : "rgba(255, 255, 255, 0.4)",
     })}
@@ -569,10 +577,10 @@ const LivingWallpaper = ({
 // the color the glass picks up from below. Gradients are drawn in CSS, a
 // wallpaper comes from the address the admin set
 const backgroundLayers = (theme: MantineTheme, glass: GlassSettings) => {
-  const dark = theme.colorScheme === "dark";
+  const dark = theme.other.colorScheme === "dark";
   const primary = theme.colors[theme.primaryColor];
   const blob = (x: string, y: string, color: string, alpha: number) =>
-    `radial-gradient(circle at ${x} ${y}, ${theme.fn.rgba(color, alpha)} 0, transparent 55%)`;
+    `radial-gradient(circle at ${x} ${y}, ${withAlpha(color, alpha)} 0, transparent 55%)`;
   const shade = (light: number, darker: number) =>
     primary[dark ? darker : light];
 
@@ -600,10 +608,10 @@ const backgroundLayers = (theme: MantineTheme, glass: GlassSettings) => {
     // one color like the macOS solid wallpapers, kept light in light mode
     // and deep in dark mode so text on the page stays readable
     color: [
-      `radial-gradient(circle at 20% 0%, ${theme.fn.rgba(theme.white, dark ? 0.06 : 0.35)} 0, transparent 60%)`,
+      `radial-gradient(circle at 20% 0%, ${withAlpha(theme.white, dark ? 0.06 : 0.35)} 0, transparent 60%)`,
       dark
-        ? `linear-gradient(160deg, ${theme.fn.darken(color, 0.35)}, ${theme.fn.darken(color, 0.7)})`
-        : `linear-gradient(160deg, ${theme.fn.lighten(color, 0.75)}, ${theme.fn.lighten(color, 0.4)})`,
+        ? `linear-gradient(160deg, ${darken(color, 0.35)}, ${darken(color, 0.7)})`
+        : `linear-gradient(160deg, ${lighten(color, 0.75)}, ${lighten(color, 0.4)})`,
     ],
     // a living wallpaper draws its frames as elements, the first one shows
     // here until they are mounted
@@ -632,7 +640,7 @@ export const GlassGlobalStyle = ({ glass }: { glass: GlassSettings }) => {
             backgroundAttachment: "fixed",
             minHeight: "100%",
             // a white scrollbar track shows as a stripe down the right edge
-            colorScheme: theme.colorScheme,
+            colorScheme: theme.other.colorScheme,
             scrollbarColor: `rgba(118, 118, 128, 0.5) transparent`,
           },
           "html body": { background: "transparent" },

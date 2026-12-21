@@ -110,7 +110,7 @@ const AuditLogs = ({
         </Alert>
       )}
 
-      <Tabs value={tab} onTabChange={setTab}>
+      <Tabs value={tab} onChange={setTab}>
         <Tabs.List mb="md">
           <Tabs.Tab value="timeline">
             <FormattedMessage id="admin.auditLogs.tab.timeline" />
@@ -124,7 +124,7 @@ const AuditLogs = ({
         </Tabs.List>
 
         <Tabs.Panel value="timeline">
-          <Group mb="md" position="apart">
+          <Group mb="md" justify="space-between">
             <Select
               clearable
               placeholder={t("admin.auditLogs.filter.action")}

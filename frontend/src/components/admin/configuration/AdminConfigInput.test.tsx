@@ -1,3 +1,4 @@
+import { MantineEmotionProvider, emotionTransform } from "@mantine/emotion";
 import { MantineProvider } from "@mantine/core";
 import { render } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
@@ -14,12 +15,14 @@ const config = (key: string, value: string, allowEdit = true) =>
 const switchFor = (key: string, smtp: string, allowEdit = true) => {
   const { container } = render(
     <IntlProvider locale="en-US" messages={translations}>
-      <MantineProvider>
-        <AdminConfigInput
-          configVariable={config(key, "false", allowEdit)}
-          updateConfigVariable={() => undefined}
-          optionalConfigVariables={[config("smtp.enabled", smtp)]}
-        />
+      <MantineProvider env="test" stylesTransform={emotionTransform}>
+        <MantineEmotionProvider>
+          <AdminConfigInput
+            configVariable={config(key, "false", allowEdit)}
+            updateConfigVariable={() => undefined}
+            optionalConfigVariables={[config("smtp.enabled", smtp)]}
+          />
+        </MantineEmotionProvider>
       </MantineProvider>
     </IntlProvider>,
   );

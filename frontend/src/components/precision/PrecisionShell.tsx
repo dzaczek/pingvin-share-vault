@@ -5,18 +5,14 @@ import {
   Box,
   Breadcrumbs,
   Burger,
-  ColorScheme,
   Group,
-  Header,
-  MediaQuery,
-  Navbar,
   NavLink,
   ScrollArea,
   Text,
   Tooltip,
-  useMantineColorScheme,
   useMantineTheme,
 } from "@mantine/core";
+import { ColorScheme, useMantineColorScheme } from "../../utils/colorScheme";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { ReactNode, useEffect, useState } from "react";
@@ -156,7 +152,7 @@ const PrecisionShell = ({ children }: { children: ReactNode }) => {
         href={item.link}
         label={rail ? undefined : item.label}
         aria-label={item.label}
-        icon={<item.icon size={18} />}
+        leftSection={<item.icon size={18} />}
         active={isActive(item.link)}
         sx={{
           borderRadius: 6,
@@ -185,9 +181,9 @@ const PrecisionShell = ({ children }: { children: ReactNode }) => {
   const sectionLabel = (label: string) =>
     !rail && (
       <Text
-        size={11}
-        weight={600}
-        color="dimmed"
+        fz={11}
+        fw={600}
+        c="dimmed"
         px={12}
         pt={16}
         pb={4}
@@ -200,145 +196,145 @@ const PrecisionShell = ({ children }: { children: ReactNode }) => {
   return (
     <AppShell
       padding={0}
-      navbarOffsetBreakpoint="sm"
+      navbar={{
+        width: rail ? 64 : 240,
+        breakpoint: "sm",
+        collapsed: { mobile: !opened },
+      }}
       styles={{ main: { background: "transparent", minHeight: "100vh" } }}
-      header={
-        <Header height={60} px="md">
-          <Group position="apart" h="100%" noWrap>
-            <Group spacing="sm" noWrap>
-              <MediaQuery largerThan="sm" styles={{ display: "none" }}>
-                <Burger
-                  opened={opened}
-                  onClick={() => setOpened(!opened)}
-                  size="sm"
-                  aria-label={t("precision.nav.menu")}
-                />
-              </MediaQuery>
-              <Link href={homeHref} passHref>
-                <Group spacing="sm" noWrap>
-                  <Logo height={30} width={30} />
-                  <Text weight={650} size="md" lineClamp={1}>
-                    {config.get("general.appName")}
-                  </Text>
-                </Group>
-              </Link>
-            </Group>
-            <Group spacing={6} noWrap>
-              <Tooltip label={t("precision.nav.color-scheme")} withinPortal>
-                <ActionIcon
-                  size="lg"
-                  aria-label={t("precision.nav.color-scheme")}
-                  onClick={() => {
-                    const next: ColorScheme =
-                      theme.colorScheme === "dark" ? "light" : "dark";
-                    userPreferences.set("colorScheme", next);
-                    toggleColorScheme(next);
-                  }}
-                >
-                  {theme.colorScheme === "dark" ? (
-                    <TbSun size={18} />
-                  ) : (
-                    <TbMoon size={18} />
-                  )}
-                </ActionIcon>
-              </Tooltip>
-              <ActionAvatar />
-            </Group>
+      header={{ height: 60 }}
+    >
+      <AppShell.Header px="md">
+        <Group justify="space-between" h="100%" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap">
+            <Box hiddenFrom="sm">
+              <Burger
+                opened={opened}
+                onClick={() => setOpened(!opened)}
+                size="sm"
+                aria-label={t("precision.nav.menu")}
+              />
+            </Box>
+            <Link href={homeHref} passHref>
+              <Group gap="sm" wrap="nowrap">
+                <Logo height={30} width={30} />
+                <Text fw={650} size="md" lineClamp={1}>
+                  {config.get("general.appName")}
+                </Text>
+              </Group>
+            </Link>
           </Group>
-        </Header>
-      }
-      navbar={
-        <Navbar
-          width={{ sm: rail ? 64 : 240 }}
-          hiddenBreakpoint="sm"
-          hidden={!opened}
-          p={8}
-        >
-          <Navbar.Section grow component={ScrollArea}>
-            {main.map(renderItem)}
-            {admin.length > 0 && sectionLabel(t("navbar.avatar.admin"))}
-            {admin.map(renderItem)}
-          </Navbar.Section>
-          <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
-            <Navbar.Section>
-              <Tooltip
-                label={t(
+          <Group gap={6} wrap="nowrap">
+            <Tooltip label={t("precision.nav.color-scheme")} withinPortal>
+              <ActionIcon
+                size="lg"
+                aria-label={t("precision.nav.color-scheme")}
+                onClick={() => {
+                  const next: ColorScheme =
+                    theme.other.colorScheme === "dark" ? "light" : "dark";
+                  userPreferences.set("colorScheme", next);
+                  toggleColorScheme(next);
+                }}
+              >
+                {theme.other.colorScheme === "dark" ? (
+                  <TbSun size={18} />
+                ) : (
+                  <TbMoon size={18} />
+                )}
+              </ActionIcon>
+            </Tooltip>
+            <ActionAvatar />
+          </Group>
+        </Group>
+      </AppShell.Header>
+      <AppShell.Navbar p={8}>
+        <AppShell.Section grow component={ScrollArea}>
+          {main.map(renderItem)}
+          {admin.length > 0 && sectionLabel(t("navbar.avatar.admin"))}
+          {admin.map(renderItem)}
+        </AppShell.Section>
+        <Box visibleFrom="sm">
+          <AppShell.Section>
+            <Tooltip
+              label={t(
+                rail ? "precision.nav.expand" : "precision.nav.collapse",
+              )}
+              position="right"
+              withinPortal
+            >
+              <ActionIcon
+                size="lg"
+                m={4}
+                onClick={toggleCollapsed}
+                aria-label={t(
                   rail ? "precision.nav.expand" : "precision.nav.collapse",
                 )}
-                position="right"
-                withinPortal
               >
-                <ActionIcon
-                  size="lg"
-                  m={4}
-                  onClick={toggleCollapsed}
-                  aria-label={t(
-                    rail ? "precision.nav.expand" : "precision.nav.collapse",
-                  )}
-                >
-                  {rail ? (
-                    <TbChevronsRight size={18} />
-                  ) : (
-                    <TbChevronsLeft size={18} />
-                  )}
-                </ActionIcon>
-              </Tooltip>
-            </Navbar.Section>
-          </MediaQuery>
-        </Navbar>
-      }
-    >
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          minHeight: "calc(100vh - 60px)",
-        }}
-      >
+                {rail ? (
+                  <TbChevronsRight size={18} />
+                ) : (
+                  <TbChevronsLeft size={18} />
+                )}
+              </ActionIcon>
+            </Tooltip>
+          </AppShell.Section>
+        </Box>
+      </AppShell.Navbar>
+      <AppShell.Main>
         <Box
           sx={{
-            flex: 1,
-            width: "100%",
-            maxWidth: WIDE_ROUTES.includes(router.pathname) ? undefined : 1000,
-            margin: "0 auto",
-            padding: "20px 24px",
-            [theme.fn.smallerThan("md")]: { padding: 16 },
-            [theme.fn.smallerThan("xs")]: { padding: 12 },
+            display: "flex",
+            flexDirection: "column",
+            minHeight: "calc(100vh - 60px)",
           }}
         >
-          {crumbs.length > 0 && (
-            <Box
-              component="nav"
-              aria-label={t("precision.nav.breadcrumbs")}
-              mb="sm"
-            >
-              <Breadcrumbs sx={{ fontSize: 13 }}>
-                {crumbs.map((crumb, i) =>
-                  i === crumbs.length - 1 ? (
-                    <Text key={crumb.link} size={13} color="dimmed">
-                      {crumb.label}
-                    </Text>
-                  ) : (
-                    <Anchor
-                      key={crumb.link}
-                      component={Link}
-                      href={crumb.link}
-                      size={13}
-                    >
-                      {crumb.label}
-                    </Anchor>
-                  ),
-                )}
-              </Breadcrumbs>
-            </Box>
-          )}
-          {children}
+          <Box
+            sx={{
+              flex: 1,
+              width: "100%",
+              maxWidth: WIDE_ROUTES.includes(router.pathname)
+                ? undefined
+                : 1000,
+              margin: "0 auto",
+              padding: "20px 24px",
+              [`@media (max-width: ${theme.breakpoints.md})`]: { padding: 16 },
+              [`@media (max-width: ${theme.breakpoints.xs})`]: { padding: 12 },
+            }}
+          >
+            {crumbs.length > 0 && (
+              <Box
+                component="nav"
+                aria-label={t("precision.nav.breadcrumbs")}
+                mb="sm"
+              >
+                <Breadcrumbs sx={{ fontSize: 13 }}>
+                  {crumbs.map((crumb, i) =>
+                    i === crumbs.length - 1 ? (
+                      <Text key={crumb.link} fz={13} c="dimmed">
+                        {crumb.label}
+                      </Text>
+                    ) : (
+                      <Anchor
+                        key={crumb.link}
+                        component={Link}
+                        href={crumb.link}
+                        fz={13}
+                      >
+                        {crumb.label}
+                      </Anchor>
+                    ),
+                  )}
+                </Breadcrumbs>
+              </Box>
+            )}
+            {children}
+          </Box>
+          {/* the footer is fixed by default and would cover the sidebar */}
+          <Box sx={{ ".mantine-Footer-root": { position: "static" } }}>
+            <Footer />
+          </Box>
         </Box>
-        {/* the footer is fixed by default and would cover the sidebar */}
-        <Box sx={{ ".mantine-Footer-root": { position: "static" } }}>
-          <Footer />
-        </Box>
-      </Box>
+      </AppShell.Main>
     </AppShell>
   );
 };

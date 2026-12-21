@@ -1,10 +1,5 @@
-import {
-  Box,
-  Button,
-  createStyles,
-  Text,
-  useMantineTheme,
-} from "@mantine/core";
+import { Box, Button, Text, useMantineTheme } from "@mantine/core";
+import { createStyles } from "@mantine/emotion";
 import { useMediaQuery } from "@mantine/hooks";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FormattedMessage } from "react-intl";
@@ -70,7 +65,9 @@ const useStyles = createStyles((theme) => ({
   canvas: {
     borderRadius: theme.radius.md,
     border: `1px solid ${
-      theme.colorScheme === "dark" ? theme.colors.dark[4] : theme.colors.gray[3]
+      theme.other.colorScheme === "dark"
+        ? theme.colors.dark[4]
+        : theme.colors.gray[3]
     }`,
   },
   overlay: {
@@ -86,7 +83,7 @@ const useStyles = createStyles((theme) => ({
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     backgroundColor:
-      theme.colorScheme === "dark"
+      theme.other.colorScheme === "dark"
         ? "rgba(0,0,0,0.62)"
         : "rgba(255,255,255,0.78)",
   },
@@ -121,7 +118,7 @@ const ErrorTetris = ({ digits = ["4", "0", "4"] }: { digits?: string[] }) => {
   const [level, setLevel] = useState(1);
   const [lines, setLines] = useState(0);
 
-  const dark = theme.colorScheme === "dark";
+  const dark = theme.other.colorScheme === "dark";
   const shade = dark ? 5 : 6;
   const palette = theme.colors;
 
@@ -548,10 +545,10 @@ const ErrorTetris = ({ digits = ["4", "0", "4"] }: { digits?: string[] }) => {
 
   const stat = (id: string, value: number) => (
     <Box>
-      <Text size="xs" color="dimmed" className={classes.statLabel}>
+      <Text size="xs" c="dimmed" className={classes.statLabel}>
         <FormattedMessage id={id} />
       </Text>
-      <Text size="lg" weight={700}>
+      <Text size="lg" fw={700}>
         {value}
       </Text>
     </Box>
@@ -563,13 +560,13 @@ const ErrorTetris = ({ digits = ["4", "0", "4"] }: { digits?: string[] }) => {
         <canvas ref={boardRef} className={classes.canvas} />
         {status !== "playing" && (
           <Box className={classes.overlay}>
-            <Text weight={700}>
+            <Text fw={700}>
               <FormattedMessage
                 id={status === "over" ? "404.tetris.over" : "404.tetris.title"}
               />
             </Text>
             {status === "over" && (
-              <Text size="sm" color="dimmed">
+              <Text size="sm" c="dimmed">
                 <FormattedMessage id="404.tetris.score" /> {score}
               </Text>
             )}
@@ -584,7 +581,7 @@ const ErrorTetris = ({ digits = ["4", "0", "4"] }: { digits?: string[] }) => {
 
       <Box className={classes.panel}>
         <Box>
-          <Text size="xs" color="dimmed" className={classes.statLabel} mb={4}>
+          <Text size="xs" c="dimmed" className={classes.statLabel} mb={4}>
             <FormattedMessage id="404.tetris.next" />
           </Text>
           <canvas ref={nextRef} />
@@ -592,7 +589,7 @@ const ErrorTetris = ({ digits = ["4", "0", "4"] }: { digits?: string[] }) => {
         {stat("404.tetris.score", score)}
         {stat("404.tetris.level", level)}
         {stat("404.tetris.lines", lines)}
-        <Text size="xs" color="dimmed">
+        <Text size="xs" c="dimmed">
           <FormattedMessage id="404.tetris.controls" />
         </Text>
       </Box>

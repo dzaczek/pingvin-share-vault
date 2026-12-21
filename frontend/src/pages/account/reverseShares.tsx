@@ -61,8 +61,8 @@ const MyShares = () => {
   return (
     <>
       <Meta title={t("account.reverseShares.title")} />
-      <Group position="apart" align="baseline" mb={20}>
-        <Group align="center" spacing={3} mb={30}>
+      <Group justify="space-between" align="baseline" mb={20}>
+        <Group align="center" gap={3} mb={30}>
           <Title order={3}>
             <FormattedMessage id="account.reverseShares.title" />
           </Title>
@@ -90,7 +90,7 @@ const MyShares = () => {
                 config.get("share.shareIdLength"),
               )
             }
-            leftIcon={<TbPlus size={20} />}
+            leftSection={<TbPlus size={20} />}
           >
             <FormattedMessage id="common.button.create" />
           </Button>
@@ -98,15 +98,15 @@ const MyShares = () => {
       </Group>
       {reverseShares.length == 0 ? (
         <Center style={{ height: "70vh" }}>
-          <Stack align="center" spacing={10}>
+          <Stack align="center" gap={10}>
             <Title order={3}>
               <FormattedMessage id="account.reverseShares.title.empty" />
             </Title>
             <Text
-              color={
+              c={
                 user?.allowCreateReverseShares === false ? "dimmed" : undefined
               }
-              align="center"
+              ta="center"
             >
               <FormattedMessage
                 id={
@@ -121,34 +121,34 @@ const MyShares = () => {
       ) : (
         <Box sx={{ display: "block", overflowX: "auto" }}>
           <Table>
-            <thead>
-              <tr>
-                <th>{t("reverse.private")}</th>
-                <th>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t("reverse.private")}</Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.reverseShares.table.shares" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.reverseShares.table.remaining" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.reverseShares.table.max-size" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.reverseShares.table.expires" />
-                </th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+                </Table.Th>
+                <Table.Th></Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
               {reverseShares.map((reverseShare) => (
-                <tr key={reverseShare.id}>
-                  <td style={{ maxWidth: 240, overflowWrap: "anywhere" }}>
+                <Table.Tr key={reverseShare.id}>
+                  <Table.Td style={{ maxWidth: 240, overflowWrap: "anywhere" }}>
                     {reverseShare.description || "—"}
                     {reverseShare.easyUpload && <div>{t("reverse.easy")}</div>}
-                  </td>
-                  <td style={{ width: 220 }}>
+                  </Table.Td>
+                  <Table.Td style={{ width: 220 }}>
                     {reverseShare.shares.length == 0 ? (
-                      <Text color="dimmed" size="sm">
+                      <Text c="dimmed" size="sm">
                         <FormattedMessage id="account.reverseShares.table.no-shares" />
                       </Text>
                     ) : (
@@ -211,18 +211,18 @@ const MyShares = () => {
                         </Accordion.Item>
                       </Accordion>
                     )}
-                  </td>
-                  <td>{reverseShare.remainingUses}</td>
-                  <td>
+                  </Table.Td>
+                  <Table.Td>{reverseShare.remainingUses}</Table.Td>
+                  <Table.Td>
                     {byteToHumanSizeString(parseInt(reverseShare.maxShareSize))}
-                  </td>
-                  <td>
+                  </Table.Td>
+                  <Table.Td>
                     {moment(reverseShare.shareExpiration).unix() === 0
                       ? "Never"
                       : moment(reverseShare.shareExpiration).format("LLL")}
-                  </td>
-                  <td>
-                    <Group position="right">
+                  </Table.Td>
+                  <Table.Td>
+                    <Group justify="flex-end">
                       <HoverTip label={t("common.button.copy-link")}>
                         <ActionIcon
                           color="victoria"
@@ -288,10 +288,10 @@ const MyShares = () => {
                         </ActionIcon>
                       </HoverTip>
                     </Group>
-                  </td>
-                </tr>
+                  </Table.Td>
+                </Table.Tr>
               ))}
-            </tbody>
+            </Table.Tbody>
           </Table>
         </Box>
       )}
