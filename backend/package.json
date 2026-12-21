@@ -24,30 +24,30 @@
     "js-yaml": "^4.2.0",
     "uuid": "^11.1.1",
     "deepmerge-ts": "^8.0.2",
-    "mysql2": "^3.22.0",
+    "mysql2": "^3.25.0",
     "archiver-utils": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "@nestjs/cli": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "@jest/reporters": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "jest-config": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "jest-runtime": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "eslint": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.8"
     },
     "@eslint/config-array": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.8"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.8"
     },
     "effect": "^3.22.1"
   },

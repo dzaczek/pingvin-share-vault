@@ -19,21 +19,22 @@
       "brace-expansion": "^2.1.7"
     },
     "test-exclude": {
-      "glob": "^14.0.2",
-      "minimatch": "^11.0.1"
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
     },
     "@jest/reporters": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "jest-config": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "jest-runtime": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.6"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
-    }
+      "minimatch": "^11.0.8"
+    },
+    "parse5": "^8.1.1"
   },
   "dependencies": {
     "@emotion/react": "^11.13.3",
