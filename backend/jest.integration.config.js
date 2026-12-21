@@ -12,9 +12,10 @@ module.exports = {
   testEnvironment: "node",
   testRegex: ".*\\.integration\\.spec\\.ts$",
   transform: {
-    "^.+\\.(t|j)s$": "ts-jest",
+    "^.+[.]js$": "@swc/jest",
+    "^.+\\.ts$": "ts-jest",
   },
-  transformIgnorePatterns: ["node_modules/(?!(nanoid)/)"],
+  transformIgnorePatterns: ["node_modules/(?!(nanoid|@nestjs)/)"],
   moduleNameMapper: {
     "^src/(.*)$": "<rootDir>/src/$1",
   },

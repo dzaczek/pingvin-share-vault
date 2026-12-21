@@ -11,10 +11,11 @@ module.exports = {
     '\\.db\\.spec\\.ts$',
   ],
   transform: {
-    '^.+\\.(t|j)s$': 'ts-jest',
+    "^.+[.]js$": "@swc/jest",
+    '^.+\\.ts$': 'ts-jest',
   },
-  // nanoid v5 ships ESM only, so it has to go through the transform
-  transformIgnorePatterns: ['node_modules/(?!(nanoid)/)'],
+  // NestJS 12 and nanoid v5 ship ESM only, so they have to go through the transform
+  transformIgnorePatterns: ['node_modules/(?!(nanoid|@nestjs)/)'],
   moduleNameMapper: {
     '^src/(.*)$': '<rootDir>/src/$1'
   }
