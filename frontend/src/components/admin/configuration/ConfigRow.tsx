@@ -11,12 +11,12 @@ const ConfigRow = (props: ComponentProps<typeof AdminConfigInput>) => {
   const id = `admin.config.${camelToKebab(props.configVariable.key)}`;
 
   return (
-    <Group position="apart">
-      <Stack style={{ maxWidth: isMobile ? "100%" : "40%" }} spacing={0}>
+    <Group justify="space-between">
+      <Stack style={{ maxWidth: isMobile ? "100%" : "40%" }} gap={0}>
         <Title order={6}>
           <FormattedMessage id={id} />
         </Title>
-        <Text sx={{ whiteSpace: "pre-line" }} color="dimmed" size="sm" mb="xs">
+        <Text sx={{ whiteSpace: "pre-line" }} c="dimmed" size="sm" mb="xs">
           <FormattedMessage id={`${id}.description`} values={{ br: <br /> }} />
         </Text>
       </Stack>

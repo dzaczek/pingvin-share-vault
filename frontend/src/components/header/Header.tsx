@@ -1,16 +1,16 @@
+import { alpha } from "@mantine/core";
 import {
   Box,
   Burger,
   Container,
-  createStyles,
   Group,
-  Header as MantineHeader,
   Paper,
   Stack,
   Text,
   Transition,
   UnstyledButton,
 } from "@mantine/core";
+import { createStyles } from "@mantine/emotion";
 import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -75,7 +75,7 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
       },
     }),
 
-    [theme.fn.largerThan("sm")]: {
+    [`@media (min-width: ${theme.breakpoints.sm})`]: {
       display: "none",
     },
   },
@@ -88,13 +88,13 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
   },
 
   links: {
-    [theme.fn.smallerThan("sm")]: {
+    [`@media (max-width: ${theme.breakpoints.sm})`]: {
       display: "none",
     },
   },
 
   burger: {
-    [theme.fn.largerThan("sm")]: {
+    [`@media (min-width: ${theme.breakpoints.sm})`]: {
       display: "none",
     },
   },
@@ -106,7 +106,7 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
     borderRadius: glass ? 999 : theme.radius.sm,
     textDecoration: "none",
     color:
-      theme.colorScheme === "dark"
+      theme.other.colorScheme === "dark"
         ? theme.colors.dark[0]
         : theme.colors.gray[7],
     fontSize: theme.fontSizes.sm,
@@ -114,12 +114,12 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
 
     "&:hover": {
       backgroundColor:
-        theme.colorScheme === "dark"
+        theme.other.colorScheme === "dark"
           ? theme.colors.dark[6]
           : theme.colors.gray[0],
     },
 
-    [theme.fn.smallerThan("sm")]: {
+    [`@media (max-width: ${theme.breakpoints.sm})`]: {
       borderRadius: 0,
       padding: theme.spacing.md,
     },
@@ -132,13 +132,13 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
     justifyContent: "space-between",
     padding: theme.spacing.md,
     color:
-      theme.colorScheme === "dark"
+      theme.other.colorScheme === "dark"
         ? theme.colors.dark[0]
         : theme.colors.gray[7],
 
     "&:hover": {
       backgroundColor:
-        theme.colorScheme === "dark"
+        theme.other.colorScheme === "dark"
           ? theme.colors.dark[6]
           : theme.colors.gray[0],
     },
@@ -157,11 +157,13 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
   linkActive: {
     "&, &:hover": {
       backgroundColor:
-        theme.colorScheme === "dark"
-          ? theme.fn.rgba(theme.colors[theme.primaryColor][9], 0.25)
+        theme.other.colorScheme === "dark"
+          ? alpha(theme.colors[theme.primaryColor][9], 0.25)
           : theme.colors[theme.primaryColor][0],
       color:
-        theme.colors[theme.primaryColor][theme.colorScheme === "dark" ? 3 : 7],
+        theme.colors[theme.primaryColor][
+          theme.other.colorScheme === "dark" ? 3 : 7
+        ],
     },
   },
 }));
@@ -393,15 +395,15 @@ const Header = () => {
   };
   return (
     <>
-      <MantineHeader height={HEADER_HEIGHT} mb={0} className={classes.root}>
+      <Box component="header" h={HEADER_HEIGHT} mb={0} className={classes.root}>
         <Container className={classes.header}>
           <Link href={homeHref} passHref>
             <Group>
               <Logo height={35} width={35} />
-              <Text weight={600}>{config.get("general.appName")}</Text>
+              <Text fw={600}>{config.get("general.appName")}</Text>
             </Group>
           </Link>
-          <Group spacing={5} className={classes.links}>
+          <Group gap={5} className={classes.links}>
             <Group>{desktopItems}</Group>
           </Group>
           <Burger
@@ -411,11 +413,11 @@ const Header = () => {
             size="sm"
           />
         </Container>
-      </MantineHeader>
+      </Box>
       <Transition transition="scale-y" duration={20} mounted={opened}>
         {(styles) => (
           <Paper className={classes.mobilePanel} withBorder style={styles}>
-            <Stack spacing={0}>
+            <Stack gap={0}>
               {mobileMenuView !== "root" && (
                 <UnstyledButton
                   className={classes.mobileMenuButton}

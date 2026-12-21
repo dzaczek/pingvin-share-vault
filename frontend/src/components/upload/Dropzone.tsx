@@ -1,15 +1,16 @@
+import { alpha } from "@mantine/core";
 import {
   Button,
   Center,
-  createStyles,
   Group,
   Text,
   Menu,
   SimpleGrid,
   Stack,
   ThemeIcon,
-  useMantineColorScheme,
 } from "@mantine/core";
+import { createStyles } from "@mantine/emotion";
+import { useMantineColorScheme } from "../../utils/colorScheme";
 import { Dropzone as MantineDropzone } from "@mantine/dropzone";
 import React, { ForwardedRef, useRef, useState } from "react";
 import {
@@ -57,7 +58,7 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
 
   icon: {
     color:
-      theme.colorScheme === "dark"
+      theme.other.colorScheme === "dark"
         ? theme.colors.dark[3]
         : theme.colors.gray[4],
   },
@@ -79,7 +80,7 @@ const useStyles = createStyles((theme, glass: GlassSettings | null) => ({
           transition: "filter 120ms ease",
           "&:hover": { filter: "brightness(1.04)" },
           "&[data-accept]": {
-            boxShadow: `0 0 0 3px ${theme.fn.rgba(theme.fn.primaryColor(), 0.6)}`,
+            boxShadow: `0 0 0 3px ${alpha("var(--mantine-primary-color-filled)", 0.6)}`,
           },
         },
       }
@@ -158,7 +159,7 @@ const Dropzone = ({
     event.target.value = "";
   };
 
-  const handleDrop = (files: FileUpload[]) => {
+  const handleDrop = (files: File[]) => {
     const fileSizeSum = files.reduce((n, { size }) => n + size, 0);
 
     if (fileSizeSum + currentFilesSize > maxShareSize) {
@@ -168,11 +169,9 @@ const Dropzone = ({
         }),
       );
     } else {
-      files = files.map((newFile) => {
-        newFile.uploadingProgress = 0;
-        return newFile;
-      });
-      onFilesChanged(files);
+      onFilesChanged(
+        files.map((file) => Object.assign(file, { uploadingProgress: 0 })),
+      );
     }
   };
 
@@ -204,17 +203,17 @@ const Dropzone = ({
           })}
     >
       <div style={{ pointerEvents: "none" }}>
-        <Group position="center">
+        <Group justify="center">
           {kind === "files" ? <TbFiles size={44} /> : <TbFolder size={44} />}
         </Group>
-        <Text align="center" weight={700} size="lg" mt="md">
+        <Text ta="center" fw={700} size="lg" mt="md">
           {kind === "files" && title ? (
             title
           ) : (
             <FormattedMessage id={`upload.dropzone.glass.${kind}.title`} />
           )}
         </Text>
-        <Text align="center" size="sm" mt="xs" color="dimmed">
+        <Text ta="center" size="sm" mt="xs" c="dimmed">
           <span className={classes.mobileDescription}>
             <FormattedMessage
               id={`upload.dropzone.glass.${kind}.description.mobile`}
@@ -239,7 +238,7 @@ const Dropzone = ({
       getFilesFromEvent={getFilesFromEvent}
       onDrop={handleDrop}
       sx={(theme) => {
-        const dark = theme.colorScheme === "dark";
+        const dark = theme.other.colorScheme === "dark";
         return {
           minHeight: ROW_HEIGHT,
           padding: `${(ROW_HEIGHT - ROW_ICON) / 2}px ${ROW_GAP}px`,
@@ -270,7 +269,7 @@ const Dropzone = ({
             },
           })}
     >
-      <Group noWrap spacing={ROW_GAP} style={{ pointerEvents: "none" }}>
+      <Group wrap="nowrap" gap={ROW_GAP} style={{ pointerEvents: "none" }}>
         <ThemeIcon
           size={ROW_ICON}
           radius={999}
@@ -279,14 +278,14 @@ const Dropzone = ({
           {kind === "files" ? <TbPlus size={24} /> : <TbFolder size={22} />}
         </ThemeIcon>
         <div>
-          <Text weight={650} size={ROW_TITLE}>
+          <Text fw={650} fz={ROW_TITLE}>
             {kind === "files" && title ? (
               title
             ) : (
               <FormattedMessage id={`upload.precision.add-${kind}`} />
             )}
           </Text>
-          <Text size={ROW_HINT} color="dimmed">
+          <Text fz={ROW_HINT} c="dimmed">
             <FormattedMessage
               id={`upload.precision.${kind}-hint`}
               values={{ maxSize: byteToHumanSizeString(maxShareSize) }}
@@ -308,10 +307,10 @@ const Dropzone = ({
     >
       <Center style={{ height: "70vh", pointerEvents: "none" }}>
         <div>
-          <Group position="center">
+          <Group justify="center">
             <TbCloudUpload size={64} />
           </Group>
-          <Text align="center" weight={650} size="xl" mt="md">
+          <Text ta="center" fw={650} size="xl" mt="md">
             <FormattedMessage id="upload.precision.drop" />
           </Text>
         </div>
@@ -334,7 +333,7 @@ const Dropzone = ({
           multiple
           onChange={handleFolderSelect}
         />
-        <Stack spacing="xs">
+        <Stack gap="xs">
           {row("files")}
           {isFolderUploadSupported && row("folder")}
         </Stack>
@@ -357,14 +356,11 @@ const Dropzone = ({
           multiple
           onChange={handleFolderSelect}
         />
-        <SimpleGrid
-          cols={isFolderUploadSupported ? 2 : 1}
-          breakpoints={[{ maxWidth: "sm", cols: 1 }]}
-        >
+        <SimpleGrid cols={{ base: 1, sm: isFolderUploadSupported ? 2 : 1 }}>
           {card("files")}
           {isFolderUploadSupported && card("folder")}
         </SimpleGrid>
-        <Text align="center" size="sm" mt="md" color="dimmed">
+        <Text ta="center" size="sm" mt="md" c="dimmed">
           <span className={classes.mobileDescription}>
             <FormattedMessage
               id="upload.dropzone.glass.hint.mobile"
@@ -410,13 +406,13 @@ const Dropzone = ({
         radius="md"
       >
         <div style={{ pointerEvents: "none" }}>
-          <Group position="center">
+          <Group justify="center">
             <TbCloudUpload size={50} />
           </Group>
-          <Text align="center" weight={700} size="lg" mt="xl">
+          <Text ta="center" fw={700} size="lg" mt="xl">
             {title || <FormattedMessage id="upload.dropzone.title" />}
           </Text>
-          <Text align="center" size="sm" mt="xs" color="dimmed">
+          <Text ta="center" size="sm" mt="xs" c="dimmed">
             <span className={classes.mobileDescription}>
               <FormattedMessage
                 id={

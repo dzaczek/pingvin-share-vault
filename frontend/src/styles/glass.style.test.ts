@@ -9,7 +9,7 @@ describe("joinComponents", () => {
       { Modal: { styles: () => ({ title: { fontWeight: 700 } }) } },
       { Modal: { styles: { content: { borderRadius: 24 } } } },
     );
-    const styles = (joined.Modal.styles as any)({}, {}, {});
+    const styles = (joined.Modal?.styles as any)({}, {}, {});
     expect(styles).toEqual({
       title: { fontWeight: 700 },
       content: { borderRadius: 24 },

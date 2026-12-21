@@ -18,8 +18,11 @@ import {
   TextInput,
 } from "@mantine/core";
 import { TbInfoCircle, TbVirusSearch } from "react-icons/tb";
-import { useForm, yupResolver } from "@mantine/form";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+import { useForm } from "@mantine/form";
+import { yupResolver } from "mantine-form-yup-resolver";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import moment from "moment";
 import { FormattedMessage } from "react-intl";
 import * as yup from "yup";
@@ -143,7 +146,7 @@ const Body = ({
   }
 
   return (
-    <Stack align="stretch" spacing="md">
+    <Stack align="stretch" gap="md">
       <Text size="sm">
         <b>
           <FormattedMessage id="account.shares.table.id" />:{" "}
@@ -188,7 +191,7 @@ const Body = ({
       </Text>
       <Divider />
       <CopyTextField link={link} toggleQR={handleToggleQR} />
-      <Collapse in={showQR}>
+      <Collapse expanded={showQR}>
         <QRCode link={link} />
       </Collapse>
       <Divider />
@@ -206,15 +209,19 @@ const Body = ({
             {formattedShareSize}
           </Text>
         )}
-        <Progress
-          value={shareSizeProgress}
-          label={shareSizeRatio >= 0.1 ? formattedShareSize : ""}
+        <Progress.Root
           style={{
             width: shareSizeRatio < 0.1 ? "70%" : "80%",
           }}
           size="xl"
           radius="xl"
-        />
+        >
+          <Progress.Section value={shareSizeProgress}>
+            {shareSizeRatio >= 0.1 && (
+              <Progress.Label>{formattedShareSize}</Progress.Label>
+            )}
+          </Progress.Section>
+        </Progress.Root>
         <Text size="xs" style={{ marginLeft: "4px" }}>
           {formattedMaxShareSize}
         </Text>
@@ -222,11 +229,11 @@ const Body = ({
       {isAdmin && accessLog.entries.length > 0 && (
         <>
           <Divider />
-          <Group position="apart">
-            <Text size="sm" weight={700}>
+          <Group justify="space-between">
+            <Text size="sm" fw={700}>
               <FormattedMessage id="account.shares.modal.accessLog.title" />
             </Text>
-            <Text size="xs" color="dimmed">
+            <Text size="xs" c="dimmed">
               <FormattedMessage
                 id="account.shares.modal.accessLog.totalEvents"
                 values={{ count: accessLog.totalEvents }}
@@ -234,9 +241,9 @@ const Body = ({
             </Text>
           </Group>
           <Box sx={{ maxHeight: 220, overflowY: "auto" }}>
-            <Stack spacing={4}>
+            <Stack gap={4}>
               {accessLog.entries.map((entry, i) => (
-                <Group key={i} position="apart" spacing="xs" noWrap>
+                <Group key={i} justify="space-between" gap="xs" wrap="nowrap">
                   <Badge
                     size="sm"
                     color={entry.event === "CREATED" ? "blue" : "gray"}
@@ -246,7 +253,7 @@ const Body = ({
                       ? t("account.shares.modal.accessLog.created")
                       : t("account.shares.modal.accessLog.viewed")}
                   </Badge>
-                  <Group spacing={4} noWrap>
+                  <Group gap={4} wrap="nowrap">
                     <Text size="sm">{entry.ip}</Text>
                     {/* a masked address cannot be looked up */}
                     {!entry.ip.includes("*") && (
@@ -301,7 +308,7 @@ const Body = ({
                   )}
                   <Text
                     size="xs"
-                    color="dimmed"
+                    c="dimmed"
                     sx={{ marginLeft: "auto", whiteSpace: "nowrap" }}
                   >
                     {moment(entry.lastSeen).format("lll")}
@@ -487,7 +494,7 @@ const EditShareBody = ({
         )}
         <NumberInput
           min={1}
-          type="number"
+          inputMode="numeric"
           variant="filled"
           placeholder={t(
             "upload.modal.accordion.security.max-views.placeholder",
@@ -495,7 +502,7 @@ const EditShareBody = ({
           label={t("upload.modal.accordion.security.max-views.label")}
           {...form.getInputProps("maxViews")}
         />
-        <Group position="right">
+        <Group justify="flex-end">
           <Button variant="default" onClick={onCancel}>
             {t("common.button.cancel")}
           </Button>

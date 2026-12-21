@@ -7,7 +7,7 @@ import Markdown from "markdown-to-jsx";
 
 const PrivacyPolicy = () => {
   const t = useTranslate();
-  const { colorScheme } = useMantineTheme();
+  const { colorScheme } = useMantineTheme().other;
   const config = useConfig();
   return (
     <>

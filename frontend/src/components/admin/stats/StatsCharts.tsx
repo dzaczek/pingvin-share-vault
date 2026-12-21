@@ -29,7 +29,7 @@ const Chart = ({
   children: ReactElement;
 }) => (
   <Paper withBorder p="md" radius="md">
-    <Text weight={600} mb="sm">
+    <Text fw={600} mb="sm">
       {title}
     </Text>
     <div style={{ width: "100%", height: HEIGHT }}>
@@ -43,7 +43,7 @@ const Chart = ({
 const StatsCharts = ({ stats }: { stats: Stats }) => {
   const theme = useMantineTheme();
   const t = useTranslate();
-  const dark = theme.colorScheme === "dark";
+  const dark = theme.other.colorScheme === "dark";
 
   const color = (name: string) => theme.colors[name][dark ? 4 : 6];
   const primary = color(theme.primaryColor);
@@ -85,7 +85,7 @@ const StatsCharts = ({ stats }: { stats: Stats }) => {
   }));
 
   return (
-    <SimpleGrid cols={2} breakpoints={[{ maxWidth: "md", cols: 1 }]} mb="lg">
+    <SimpleGrid cols={{ base: 1, md: 2 }} mb="lg">
       <Chart title={t("admin.stats.chart.activity")}>
         <AreaChart data={daily} margin={{ left: -16, right: 8 }}>
           <defs>

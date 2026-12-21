@@ -1,9 +1,5 @@
-import {
-  CSSObject,
-  Global,
-  MantineTheme,
-  MantineThemeOverride,
-} from "@mantine/core";
+import { CSSObject, Global } from "@mantine/emotion";
+import { MantineTheme, MantineThemeOverride } from "@mantine/core";
 
 // Precision is a calm, technical look for people who scan a lot of data:
 // crisp 1px borders instead of shadows, small radii, dense tables, one red
@@ -39,8 +35,8 @@ const dark = [
   "#10151b",
 ] as const;
 
-export const precisionTokens = (theme: Pick<MantineTheme, "colorScheme">) =>
-  theme.colorScheme === "dark"
+export const precisionTokens = (theme: Pick<MantineTheme, "other">) =>
+  theme.other.colorScheme === "dark"
     ? {
         bg: "#10151b",
         surface: "#19212a",
@@ -96,28 +92,18 @@ export const precisionTheme: MantineThemeOverride = {
     '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
   headings: {
     fontFamily,
-    fontWeight: 650,
+    fontWeight: "650",
     sizes: {
-      h1: { fontSize: "1.625rem", lineHeight: 1.2 },
-      h2: { fontSize: "1.375rem", lineHeight: 1.25 },
-      h3: { fontSize: "1.125rem", lineHeight: 1.3 },
-      h4: { fontSize: "1rem", lineHeight: 1.35 },
+      h1: { fontSize: "1.625rem", lineHeight: "1.2" },
+      h2: { fontSize: "1.375rem", lineHeight: "1.25" },
+      h3: { fontSize: "1.125rem", lineHeight: "1.3" },
+      h4: { fontSize: "1rem", lineHeight: "1.35" },
     },
   },
-  focusRingStyles: {
-    styles: (theme) => ({
-      outline: `2px solid ${precisionTokens(theme).accent}`,
-      outlineOffset: 2,
-    }),
-    inputStyles: (theme) => ({
-      outline: "none",
-      borderColor: precisionTokens(theme).accent,
-      boxShadow: `0 0 0 1px ${precisionTokens(theme).accent}`,
-    }),
-  },
+  focusRing: "auto",
   components: {
     Button: {
-      styles: (theme, _params, { variant }) => ({
+      styles: (theme: MantineTheme, { variant }: { variant?: string }) => ({
         root: {
           borderRadius: 6,
           fontWeight: 600,
@@ -132,10 +118,12 @@ export const precisionTheme: MantineThemeOverride = {
     },
     // red is the accent and the color of failures, so links are blue
     Anchor: {
-      styles: (theme) => ({ root: { color: precisionTokens(theme).info } }),
+      styles: (theme: MantineTheme) => ({
+        root: { color: precisionTokens(theme).info },
+      }),
     },
     Header: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           background: precisionTokens(theme).surface,
           borderColor: precisionTokens(theme).border,
@@ -143,7 +131,7 @@ export const precisionTheme: MantineThemeOverride = {
       }),
     },
     Navbar: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           background: precisionTokens(theme).surface,
           borderColor: precisionTokens(theme).border,
@@ -152,16 +140,16 @@ export const precisionTheme: MantineThemeOverride = {
     },
     ActionIcon: { styles: { root: { borderRadius: 6, ...motion } } },
     Paper: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           ...card(theme),
           "&:has(> table)": { overflowX: "auto" },
         },
       }),
     },
-    Card: { styles: (theme) => ({ root: card(theme) }) },
+    Card: { styles: (theme: MantineTheme) => ({ root: card(theme) }) },
     Modal: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         content: {
           background: precisionTokens(theme).raised,
           border: `1px solid ${precisionTokens(theme).border}`,
@@ -171,7 +159,7 @@ export const precisionTheme: MantineThemeOverride = {
       }),
     },
     Menu: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         dropdown: {
           background: precisionTokens(theme).raised,
           border: `1px solid ${precisionTokens(theme).border}`,
@@ -182,7 +170,7 @@ export const precisionTheme: MantineThemeOverride = {
       }),
     },
     Popover: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         dropdown: {
           background: precisionTokens(theme).raised,
           borderColor: precisionTokens(theme).border,
@@ -196,7 +184,7 @@ export const precisionTheme: MantineThemeOverride = {
       },
     },
     Notification: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           ...card(theme),
           background: precisionTokens(theme).raised,
@@ -205,7 +193,7 @@ export const precisionTheme: MantineThemeOverride = {
       }),
     },
     Tabs: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         tab: {
           fontWeight: 550,
           "&[data-active]": { borderColor: precisionTokens(theme).accent },
@@ -213,7 +201,7 @@ export const precisionTheme: MantineThemeOverride = {
       }),
     },
     Code: {
-      styles: (theme) => ({
+      styles: (theme: MantineTheme) => ({
         root: {
           fontSize: 12,
           background: precisionTokens(theme).hover,
@@ -223,7 +211,7 @@ export const precisionTheme: MantineThemeOverride = {
     },
     // dense rows, a quiet zebra and a header that stays on top
     Table: {
-      styles: (theme) => {
+      styles: (theme: MantineTheme) => {
         const t = precisionTokens(theme);
         return {
           root: {
@@ -262,7 +250,7 @@ export const PrecisionGlobalStyle = () => (
       const t = precisionTokens(theme);
       return {
         html: {
-          colorScheme: theme.colorScheme,
+          colorScheme: theme.other.colorScheme,
           scrollbarColor: `${t.border} transparent`,
         },
         "html body": { background: t.bg, color: t.text },

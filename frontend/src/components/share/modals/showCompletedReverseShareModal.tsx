@@ -1,6 +1,8 @@
 import { Button, Stack, Collapse } from "@mantine/core";
 import { useModals } from "@mantine/modals";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { FormattedMessage } from "react-intl";
 import { useState } from "react";
 import { translateOutsideContext } from "../../../hooks/useTranslate.hook";
@@ -40,7 +42,7 @@ const Body = ({
   return (
     <Stack align="stretch">
       <CopyTextField link={link} toggleQR={handleToggleQR} />
-      <Collapse in={showQR}>
+      <Collapse expanded={showQR}>
         <QRCode link={link} />
       </Collapse>
       <Button

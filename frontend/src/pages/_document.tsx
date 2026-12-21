@@ -1,8 +1,12 @@
-import { createGetInitialProps } from "@mantine/next";
+import createEmotionServer from "@emotion/server/create-instance";
+import { createGetInitialProps } from "@mantine/emotion";
 import { emotionCache } from "../utils/emotionCache";
 import Document, { Head, Html, Main, NextScript } from "next/document";
 
-const getInitialProps = createGetInitialProps(emotionCache);
+const getInitialProps = createGetInitialProps(
+  Document,
+  createEmotionServer(emotionCache),
+);
 
 export default class _Document extends Document {
   static getInitialProps = getInitialProps;

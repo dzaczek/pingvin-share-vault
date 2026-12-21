@@ -80,7 +80,7 @@ const AudioPreview = () => {
     React.useContext(FilePreviewContext);
   return (
     <Center style={{ minHeight: 200 }}>
-      <Stack align="center" spacing={10} style={{ width: "100%" }}>
+      <Stack align="center" gap={10} style={{ width: "100%" }}>
         <audio controls style={{ width: "100%" }}>
           <source
             src={previewUrl(shareId, fileId)}
@@ -121,7 +121,7 @@ const ImagePreview = () => {
 const TextPreview = () => {
   const { shareId, fileId } = React.useContext(FilePreviewContext);
   const [text, setText] = useState<string>("");
-  const { colorScheme } = useMantineTheme();
+  const { colorScheme } = useMantineTheme().other;
 
   useEffect(() => {
     api
@@ -176,7 +176,7 @@ const PdfPreview = () => {
 const UnSupportedFile = () => {
   return (
     <Center style={{ minHeight: 200 }}>
-      <Stack align="center" spacing={10}>
+      <Stack align="center" gap={10}>
         <Title order={3}>
           <FormattedMessage id="share.modal.file-preview.error.not-supported.title" />
         </Title>

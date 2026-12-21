@@ -8,8 +8,11 @@ import {
   Tabs,
   TextInput,
 } from "@mantine/core";
-import { useForm, yupResolver } from "@mantine/form";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+import { useForm } from "@mantine/form";
+import { yupResolver } from "mantine-form-yup-resolver";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { FormattedMessage } from "react-intl";
 import { TbLock, TbUser } from "react-icons/tb";
 import { useState } from "react";
@@ -186,12 +189,12 @@ const Body = ({
           },
         )}
       >
-        <Tabs value={activeTab} onTabChange={setActiveTab}>
+        <Tabs value={activeTab} onChange={setActiveTab}>
           <Tabs.List mb="md">
-            <Tabs.Tab value="general" icon={<TbUser size={16} />}>
+            <Tabs.Tab value="general" leftSection={<TbUser size={16} />}>
               <FormattedMessage id="admin.users.edit.tabs.general" />
             </Tabs.Tab>
-            <Tabs.Tab value="permissions" icon={<TbLock size={16} />}>
+            <Tabs.Tab value="permissions" leftSection={<TbLock size={16} />}>
               <FormattedMessage id="admin.users.edit.tabs.permissions" />
             </Tabs.Tab>
           </Tabs.List>
@@ -390,7 +393,7 @@ const Body = ({
           </Tabs.Panel>
         </Tabs>
       </form>
-      <Group position="right">
+      <Group justify="flex-end">
         <Button type="submit" form="createUserForm">
           <FormattedMessage id="common.button.create" />
         </Button>

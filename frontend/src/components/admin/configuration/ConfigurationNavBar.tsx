@@ -1,14 +1,13 @@
 import {
   Box,
   Button,
-  createStyles,
   Group,
-  MediaQuery,
-  Navbar,
+  AppShell,
   Stack,
   Text,
   ThemeIcon,
 } from "@mantine/core";
+import { createStyles } from "@mantine/emotion";
 import Link from "next/link";
 import { Dispatch, SetStateAction } from "react";
 import {
@@ -42,7 +41,7 @@ export const categories = [
 
 const useStyles = createStyles((theme) => ({
   navbar: {
-    [theme.fn.smallerThan("sm")]: {
+    [`@media (max-width: ${theme.breakpoints.sm})`]: {
       height: "calc(100dvh - 60px)",
       maxHeight: "calc(100dvh - 60px)",
       overflowY: "auto",
@@ -50,12 +49,16 @@ const useStyles = createStyles((theme) => ({
   },
 
   activeLink: {
-    backgroundColor: theme.fn.variant({
+    backgroundColor: theme.variantColorResolver({
+      theme,
       variant: "light",
       color: theme.primaryColor,
     }).background,
-    color: theme.fn.variant({ variant: "light", color: theme.primaryColor })
-      .color,
+    color: theme.variantColorResolver({
+      theme,
+      variant: "light",
+      color: theme.primaryColor,
+    }).color,
 
     borderRadius: theme.radius.sm,
     fontWeight: 600,
@@ -73,18 +76,12 @@ const ConfigurationNavBar = ({
 }) => {
   const { classes } = useStyles();
   return (
-    <Navbar
-      className={classes.navbar}
-      p="md"
-      hiddenBreakpoint="sm"
-      hidden={!isMobileNavBarOpened}
-      width={{ sm: 240, lg: 300 }}
-    >
-      <Navbar.Section>
-        <Text size="xs" color="dimmed" mb="sm">
+    <AppShell.Navbar className={classes.navbar} p="md">
+      <AppShell.Section>
+        <Text size="xs" c="dimmed" mb="sm">
           <FormattedMessage id="admin.config.title" />
         </Text>
-        <Stack spacing="xs">
+        <Stack gap="xs">
           {categories.map((category) => (
             <Box
               p="xs"
@@ -98,7 +95,7 @@ const ConfigurationNavBar = ({
               key={category.name}
               href={`/admin/config/${category.name.toLowerCase()}`}
             >
-              <Group noWrap spacing="xs">
+              <Group wrap="nowrap" gap="xs">
                 <ThemeIcon
                   variant={
                     categoryId == category.name.toLowerCase()
@@ -117,8 +114,8 @@ const ConfigurationNavBar = ({
             </Box>
           ))}
         </Stack>
-      </Navbar.Section>
-      <MediaQuery largerThan="sm" styles={{ display: "none" }}>
+      </AppShell.Section>
+      <Box hiddenFrom="sm">
         <Button
           mt="xl"
           pt="sm"
@@ -129,8 +126,8 @@ const ConfigurationNavBar = ({
         >
           <FormattedMessage id="common.button.go-back" />
         </Button>
-      </MediaQuery>
-    </Navbar>
+      </Box>
+    </AppShell.Navbar>
   );
 };
 

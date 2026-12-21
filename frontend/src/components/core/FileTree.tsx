@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react";
-import { UnstyledButton, Group } from "@mantine/core";
+import { Table, UnstyledButton, Group } from "@mantine/core";
 import { TbFolder, TbFolderOpen } from "react-icons/tb";
 import { byteToHumanSizeString } from "../../utils/fileSize.util";
 
@@ -43,8 +43,8 @@ export default function FileTree<T extends { size: string | number }>({
       const key = prefix + "/" + name;
       const closed = collapsed.has(key);
       rows.push(
-        <tr key={key}>
-          <td>
+        <Table.Tr key={key}>
+          <Table.Td>
             <UnstyledButton
               aria-expanded={!closed}
               pl={depth * 16}
@@ -57,15 +57,15 @@ export default function FileTree<T extends { size: string | number }>({
                 })
               }
             >
-              <Group spacing="xs" noWrap>
+              <Group gap="xs" wrap="nowrap">
                 {closed ? <TbFolder /> : <TbFolderOpen />}
                 {name} ({node.count})
               </Group>
             </UnstyledButton>
-          </td>
-          <td>{byteToHumanSizeString(node.size)}</td>
-          <td />
-        </tr>,
+          </Table.Td>
+          <Table.Td>{byteToHumanSizeString(node.size)}</Table.Td>
+          <Table.Td />
+        </Table.Tr>,
       );
       if (!closed) visit(node, key, depth + 1);
     }

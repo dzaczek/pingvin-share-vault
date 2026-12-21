@@ -1,4 +1,6 @@
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import mime from "mime-types";
 import { FileListItem, FileUpload } from "../../../types/File.type";
 import TextEditor from "../TextEditor";

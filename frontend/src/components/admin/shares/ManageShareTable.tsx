@@ -281,19 +281,19 @@ const ManageShareTable = ({
   };
 
   const sortableTh = (column: string, messageId: string) => (
-    <th style={{ cursor: "pointer" }} onClick={() => toggleSort(column)}>
+    <Table.Th style={{ cursor: "pointer" }} onClick={() => toggleSort(column)}>
       <FormattedMessage id={messageId} />
       {sort?.column === column && (sort.asc ? " ▲" : " ▼")}
-    </th>
+    </Table.Th>
   );
 
   return (
     <Box sx={{ display: "block", overflowX: "auto" }}>
-      <Group position="apart" mb="md" align="flex-end">
+      <Group justify="space-between" mb="md" align="flex-end">
         <Group align="flex-end">
           <TextInput
             placeholder={t("admin.shares.search")}
-            icon={<TbSearch />}
+            leftSection={<TbSearch />}
             value={search}
             onChange={(e) => setSearch(e.currentTarget.value)}
           />
@@ -301,7 +301,7 @@ const ManageShareTable = ({
             <Button
               variant="light"
               color="red"
-              leftIcon={<TbTrash />}
+              leftSection={<TbTrash />}
               onClick={() => deleteShares(selectedShares)}
             >
               {t("admin.shares.button.delete-selected", {
@@ -310,7 +310,7 @@ const ManageShareTable = ({
             </Button>
           )}
         </Group>
-        <Group align="flex-end" spacing="xs">
+        <Group align="flex-end" gap="xs">
           <Select
             placeholder={t("admin.shares.filter.quickRange")}
             data={[
@@ -348,7 +348,7 @@ const ManageShareTable = ({
           />
           <Select
             placeholder={t("admin.shares.refresh")}
-            icon={<TbRefresh />}
+            leftSection={<TbRefresh />}
             data={REFRESH_INTERVALS.map((r) => ({
               value: r.value,
               label: r.value,
@@ -382,17 +382,17 @@ const ManageShareTable = ({
               top: 0,
               zIndex: 1,
               background:
-                theme.colorScheme === "dark"
+                theme.other.colorScheme === "dark"
                   ? theme.colors.dark[7]
                   : theme.white,
             },
           })}
         >
-          <thead>
-            <tr>
-              <th style={{ width: 30 }}>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th style={{ width: 30 }}>
                 <Checkbox checked={allSelected} onChange={toggleAll} />
-              </th>
+              </Table.Th>
               {sortableTh("createdAt", "account.shares.table.createdAt")}
               {sortableTh("id", "account.shares.table.id")}
               {sortableTh("scanStatus", "admin.shares.table.scan")}
@@ -402,28 +402,28 @@ const ManageShareTable = ({
               {sortableTh("size", "account.shares.table.size")}
               {sortableTh("expiration", "account.shares.table.expiresAt")}
               {fileRetentionEnabled ? (
-                <th>
+                <Table.Th>
                   <FormattedMessage id="admin.shares.table.deletes" />
-                </th>
+                </Table.Th>
               ) : (
                 <></>
               )}
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+              <Table.Th></Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
             {isLoading
               ? skeletonRows(fileRetentionEnabled ? 11 : 10)
               : pageShares.map((share) => (
-                  <tr key={share.id}>
-                    <td>
+                  <Table.Tr key={share.id}>
+                    <Table.Td>
                       <Checkbox
                         checked={selectedIds.has(share.id)}
                         onChange={() => toggleRow(share.id)}
                       />
-                    </td>
-                    <td>{moment(share.createdAt).format("LLL")}</td>
-                    <td>
+                    </Table.Td>
+                    <Table.Td>{moment(share.createdAt).format("LLL")}</Table.Td>
+                    <Table.Td>
                       {share.id ? (
                         <Anchor
                           component={Link}
@@ -433,10 +433,10 @@ const ManageShareTable = ({
                           {share.id}
                         </Anchor>
                       ) : (
-                        <Text color="dimmed">Brak ID</Text>
+                        <Text c="dimmed">Brak ID</Text>
                       )}
-                    </td>
-                    <td>
+                    </Table.Td>
+                    <Table.Td>
                       <ScanStatusIcon
                         status={share.scanStatus ?? "PENDING"}
                         label={t(
@@ -444,9 +444,9 @@ const ManageShareTable = ({
                             "admin.shares.scan.pending",
                         )}
                       />
-                    </td>
-                    <td>
-                      <Group spacing="xs" noWrap>
+                    </Table.Td>
+                    <Table.Td>
+                      <Group gap="xs" wrap="nowrap">
                         {share.name}
                         {share.blockedAt && (
                           <HoverTip
@@ -468,23 +468,23 @@ const ManageShareTable = ({
                           </HoverTip>
                         )}
                       </Group>
-                    </td>
-                    <td>
+                    </Table.Td>
+                    <Table.Td>
                       {share.creator ? (
                         share.creator.username
                       ) : (
-                        <Text color="dimmed">Anonymous</Text>
+                        <Text c="dimmed">Anonymous</Text>
                       )}
-                    </td>
-                    <td>{share.views}</td>
-                    <td>{byteToHumanSizeString(share.size)}</td>
-                    <td>
+                    </Table.Td>
+                    <Table.Td>{share.views}</Table.Td>
+                    <Table.Td>{byteToHumanSizeString(share.size)}</Table.Td>
+                    <Table.Td>
                       {moment(share.expiration).unix() === 0
                         ? "Never"
                         : moment(share.expiration).format("LLL")}
-                    </td>
+                    </Table.Td>
                     {fileRetentionEnabled ? (
-                      <td>
+                      <Table.Td>
                         {moment(share.expiration).unix() === 0 ||
                         fileRetentionPeriod.value === -1
                           ? "Never"
@@ -494,12 +494,12 @@ const ManageShareTable = ({
                                 fileRetentionPeriod.unit,
                               )
                               .format("LLL")}
-                      </td>
+                      </Table.Td>
                     ) : (
                       <></>
                     )}
-                    <td>
-                      <Group position="right" noWrap>
+                    <Table.Td>
+                      <Group justify="flex-end" wrap="nowrap">
                         <HoverTip label={t("common.button.info")}>
                           <ActionIcon
                             color="blue"
@@ -588,10 +588,10 @@ const ManageShareTable = ({
                           </ActionIcon>
                         </HoverTip>
                       </Group>
-                    </td>
-                  </tr>
+                    </Table.Td>
+                  </Table.Tr>
                 ))}
-          </tbody>
+          </Table.Tbody>
         </Table>
       </Box>
     </Box>
@@ -680,13 +680,13 @@ const ScanStatusIcon = ({
 
 const skeletonRows = (columns: number) =>
   [...Array(10)].map((v, i) => (
-    <tr key={i}>
+    <Table.Tr key={i}>
       {[...Array(columns)].map((c, j) => (
-        <td key={j}>
+        <Table.Td key={j}>
           <Skeleton height={20} />
-        </td>
+        </Table.Td>
       ))}
-    </tr>
+    </Table.Tr>
   ));
 
 export default ManageShareTable;

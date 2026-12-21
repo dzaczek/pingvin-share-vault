@@ -1,4 +1,14 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { MantineEmotionProvider, emotionTransform } from "@mantine/emotion";
+import { render as renderUI, screen, waitFor } from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
+const render = (ui: React.ReactElement) =>
+  renderUI(ui, {
+    wrapper: ({ children }) => (
+      <MantineProvider env="test" stylesTransform={emotionTransform}>
+        <MantineEmotionProvider>{children}</MantineEmotionProvider>
+      </MantineProvider>
+    ),
+  });
 import QRCode from "./QRCode";
 
 // Written against the previous implementation first, so the refactor that

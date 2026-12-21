@@ -1,5 +1,7 @@
 import { Button, PasswordInput, Stack, Text } from "@mantine/core";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { useState } from "react";
 import { FormattedMessage } from "react-intl";
 import useTranslate, {

@@ -60,16 +60,16 @@ const FileListRow = ({
     const t = useTranslate();
 
     return (
-      <tr
+      <Table.Tr
         style={{
           color: deleted ? "rgba(120, 120, 120, 0.5)" : "inherit",
           textDecoration: deleted ? "line-through" : "none",
         }}
       >
-        <td>{renderFileName(fileNameOrPath)}</td>
-        <td>{byteToHumanSizeString(+file.size)}</td>
-        <td>
-          <Group position="right" spacing="xs" noWrap>
+        <Table.Td>{renderFileName(fileNameOrPath)}</Table.Td>
+        <Table.Td>{byteToHumanSizeString(+file.size)}</Table.Td>
+        <Table.Td>
+          <Group justify="flex-end" gap="xs" wrap="nowrap">
             {editable && (
               <HoverTip label={t("common.button.edit")}>
                 <ActionIcon
@@ -110,8 +110,8 @@ const FileListRow = ({
               </HoverTip>
             )}
           </Group>
-        </td>
-      </tr>
+        </Table.Td>
+      </Table.Tr>
     );
   }
 };
@@ -173,18 +173,18 @@ const FileList = <T extends FileListItem = FileListItem>({
   return (
     <Box sx={{ display: "block", overflowX: "auto" }}>
       <Table>
-        <thead>
-          <tr>
-            <th>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>
               <FormattedMessage id="upload.filelist.name" />
-            </th>
-            <th>
+            </Table.Th>
+            <Table.Th>
               <FormattedMessage id="upload.filelist.size" />
-            </th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>{rows}</tbody>
+            </Table.Th>
+            <Table.Th></Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>{rows}</Table.Tbody>
       </Table>
     </Box>
   );

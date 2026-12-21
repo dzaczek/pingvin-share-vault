@@ -1,5 +1,7 @@
 import { Stack, TextInput } from "@mantine/core";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { translateOutsideContext } from "../../hooks/useTranslate.hook";
 
 const showReverseShareLinkModal = (

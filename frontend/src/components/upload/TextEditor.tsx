@@ -19,7 +19,7 @@ const TextEditor = ({
   onCancel: () => void;
 }) => {
   const [text, setText] = useState<string | undefined>(initialText);
-  const { colorScheme } = useMantineTheme();
+  const { colorScheme } = useMantineTheme().other;
 
   return (
     <Box>
@@ -34,14 +34,14 @@ const TextEditor = ({
             padding: "8px",
           },
           ".w-md-editor-toolbar li > button": {
-            [theme.fn.smallerThan("sm")]: {
+            [`@media (max-width: ${theme.breakpoints.sm})`]: {
               padding: "8px",
               minWidth: "36px",
               minHeight: "36px",
             },
           },
           ".w-md-editor-toolbar li > button svg": {
-            [theme.fn.smallerThan("sm")]: {
+            [`@media (max-width: ${theme.breakpoints.sm})`]: {
               width: "18px",
               height: "18px",
             },
@@ -60,7 +60,7 @@ const TextEditor = ({
           ]}
         />
       </Box>
-      <Group position="right" mt="md">
+      <Group justify="flex-end" mt="md">
         <Button variant="default" onClick={onCancel}>
           <FormattedMessage id="common.button.cancel" />
         </Button>

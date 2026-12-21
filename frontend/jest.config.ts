@@ -17,11 +17,11 @@ const config = {
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-// jose 6 ships only esm, so jest has to transform it like our own code.
+// Transform jose and the ESM HTML parser used by Mantine Emotion SSR.
 export default async () => {
   const resolved = await createJestConfig(config)();
   resolved.transformIgnorePatterns = [
-    "/node_modules/(?!jose/)",
+    "/node_modules/(?!(jose|domhandler|domutils|dom-serializer|domelementtype|entities|htmlparser2)/)",
     ...(resolved.transformIgnorePatterns ?? []).filter(
       (pattern: string) => !pattern.startsWith("/node_modules/"),
     ),
