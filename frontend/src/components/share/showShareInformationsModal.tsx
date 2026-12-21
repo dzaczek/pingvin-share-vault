@@ -411,7 +411,9 @@ const EditShareBody = ({
       description: values.description || null,
       expiration: values.never_expires ? "never" : expirationDate.toISOString(),
       security: {
-        password: values.password || undefined,
+        password: share.security?.restrictToRecipients
+          ? undefined
+          : values.password || undefined,
         removePassword: values.removePassword,
         maxViews: values.maxViews || null,
       },
@@ -471,7 +473,9 @@ const EditShareBody = ({
               : t("upload.modal.accordion.security.password.placeholder")
           }
           autoComplete="new-password"
-          disabled={form.values.removePassword}
+          disabled={
+            form.values.removePassword || share.security?.restrictToRecipients
+          }
           {...form.getInputProps("password")}
         />
         {security.passwordProtected && (
