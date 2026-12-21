@@ -21,11 +21,23 @@ const build = () => {
   const prisma = {
     share: {
       findMany: async () => shares,
-      delete: async ({ where }: any) => void deletedShares.push(where.id),
+      findUnique: jest.fn(async ({ where }: any) =>
+        shares.find((s) => s.id === where.id),
+      ),
+      deleteMany: async ({ where }: any) => {
+        deletedShares.push(where.id);
+        return { count: 1 };
+      },
     },
     user: {
       findMany: jest.fn(async (_args: any) => users),
-      delete: async ({ where }: any) => void deletedUsers.push(where.id),
+      findFirst: jest.fn(async ({ where }: any) =>
+        users.find((u) => u.id === where.id),
+      ),
+      deleteMany: async ({ where }: any) => {
+        deletedUsers.push(where.id);
+        return { count: 1 };
+      },
     },
   };
   const fileService = {
@@ -160,6 +172,7 @@ const unactivated = (id: string, createdAt: Date | number, extra = {}) => ({
   isActivated: false,
   createdAt: typeof createdAt === "number" ? new Date(createdAt) : createdAt,
   shares: [],
+  reverseShares: [],
   ...extra,
 });
 
@@ -232,5 +245,64 @@ describe("deleteUnactivatedUsers", () => {
 
     expect(deletedUsers).toEqual([]);
     expect(errors[0]).toContain("unreadable");
+  });
+});
+
+describe("cleanup while records change", () => {
+  it("skips a renewed or blocked share while cleaning the rest", async () => {
+    const { service, shares, prisma, deletedShares, deletedFiles } = build();
+    for (const id of ["renewed", "blocked", "expired"])
+      shares.push(share(id, Date.now() - 30 * DAY));
+    prisma.share.findUnique
+      .mockResolvedValueOnce(share("renewed", 0))
+      .mockResolvedValueOnce(
+        share("blocked", Date.now() - 30 * DAY, { blockedAt: new Date() }),
+      );
+    await service.deleteExpiredShares();
+    expect(deletedFiles).toEqual(["expired"]);
+    expect(deletedShares).toEqual(["expired"]);
+  });
+
+  it("skips an upload completed after the initial scan", async () => {
+    const { service, shares, prisma, deletedFiles, deletedShares } = build();
+    shares.push({
+      id: "done",
+      uploadLocked: false,
+      blockedAt: null,
+      updatedAt: new Date(Date.now() - 2 * DAY),
+    });
+    prisma.share.findUnique.mockResolvedValueOnce({
+      ...shares[0],
+      uploadLocked: true,
+    });
+    await service.deleteUnfinishedShares();
+    expect(deletedFiles).toEqual([]);
+    expect(deletedShares).toEqual([]);
+  });
+
+  it("keeps an account activated during cleanup", async () => {
+    const { service, users, prisma, deletedFiles, deletedUsers } = build();
+    users.push(
+      unactivated("late", Date.now() - 2 * DAY, { shares: [share("file", 0)] }),
+    );
+    prisma.user.findFirst.mockResolvedValueOnce({
+      ...users[0],
+      isActivated: true,
+    });
+    await service.deleteUnactivatedUsers();
+    expect(deletedFiles).toEqual([]);
+    expect(deletedUsers).toEqual([]);
+  });
+
+  it("keeps blocked evidence even if the account never activated", async () => {
+    const { service, users, deletedFiles, deletedUsers } = build();
+    users.push(
+      unactivated("held", Date.now() - 2 * DAY, {
+        shares: [share("file", 0, { blockedAt: new Date() })],
+      }),
+    );
+    await service.deleteUnactivatedUsers();
+    expect(deletedFiles).toEqual([]);
+    expect(deletedUsers).toEqual([]);
   });
 });

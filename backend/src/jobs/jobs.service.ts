@@ -49,7 +49,7 @@ export class JobsService {
     return false;
   }
 
-  @Cron("* * * * *")
+  @Cron("* * * * *", { waitForCompletion: true })
   async deleteExpiredShares() {
     const fileRetentionPeriod = this.configServer.get(
       "share.fileRetentionPeriod",
@@ -90,16 +90,23 @@ export class JobsService {
       return;
     }
 
-    for (const expiredShare of expiredShares) {
-      await this.fileService.deleteAllFiles(expiredShare.id);
-      await this.prisma.share.delete({
-        where: { id: expiredShare.id },
-      });
+    let deleted = 0;
+    for (const { id } of expiredShares) {
+      // A slow storage provider can leave the initial snapshot minutes behind.
+      const current = await this.prisma.share.findUnique({ where: { id } });
+      if (!current || !isExpired(current)) continue;
+      try {
+        await this.fileService.deleteAllFiles(id);
+        const result = await this.prisma.share.deleteMany({
+          where: { id, blockedAt: null, expiration: current.expiration },
+        });
+        deleted += result.count;
+      } catch (error) {
+        this.logger.error(`Failed to clean expired share ${id}`, error);
+      }
     }
 
-    if (expiredShares.length > 0) {
-      this.logger.log(`Deleted ${expiredShares.length} expired shares`);
-    }
+    if (deleted > 0) this.logger.log(`Deleted ${deleted} expired shares`);
   }
 
   @Cron("0 * * * *")
@@ -140,7 +147,7 @@ export class JobsService {
     }
   }
 
-  @Cron("0 */6 * * *")
+  @Cron("0 */6 * * *", { waitForCompletion: true })
   async deleteUnfinishedShares() {
     const cutoff = moment().subtract(1, "day").toDate();
     const condition = {
@@ -183,6 +190,8 @@ export class JobsService {
       const batch = unfinishedShares.slice(i, i + chunkSize);
       const results = await Promise.allSettled(
         batch.map(async ({ id }) => {
+          const current = await this.prisma.share.findUnique({ where: { id } });
+          if (!current || !isAbandoned(current)) return null;
           await this.fileService.deleteAllFiles(id);
           return id;
         }),
@@ -190,7 +199,7 @@ export class JobsService {
 
       for (const result of results) {
         if (result.status === "fulfilled") {
-          successfullyCleanedIds.push(result.value);
+          if (result.value !== null) successfullyCleanedIds.push(result.value);
         } else {
           this.logger.error(
             "Failed to delete files for an unfinished share",
@@ -203,7 +212,7 @@ export class JobsService {
     }
 
     if (successfullyCleanedIds.length > 0) {
-      await this.prisma.share.deleteMany({
+      const { count } = await this.prisma.share.deleteMany({
         where: {
           id: {
             in: successfullyCleanedIds,
@@ -211,9 +220,7 @@ export class JobsService {
           ...condition,
         },
       });
-      this.logger.log(
-        `Deleted ${successfullyCleanedIds.length} unfinished shares`,
-      );
+      this.logger.log(`Deleted ${count} unfinished shares`);
     }
   }
 
@@ -276,17 +283,23 @@ export class JobsService {
   @Cron("0 * * * *")
   async deleteUnactivatedUsers() {
     const cutoff = moment().subtract(24, "hours").toDate();
-    const unactivatedUsers = await this.prisma.user.findMany({
-      where: {
-        isActivated: false,
-        createdAt: { lt: cutoff },
-        // a resent activation mail is good for another day, the account
-        // stays until that link has run out too
-        OR: [
-          { activationTokenExpiresAt: { lt: new Date() } },
-          { activationTokenExpiresAt: null },
-        ],
+    // Account deletion cascades to received shares as well as direct uploads.
+    const condition = {
+      shares: { none: { blockedAt: { not: null } } },
+      reverseShares: {
+        none: { shares: { some: { blockedAt: { not: null } } } },
       },
+      isActivated: false,
+      createdAt: { lt: cutoff },
+      // a resent activation mail is good for another day, the account
+      // stays until that link has run out too
+      OR: [
+        { activationTokenExpiresAt: { lt: new Date() } },
+        { activationTokenExpiresAt: null },
+      ],
+    };
+    const unactivatedUsers = await this.prisma.user.findMany({
+      where: condition,
       include: { shares: true },
     });
 
@@ -295,6 +308,7 @@ export class JobsService {
       const linkExpiresAt = user.activationTokenExpiresAt?.getTime();
       return (
         user.isActivated === false &&
+        user.shares.every((share) => share.blockedAt === null) &&
         Number.isFinite(createdAt) &&
         createdAt < cutoff.getTime() &&
         (user.activationTokenExpiresAt == null ||
@@ -312,15 +326,30 @@ export class JobsService {
       return;
     }
 
-    for (const user of unactivatedUsers) {
-      await Promise.all(
-        user.shares.map((share) => this.fileService.deleteAllFiles(share.id)),
+    let deleted = 0;
+    for (const { id } of unactivatedUsers) {
+      const current = await this.prisma.user.findFirst({
+        where: { id, ...condition },
+        include: {
+          shares: true,
+          reverseShares: {
+            select: { shares: { select: { id: true, blockedAt: true } } },
+          },
+        },
+      });
+      if (!current || !isAbandoned(current)) continue;
+      const received = current.reverseShares.flatMap((link) => link.shares);
+      if (received.some((share) => share.blockedAt !== null)) continue;
+      const ids = new Set(
+        [...current.shares, ...received].map((share) => share.id),
       );
-      await this.prisma.user.delete({ where: { id: user.id } });
+      for (const shareId of ids) await this.fileService.deleteAllFiles(shareId);
+      const result = await this.prisma.user.deleteMany({
+        where: { id, ...condition },
+      });
+      deleted += result.count;
     }
 
-    if (unactivatedUsers.length > 0) {
-      this.logger.log(`Deleted ${unactivatedUsers.length} unactivated users`);
-    }
+    if (deleted > 0) this.logger.log(`Deleted ${deleted} unactivated users`);
   }
 }

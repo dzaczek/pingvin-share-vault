@@ -16,6 +16,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { EmailService } from "src/email/email.service";
 import { I18nService } from "nestjs-i18n";
 import { AuditLogService } from "src/auditLog/auditLog.service";
+import { isValidShareId } from "src/share/guard/shareIdValidation.guard";
 import { safeFileName } from "src/utils/fileName.util";
 
 const UPDATED_AT_THROTTLE_MS = 5 * 60 * 1000;
@@ -295,13 +296,21 @@ export class FileService {
     return storageService.remove(shareId, fileId);
   }
 
-  async deleteAllFiles(shareId: string) {
+  async deleteAllFiles(shareId: string, createdAt?: Date) {
     const share = await this.prisma.share.findFirst({
-      where: { id: shareId },
+      where: { id: shareId, createdAt },
       select: { id: true, storageProvider: true },
     });
-    const storageService = this.getStorageService(share?.storageProvider);
-    return storageService.deleteAllFiles(shareId);
+    if (!share) throw new NotFoundException(this.i18n.t("share.notFound"));
+    if (
+      !shareId ||
+      !isValidShareId(shareId) ||
+      !["S3", "LOCAL"].includes(share.storageProvider)
+    )
+      throw new BadRequestException(this.i18n.t("file.invalidIdFormat"));
+    return this.getStorageService(share.storageProvider).deleteAllFiles(
+      shareId,
+    );
   }
 
   async getZip(shareId: string): Promise<Readable> {

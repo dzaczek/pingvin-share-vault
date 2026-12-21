@@ -607,7 +607,7 @@ export class ShareService {
       },
     });
 
-    if (share.removedReason)
+    if (share?.removedReason)
       throw new NotFoundException(share.removedReason, "share_removed");
 
     if (!share || !share.uploadLocked)
@@ -703,7 +703,7 @@ export class ShareService {
 
     // an infected share has already had its files removed, rescanning it
     // would find nothing and quietly mark it clean
-    if (share._count.files === 0)
+    if (share.removedReason || share._count.files === 0)
       throw new BadRequestException(this.i18n.t("share.nothingToScan"));
 
     await this.prisma.share.update({
