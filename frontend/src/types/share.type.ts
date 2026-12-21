@@ -73,6 +73,8 @@ export type MyShare = Omit<Share, "hasPassword"> & {
 };
 
 export type MyReverseShare = {
+  description?: string | null;
+  easyUpload?: boolean;
   id: string;
   maxShareSize: string;
   shareExpiration: Date;

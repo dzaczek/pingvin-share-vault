@@ -1,3 +1,4 @@
+import SharePassword from "../core/SharePassword";
 import {
   ActionIcon,
   Anchor,
@@ -10,7 +11,6 @@ import {
   Flex,
   Group,
   NumberInput,
-  PasswordInput,
   Progress,
   Stack,
   Text,
@@ -411,7 +411,9 @@ const EditShareBody = ({
       description: values.description || null,
       expiration: values.never_expires ? "never" : expirationDate.toISOString(),
       security: {
-        password: values.password || undefined,
+        password: share.security?.restrictToRecipients
+          ? undefined
+          : values.password || undefined,
         removePassword: values.removePassword,
         maxViews: values.maxViews || null,
       },
@@ -462,7 +464,8 @@ const EditShareBody = ({
           />
         )}
         <Divider />
-        <PasswordInput
+        <SharePassword
+          onGenerate={(value) => form.setFieldValue("password", value)}
           variant="filled"
           label={t("upload.modal.accordion.security.password.label")}
           placeholder={
@@ -471,7 +474,9 @@ const EditShareBody = ({
               : t("upload.modal.accordion.security.password.placeholder")
           }
           autoComplete="new-password"
-          disabled={form.values.removePassword}
+          disabled={
+            form.values.removePassword || share.security?.restrictToRecipients
+          }
           {...form.getInputProps("password")}
         />
         {security.passwordProtected && (

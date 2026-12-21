@@ -430,48 +430,45 @@ function App({ Component, pageProps }: AppProps) {
             {glass && <GlassGlobalStyle glass={glass} />}
             {precision && <PrecisionGlobalStyle />}
             <Notifications />
-            <ModalsProvider>
-              <ConfigContext.Provider
+
+            <ConfigContext.Provider
+              value={{
+                configVariables,
+                refresh: async () => {
+                  setConfigVariables(await configService.list());
+                },
+              }}
+            >
+              <UiStyleContext.Provider
                 value={{
-                  configVariables,
-                  refresh: async () => {
-                    setConfigVariables(await configService.list());
+                  name: precision ? "precision" : glass ? "glass" : "standard",
+                  glass,
+                  preference: uiPreference,
+                  setPreference: (value) => {
+                    userPreferences.set("uiStyle", value);
+                    setUiPreference(value);
+                  },
+                  glassPreferences,
+                  setGlassPreference: (key, value) => {
+                    userPreferences.set(key, value);
+                    setGlassPreferences((prefs) => ({
+                      ...prefs,
+                      [key]: value,
+                    }));
                   },
                 }}
               >
-                <UiStyleContext.Provider
+                <UserContext.Provider
                   value={{
-                    name: precision
-                      ? "precision"
-                      : glass
-                        ? "glass"
-                        : "standard",
-                    glass,
-                    preference: uiPreference,
-                    setPreference: (value) => {
-                      userPreferences.set("uiStyle", value);
-                      setUiPreference(value);
-                    },
-                    glassPreferences,
-                    setGlassPreference: (key, value) => {
-                      userPreferences.set(key, value);
-                      setGlassPreferences((prefs) => ({
-                        ...prefs,
-                        [key]: value,
-                      }));
+                    user,
+                    refreshUser: async () => {
+                      const user = await userService.getCurrentUser();
+                      setUser(user);
+                      return user;
                     },
                   }}
                 >
-                  <UserContext.Provider
-                    value={{
-                      user,
-                      refreshUser: async () => {
-                        const user = await userService.getCurrentUser();
-                        setUser(user);
-                        return user;
-                      },
-                    }}
-                  >
+                  <ModalsProvider>
                     <AdminNoticeModal
                       notice={pendingNotices[0] || null}
                       onDismiss={handleDismissNotice}
@@ -504,10 +501,10 @@ function App({ Component, pageProps }: AppProps) {
                         </Stack>
                       </>
                     )}
-                  </UserContext.Provider>
-                </UiStyleContext.Provider>
-              </ConfigContext.Provider>
-            </ModalsProvider>
+                  </ModalsProvider>
+                </UserContext.Provider>
+              </UiStyleContext.Provider>
+            </ConfigContext.Provider>
           </ColorSchemeProvider>
         </MantineProvider>
       </IntlProvider>

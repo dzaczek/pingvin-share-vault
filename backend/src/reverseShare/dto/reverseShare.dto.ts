@@ -15,6 +15,7 @@ export class ReverseShareDTO {
 
   @Expose()
   simplified: boolean;
+  @Expose() easyUpload?: boolean;
 
   from(partial: Partial<ReverseShareDTO>) {
     return plainToClass(ReverseShareDTO, partial, {

@@ -1,4 +1,11 @@
 export default {
+"share.gallery": "Galeria zdjęć", "upload.sharedError": "Nie udało się otworzyć udostępnionych plików. Wybierz je ponownie.",
+
+  "reverse.private": "Prywatny opis",
+  "reverse.easy": "Wysyłaj pliki od razu po wybraniu",
+  "reverse.sent": "Pliki wysłane",
+  "share.generate": "Wygeneruj hasło",
+
   // Navbar
   "navbar.upload": "Prześlij",
   "navbar.signin": "Zaloguj się",

@@ -1,3 +1,6 @@
+import { ReadStream } from "fs";
+import { stat } from "fs/promises";
+import { Readable, Transform, pipeline } from "stream";
 import {
   Body,
   Controller,
@@ -32,6 +35,37 @@ function getValidRecipientId(recipientId?: string): string | undefined {
   return VALID_ID_REGEX.test(recipientId) ? recipientId : undefined;
 }
 
+export function trackDownload(
+  res: Response,
+  source: Readable,
+  expected: number | undefined,
+  notify: () => Promise<void>,
+) {
+  if (!source || res.req?.method !== "GET") return source;
+  let bytes = 0;
+  const counter = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      bytes += chunk.length;
+      done(null, chunk);
+    },
+  });
+  pipeline(source, counter, () => {
+    /* StreamableFile handles stream errors. */
+  });
+  res.once("close", () => {
+    if (!res.writableFinished) counter.destroy();
+  });
+  res.once("finish", () => {
+    if (
+      res.statusCode === 200 &&
+      counter.readableEnded &&
+      !counter.errored &&
+      (expected === undefined || expected === bytes)
+    )
+      void notify();
+  });
+  return counter;
+}
 @Controller("shares/:shareId/files")
 export class FileController {
   constructor(
@@ -139,6 +173,12 @@ export class FileController {
     @Query("recipient") recipientId?: string,
   ) {
     const zipStream = await this.fileService.getZip(shareId);
+    const length =
+      zipStream instanceof ReadStream
+        ? await stat(zipStream.path)
+            .then((s) => s.size)
+            .catch(() => undefined)
+        : undefined;
     // a client that goes away early leaves the zip unread, it has to stop
     // building rather than run to the end with nobody listening
     res.on("close", () => {
@@ -146,14 +186,17 @@ export class FileController {
     });
 
     res.set({
+      "X-Accel-Buffering": "no",
       "Content-Type": "application/zip",
       "Content-Disposition": contentDisposition(`${shareId}.zip`),
     });
 
-    void this.fileService.notifyRecipientDownload(
-      shareId,
-      `${shareId}.zip`,
-      getValidRecipientId(recipientId),
+    const tracked = trackDownload(res, zipStream, length, () =>
+      this.fileService.notifyRecipientDownload(
+        shareId,
+        `${shareId}.zip`,
+        getValidRecipientId(recipientId),
+      ),
     );
 
     this.auditLog.log("FILE_DOWNLOAD", {
@@ -162,7 +205,7 @@ export class FileController {
       metadata: { shareId, zip: true },
     });
 
-    return new StreamableFile(zipStream);
+    return new StreamableFile(tracked, { length });
   }
 
   // Hashing reads the whole file, so this is the one route here that must not
@@ -222,13 +265,7 @@ export class FileController {
       );
       const fileName = await this.fileService.getFileName(shareId, fileId);
       audit(fileName);
-      if (isDownload) {
-        void this.fileService.notifyRecipientDownload(
-          shareId,
-          fileName,
-          getValidRecipientId(recipientId),
-        );
-      }
+      // A redirect cannot confirm that S3 delivered the object.
       res.status(302).setHeader("Location", url);
       return;
     }
@@ -256,6 +293,7 @@ export class FileController {
       mimeType === "text/plain";
 
     const headers: Record<string, string | number> = {
+      "X-Accel-Buffering": "no",
       "Content-Type": mimeType,
       "Accept-Ranges": "bytes",
       "X-Content-Type-Options": "nosniff",
@@ -282,10 +320,14 @@ export class FileController {
     audit(file.metaData.name, totalSize);
 
     if (isDownload && !file.range) {
-      void this.fileService.notifyRecipientDownload(
-        shareId,
-        file.metaData.name,
-        getValidRecipientId(recipientId),
+      return new StreamableFile(
+        trackDownload(res, file.file, totalSize, () =>
+          this.fileService.notifyRecipientDownload(
+            shareId,
+            file.metaData.name,
+            getValidRecipientId(recipientId),
+          ),
+        ),
       );
     }
 

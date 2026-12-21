@@ -1,4 +1,8 @@
+import FileTree from "../core/FileTree";
 import {
+  Button,
+  SimpleGrid,
+  UnstyledButton,
   ActionIcon,
   Box,
   Group,
@@ -124,9 +128,52 @@ const FileList = ({
   };
 
   useEffect(sortFiles, [sort]);
+  const [gallery, setGallery] = useState(false);
+  const images = isLoading
+    ? []
+    : (files ?? []).filter((file) =>
+        /\.(png|jpe?g|gif|webp|avif)$/i.test(file.name),
+      );
 
   return (
     <Box sx={{ display: "block", overflowX: "auto" }}>
+      {images.length > 0 && (
+        <Button
+          variant="light"
+          mb="sm"
+          aria-expanded={gallery}
+          onClick={() => setGallery(!gallery)}
+        >
+          {t("share.gallery")} ({images.length})
+        </Button>
+      )}
+      {gallery && (
+        <SimpleGrid
+          cols={4}
+          breakpoints={[{ maxWidth: "sm", cols: 2 }]}
+          mb="md"
+        >
+          {images.map((file) => (
+            <UnstyledButton
+              key={file.id}
+              title={file.name}
+              onClick={() => showFilePreviewModal(share.id, file, modals)}
+            >
+              <img
+                alt={file.name}
+                loading="lazy"
+                style={{
+                  width: "100%",
+                  aspectRatio: "1",
+                  objectFit: "cover",
+                  borderRadius: 8,
+                }}
+                src={`/api/shares/${share.id}/files/${file.id}?download=false`}
+              />
+            </UnstyledButton>
+          ))}
+        </SimpleGrid>
+      )}
       <Table>
         <thead>
           <tr>
@@ -146,10 +193,14 @@ const FileList = ({
           </tr>
         </thead>
         <tbody>
-          {isLoading
-            ? skeletonRows
-            : files!.map((file) => (
-                <tr key={file.name}>
+          {isLoading ? (
+            skeletonRows
+          ) : (
+            <FileTree
+              files={files ?? []}
+              path={(file) => file.name}
+              row={(file) => (
+                <tr key={file.id}>
                   <td>{renderFileName(file.name)}</td>
                   <td>{byteToHumanSizeString(parseInt(file.size))}</td>
                   <td>
@@ -271,7 +322,9 @@ const FileList = ({
                     </Group>
                   </td>
                 </tr>
-              ))}
+              )}
+            />
+          )}
         </tbody>
       </Table>
     </Box>

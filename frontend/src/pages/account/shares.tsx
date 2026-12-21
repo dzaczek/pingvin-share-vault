@@ -1,3 +1,4 @@
+import { byteToHumanSizeString } from "../../utils/fileSize.util";
 import {
   ActionIcon,
   Box,
@@ -90,6 +91,9 @@ const MyShares = () => {
                 <th>
                   <FormattedMessage id="account.shares.table.name" />
                 </th>
+                <th>
+                  <FormattedMessage id="account.shares.table.size" />
+                </th>
 
                 <th>
                   <FormattedMessage id="account.shares.table.visitors" />
@@ -146,6 +150,9 @@ const MyShares = () => {
                       </Group>
                     </td>
                     <td>{share.name}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      {byteToHumanSizeString(share.size ?? 0)}
+                    </td>
                     <td>
                       {share.security?.maxViews ? (
                         <FormattedMessage

@@ -1,4 +1,11 @@
 export default {
+"share.gallery": "Photo gallery", "upload.sharedError": "Could not open shared files. Select them again.",
+
+  "reverse.private": "Private description",
+  "reverse.easy": "Upload immediately when files are selected",
+  "reverse.sent": "Files sent",
+  "share.generate": "Generate password",
+
   // Navbar
   "navbar.upload": "Upload",
   "navbar.signin": "Sign in",
