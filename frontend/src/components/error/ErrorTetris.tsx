@@ -113,7 +113,7 @@ const ErrorTetris = ({ digits = ["4", "0", "4"] }: { digits?: string[] }) => {
   const boardRef = useRef<HTMLCanvasElement>(null);
   const nextRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number>(undefined);
   const lastRef = useRef(0);
 
   const [status, setStatus] = useState<Status>("idle");

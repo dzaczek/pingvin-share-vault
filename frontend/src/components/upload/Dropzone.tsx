@@ -118,7 +118,7 @@ const Dropzone = ({
   const { glass } = useUiStyle();
   const uploadPanel = useUploadPanel();
   const { classes } = useStyles(glass);
-  const openRef = useRef<() => void>();
+  const openRef = useRef<() => void>(undefined);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const isHydrated = useIsHydrated();
   const { colorScheme } = useMantineColorScheme();

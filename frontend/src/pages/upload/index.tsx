@@ -101,7 +101,7 @@ const Upload = ({
     return files.reduce((acc, file) => acc + file.size, 0);
   }, [files]);
 
-  const sharedRequest = useRef<string>();
+  const sharedRequest = useRef<string>(undefined);
   useEffect(() => {
     const id = router.query?.shared;
     if (
