@@ -167,14 +167,15 @@ export class ReverseShareService {
   }
 
   async remove(id: string) {
-    await this.prisma.share.updateMany({
-      where: { reverseShareId: id },
-      data: {
-        reverseShareId: null,
-        expiration: new Date(),
-      },
-    });
-
-    await this.prisma.reverseShare.delete({ where: { id } });
+    await this.prisma.$transaction([
+      this.prisma.share.updateMany({
+        where: { reverseShareId: id },
+        data: {
+          reverseShareId: null,
+          expiration: new Date(),
+        },
+      }),
+      this.prisma.reverseShare.delete({ where: { id } }),
+    ]);
   }
 }

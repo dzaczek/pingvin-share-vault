@@ -51,9 +51,12 @@ export class FileSecurityGuard extends ShareSecurityGuard {
       },
     });
 
+    if (!share || share.removedReason)
+      throw new NotFoundException(this._i18n.t("file.notFound"));
+
     // Blocked shares keep their files for investigation but are admin only,
     // whether the caller has a share token or not.
-    if (share?.blockedAt) {
+    if (share.blockedAt) {
       const user = await this.authenticateUser(context);
       if (user?.isAdmin) return true;
       throw new NotFoundException(this._i18n.t("file.notFound"));
@@ -73,9 +76,8 @@ export class FileSecurityGuard extends ShareSecurityGuard {
       }
 
       if (
-        !share ||
-        (moment().isAfter(share.expiration) &&
-          !moment(share.expiration).isSame(0))
+        moment().isAfter(share.expiration) &&
+        !moment(share.expiration).isSame(0)
       ) {
         throw new NotFoundException(this._i18n.t("file.notFound"));
       }

@@ -208,52 +208,48 @@ export class ClamScanService {
   }
 
   async checkAndRemove(shareId: string) {
-    let infectedFiles: { id: string; name: string }[];
-    let scanFailed: boolean;
-
+    // Background scans may finish after a share was deleted or its ID reused.
     try {
-      ({ infectedFiles, scanFailed } = await this.check(shareId));
-    } catch (err: any) {
-      this.logger.error(
-        `Error during ClamAV scan for share ${shareId}: ${err?.message || "unknown error"}`,
-      );
-      return;
-    }
+      const share = await this.prisma.share.findUnique({
+        where: { id: shareId },
+        select: { id: true, createdAt: true },
+      });
+      if (!share) return;
 
-    if (infectedFiles.length > 0) {
-      try {
-        await this.fileService.deleteAllFiles(shareId);
-        await this.prisma.file.deleteMany({ where: { shareId } });
-      } catch (err: any) {
-        this.logger.error(
-          `Failed to delete malicious share ${shareId}: ${err?.message || "unknown error"}`,
-        );
+      const result = await this.check(shareId).catch((error: unknown) => {
+        this.logger.error(`ClamAV scan failed for share ${shareId}`, error);
+        return { infectedFiles: [], scanFailed: true };
+      });
+
+      if (!result.infectedFiles.length) {
+        await this.prisma.share.updateMany({
+          where: { ...share, removedReason: null },
+          data: { scanStatus: result.scanFailed ? "FAILED" : "CLEAN" },
+        });
         return;
       }
 
-      const fileNames = infectedFiles.map((file) => file.name).join(", ");
-
-      await this.prisma.share.update({
-        where: { id: shareId },
+      // Deny access even when storage is unavailable or only some objects
+      // can be deleted. Keep file metadata for cleanup until deletion succeeds.
+      const { count } = await this.prisma.share.updateMany({
+        where: share,
         data: {
           scanStatus: "INFECTED",
-          removedReason: `Your share got removed because the file(s) ${fileNames} are malicious.`,
+          removedReason:
+            "This share is unavailable because malware was detected.",
         },
       });
-
-      this.logger.warn(
-        `Share ${shareId} deleted because it contained ${infectedFiles.length} malicious file(s)`,
-      );
-      return;
-    }
-
-    try {
-      await this.prisma.share.update({
-        where: { id: shareId },
-        data: { scanStatus: scanFailed ? "FAILED" : "CLEAN" },
+      if (!count) return;
+      await this.fileService.deleteAllFiles(shareId, share.createdAt);
+      await this.prisma.file.deleteMany({
+        where: { shareId, share: { createdAt: share.createdAt } },
       });
-    } catch {
-      // share may have been deleted concurrently, nothing to persist
+      this.logger.warn(`Removed files from infected share ${shareId}`);
+    } catch (error) {
+      this.logger.error(
+        `Could not process ClamAV result for share ${shareId}`,
+        error,
+      );
     }
   }
 }
