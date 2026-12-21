@@ -297,6 +297,27 @@ const Dropzone = ({
     </MantineDropzone>
   );
 
+  const overlay = (
+    <MantineDropzone.FullScreen
+      active={!isUploading}
+      onReject={(e) => {
+        toast.error(e[0].errors[0].message);
+      }}
+      getFilesFromEvent={getFilesFromEvent}
+      onDrop={handleDrop}
+    >
+      <Center style={{ height: "70vh", pointerEvents: "none" }}>
+        <div>
+          <Group position="center">
+            <TbCloudUpload size={64} />
+          </Group>
+          <Text align="center" weight={650} size="xl" mt="md">
+            <FormattedMessage id="upload.precision.drop" />
+          </Text>
+        </div>
+      </Center>
+    </MantineDropzone.FullScreen>
+  );
   // the upload panel (Precision, or Glass when asked): compact rows, and
   // files can be dropped anywhere on the page, the way WeTransfer does it
   if (uploadPanel)
@@ -317,31 +338,14 @@ const Dropzone = ({
           {row("files")}
           {isFolderUploadSupported && row("folder")}
         </Stack>
-        <MantineDropzone.FullScreen
-          active={!isUploading}
-          onReject={(e) => {
-            toast.error(e[0].errors[0].message);
-          }}
-          getFilesFromEvent={getFilesFromEvent}
-          onDrop={handleDrop}
-        >
-          <Center style={{ height: "70vh", pointerEvents: "none" }}>
-            <div>
-              <Group position="center">
-                <TbCloudUpload size={64} />
-              </Group>
-              <Text align="center" weight={650} size="xl" mt="md">
-                <FormattedMessage id="upload.precision.drop" />
-              </Text>
-            </div>
-          </Center>
-        </MantineDropzone.FullScreen>
+        {overlay}
       </div>
     );
 
   if (glass)
     return (
       <div className={classes.wrapper}>
+        {overlay}
         <input
           type="file"
           ref={folderInputRef}
@@ -382,6 +386,7 @@ const Dropzone = ({
 
   return (
     <div className={classes.wrapper}>
+      {overlay}
       <input
         type="file"
         ref={folderInputRef}

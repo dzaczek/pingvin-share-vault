@@ -1,3 +1,4 @@
+import { consumeSharedFiles } from "../../utils/shareTarget.util";
 import {
   Box,
   Button,
@@ -5,6 +6,7 @@ import {
   Divider,
   Group,
   Paper,
+  Progress,
   RingProgress,
   Space,
   Stack,
@@ -99,6 +101,40 @@ const Upload = ({
     return files.reduce((acc, file) => acc + file.size, 0);
   }, [files]);
 
+  const sharedRequest = useRef<string>();
+  useEffect(() => {
+    const id = router.query?.shared;
+    if (
+      isReverseShare ||
+      typeof id !== "string" ||
+      !id ||
+      sharedRequest.current === id ||
+      !router.isReady
+    )
+      return;
+    sharedRequest.current = id;
+    void router.replace("/upload", undefined, { shallow: true });
+    consumeSharedFiles(id)
+      .then((incoming) => {
+        if (!incoming.length) {
+          toast.error(t("upload.sharedError"));
+          return;
+        }
+        if (
+          incoming.reduce((n, file) => n + file.size, 0) + currentFilesSize >
+          maxShareSize!
+        ) {
+          toast.error(
+            t("upload.dropzone.notify.file-too-big", {
+              maxSize: byteToHumanSizeString(maxShareSize!),
+            }),
+          );
+          return;
+        }
+        setFiles((previous) => [...previous, ...incoming]);
+      })
+      .catch(() => toast.error(t("upload.sharedError")));
+  }, [router.isReady, router.query?.shared, isReverseShare]);
   const autoOpenCreateUploadModal = config.get("share.autoOpenShareModal");
 
   const uploadFiles = async (share: CreateShare, files: FileUpload[]) => {
@@ -367,7 +403,16 @@ const Upload = ({
         <Meta title={t("upload.title")} />
         <Text role="status">{t(sent ? "reverse.sent" : "reverse.easy")}</Text>
         {isUploading ? (
-          <FileList<FileUpload> files={files} setFiles={setFiles} />
+          files.map((file) => (
+            <Stack spacing={4} key={getNormalizedFileName(file)}>
+              <Text>{getNormalizedFileName(file)}</Text>
+              <Progress
+                aria-label={getNormalizedFileName(file)}
+                value={Math.max(0, file.uploadingProgress)}
+                animate
+              />
+            </Stack>
+          ))
         ) : (
           <Dropzone
             maxShareSize={maxShareSize}

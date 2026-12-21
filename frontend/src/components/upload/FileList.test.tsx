@@ -88,3 +88,14 @@ describe("FileList", () => {
     expect(setFiles.mock.calls[0][0]).not.toBe(files);
   });
 });
+
+it("collapses nested folders without changing the index of a root file", () => {
+  const files = [queued("photos/trip/a.bin"), queued("b.bin")];
+  const setFiles = renderList(files);
+  const folder = screen.getByRole("button", { name: /photos/ });
+  fireEvent.click(folder);
+  expect(folder).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByText("a.bin")).not.toBeInTheDocument();
+  fireEvent.click(buttonInRowFor("b.bin"));
+  expect(setFiles).toHaveBeenCalledWith([files[0]]);
+});

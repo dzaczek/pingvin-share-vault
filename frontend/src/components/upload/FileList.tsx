@@ -1,3 +1,4 @@
+import FileTree from "../core/FileTree";
 import { ActionIcon, Box, Table, Group } from "@mantine/core";
 import { useModals } from "@mantine/modals";
 import { TbTrash, TbEdit } from "react-icons/tb";
@@ -153,15 +154,21 @@ const FileList = <T extends FileListItem = FileListItem>({
     showTextEditorModal(index, files, setFiles, text, modals);
   };
 
-  const rows = files.map((file, i) => (
-    <FileListRow
-      key={i}
-      file={file}
-      onRemove={() => remove(i)}
-      onRestore={() => restore(i)}
-      onEdit={() => edit(i)}
+  const rows = (
+    <FileTree
+      files={files}
+      path={getFileNameOrPath}
+      row={(file, i) => (
+        <FileListRow
+          key={i}
+          file={file}
+          onRemove={() => remove(i)}
+          onRestore={() => restore(i)}
+          onEdit={() => edit(i)}
+        />
+      )}
     />
-  ));
+  );
 
   return (
     <Box sx={{ display: "block", overflowX: "auto" }}>
