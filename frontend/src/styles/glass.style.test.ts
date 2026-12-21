@@ -1,4 +1,5 @@
-import { joinComponents } from "./glass.style";
+import { DEFAULT_THEME } from "@mantine/core";
+import { glassTheme, joinComponents } from "./glass.style";
 
 // The standard theme already styles the modal title, and the glass theme
 // styles the modal itself. Neither should lose its part.
@@ -20,4 +21,26 @@ describe("joinComponents", () => {
     const button = { styles: { root: { borderRadius: 999 } } };
     expect(joinComponents({}, { Button: button }).Button).toBe(button);
   });
+});
+
+describe("Glass buttons in the upload dialog", () => {
+  it.each(["default", "light", "outline", "filled"])(
+    "uses the primary color for %s buttons without a color",
+    (variant) => {
+      const styles = glassTheme({
+        variant: "regular",
+        blur: 20,
+        background: "video",
+        color: "",
+        url: "",
+        tint: true,
+        uploadPanel: false,
+      }).components?.Button?.styles;
+      if (typeof styles !== "function") throw new Error("Missing button styles");
+      const theme = { ...DEFAULT_THEME, primaryColor: "teal" };
+      expect(styles(theme, { variant })).toEqual(
+        styles(theme, { variant, color: theme.primaryColor }),
+      );
+    },
+  );
 });
