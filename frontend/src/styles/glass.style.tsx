@@ -107,7 +107,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
                   ? theme.variantColorResolver({
                       theme,
                       variant: "filled",
-                      color: params.color,
+                      color: params.color ?? theme.primaryColor,
                     }).background
                   : undefined,
               }),
@@ -116,7 +116,7 @@ export const glassTheme = (glass: GlassSettings): MantineThemeOverride => ({
                 : theme.variantColorResolver({
                     theme,
                     variant: "light",
-                    color: params.color,
+                    color: params.color ?? theme.primaryColor,
                   }).color,
               "&:hover": { filter: "brightness(1.08)" },
             },
