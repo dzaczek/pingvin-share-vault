@@ -96,7 +96,7 @@ const GlassPreferences = () => {
 };
 
 const ThemeSwitcher = () => {
-  const [colorScheme, setColorScheme] = useState(
+  const [colorScheme, setColorScheme] = useState<string>(
     userPreferences.get("colorScheme"),
   );
   const { toggleColorScheme } = useMantineColorScheme();
