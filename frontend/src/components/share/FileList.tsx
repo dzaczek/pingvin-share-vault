@@ -149,8 +149,8 @@ const FileList = ({
       )}
       {gallery && (
         <SimpleGrid
-          cols={4}
-          breakpoints={[{ maxWidth: "sm", cols: 2 }]}
+          cols={{ base: 2, sm: 4 }}
+
           mb="md"
         >
           {images.map((file) => (
@@ -175,24 +175,24 @@ const FileList = ({
         </SimpleGrid>
       )}
       <Table>
-        <thead>
-          <tr>
-            <th>
-              <Group spacing="xs">
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>
+              <Group gap="xs">
                 <FormattedMessage id="share.table.name" />
                 <TableSortIcon sort={sort} setSort={setSort} property="name" />
               </Group>
-            </th>
-            <th>
-              <Group spacing="xs">
+            </Table.Th>
+            <Table.Th>
+              <Group gap="xs">
                 <FormattedMessage id="share.table.size" />
                 <TableSortIcon sort={sort} setSort={setSort} property="size" />
               </Group>
-            </th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+            </Table.Th>
+            <Table.Th></Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
           {isLoading ? (
             skeletonRows
           ) : (
@@ -200,11 +200,13 @@ const FileList = ({
               files={files ?? []}
               path={(file) => file.name}
               row={(file) => (
-                <tr key={file.id}>
-                  <td>{renderFileName(file.name)}</td>
-                  <td>{byteToHumanSizeString(parseInt(file.size))}</td>
-                  <td>
-                    <Group position="right" noWrap>
+                <Table.Tr key={file.id}>
+                  <Table.Td>{renderFileName(file.name)}</Table.Td>
+                  <Table.Td>
+                    {byteToHumanSizeString(parseInt(file.size))}
+                  </Table.Td>
+                  <Table.Td>
+                    <Group justify="flex-end" wrap="nowrap">
                       {shareService.isShareTextFile(file.name) && (
                         <HoverTip label={t("share.copy-text-contents")}>
                           <ActionIcon
@@ -321,32 +323,32 @@ const FileList = ({
                         </ActionIcon>
                       </HoverTip>
                     </Group>
-                  </td>
-                </tr>
+                  </Table.Td>
+                </Table.Tr>
               )}
             />
           )}
-        </tbody>
+        </Table.Tbody>
       </Table>
     </Box>
   );
 };
 
 const skeletonRows = [...Array(5)].map((c, i) => (
-  <tr key={i}>
-    <td>
+  <Table.Tr key={i}>
+    <Table.Td>
       <Skeleton height={30} width={30} />
-    </td>
-    <td>
+    </Table.Td>
+    <Table.Td>
       <Skeleton height={14} />
-    </td>
-    <td>
+    </Table.Td>
+    <Table.Td>
       <Skeleton height={14} />
-    </td>
-    <td>
+    </Table.Td>
+    <Table.Td>
       <Skeleton height={25} width={25} />
-    </td>
-  </tr>
+    </Table.Td>
+  </Table.Tr>
 ));
 
 export default FileList;

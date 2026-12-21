@@ -4,10 +4,9 @@ import {
   Alert,
   Button,
   Checkbox,
-  Col,
   Grid,
   Group,
-  MultiSelect,
+  TagsInput,
   NumberInput,
   Select,
   Stack,
@@ -15,9 +14,12 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
-import { useForm, yupResolver } from "@mantine/form";
+import { useForm } from "@mantine/form";
+import { yupResolver } from "mantine-form-yup-resolver";
 import { useModals } from "@mantine/modals";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import moment from "moment";
 import React, { useState } from "react";
 import { TbAlertCircle } from "react-icons/tb";
@@ -270,18 +272,18 @@ export const CreateUploadModalBody = ({
           {!options.isReverseShare && (
             <>
               <Grid align={form.errors.expiration_num ? "center" : "flex-end"}>
-                <Col xs={6}>
+                <Grid.Col span={{ base: 12, xs: 6 }}>
                   <NumberInput
                     min={1}
                     max={99999}
-                    precision={0}
+                    decimalScale={0}
                     variant="filled"
                     label={t("upload.modal.expires.label")}
                     disabled={form.values.never_expires}
                     {...form.getInputProps("expiration_num")}
                   />
-                </Col>
-                <Col xs={6}>
+                </Grid.Col>
+                <Grid.Col span={{ base: 12, xs: 6 }}>
                   <Select
                     disabled={form.values.never_expires}
                     {...form.getInputProps("expiration_unit")}
@@ -330,7 +332,7 @@ export const CreateUploadModalBody = ({
                       },
                     ]}
                   />
-                </Col>
+                </Grid.Col>
               </Grid>
               {options.maxExpiration.value == 0 && (
                 <Checkbox
@@ -339,7 +341,7 @@ export const CreateUploadModalBody = ({
                 />
               )}
               <Text
-                italic
+                fs="italic"
                 size="xs"
                 sx={(theme) => ({
                   color: theme.colors.gray[6],
@@ -385,35 +387,26 @@ export const CreateUploadModalBody = ({
                   <FormattedMessage id="upload.modal.accordion.email.title" />
                 </Accordion.Control>
                 <Accordion.Panel>
-                  <MultiSelect
+                  <TagsInput
                     data={form.values.recipients}
                     placeholder={t("upload.modal.accordion.email.placeholder")}
-                    searchable
-                    creatable
+                    acceptValueOnBlur={false}
                     id="recipient-emails"
                     inputMode="email"
                     searchValue={emailSearch}
                     onSearchChange={setEmailSearch}
-                    getCreateLabel={(query) => `+ ${query}`}
-                    onCreate={(query) => {
-                      if (!query.match(/^\S+@\S+\.\S+$/)) {
+                    {...form.getInputProps("recipients")}
+                    onChange={(value: string[]) => {
+                      if (
+                        value.some((email) => !/^\S+@\S+\.\S+$/.test(email))
+                      ) {
                         form.setFieldError(
                           "recipients",
                           t("upload.modal.accordion.email.invalid-email"),
                         );
-                        return undefined;
+                        return;
                       }
-                      form.setFieldError("recipients", null);
-                      const newRecipients = form.values.recipients.includes(
-                        query,
-                      )
-                        ? form.values.recipients
-                        : [...form.values.recipients, query];
-                      form.setFieldValue("recipients", newRecipients);
-                      return query;
-                    }}
-                    {...form.getInputProps("recipients")}
-                    onChange={(value: string[]) => {
+                      form.clearFieldError("recipients");
                       form.setFieldValue("recipients", value);
                     }}
                     onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -477,7 +470,7 @@ export const CreateUploadModalBody = ({
                   )}
                   <NumberInput
                     min={1}
-                    type="number"
+                    inputMode="numeric"
                     variant="filled"
                     placeholder={t(
                       "upload.modal.accordion.security.max-views.placeholder",

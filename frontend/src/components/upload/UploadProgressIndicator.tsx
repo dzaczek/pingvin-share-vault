@@ -92,7 +92,7 @@ const UploadProgressIndicator = ({ progress }: { progress: number }) => {
               thickness={3}
               size={40}
               label={
-                <Text size="xs" color="victoria" weight={500} align="center">
+                <Text size="xs" c="victoria" fw={500} ta="center">
                   {Math.min(Math.round(progress), 99)}%
                 </Text>
               }
@@ -102,7 +102,7 @@ const UploadProgressIndicator = ({ progress }: { progress: number }) => {
       );
     } else {
       return (
-        <Text size="sm" color="dimmed" style={{ whiteSpace: "nowrap" }}>
+        <Text size="sm" c="dimmed" style={{ whiteSpace: "nowrap" }}>
           {Math.min(Math.round(progress), 99)}% • {tooltipLabel}
         </Text>
       );

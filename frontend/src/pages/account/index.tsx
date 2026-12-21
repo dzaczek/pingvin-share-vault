@@ -12,7 +12,8 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { useForm, yupResolver } from "@mantine/form";
+import { useForm } from "@mantine/form";
+import { yupResolver } from "mantine-form-yup-resolver";
 import { useModals } from "@mantine/modals";
 import { useEffect, useState } from "react";
 import { TbAuth2Fa } from "react-icons/tb";
@@ -204,7 +205,7 @@ const Account = () => {
                 />
               )}
               {!user?.isLdap && (
-                <Group position="right">
+                <Group justify="flex-end">
                   <Button type="submit">
                     <FormattedMessage id="common.button.save" />
                   </Button>
@@ -238,7 +239,7 @@ const Account = () => {
                     {...passwordForm.getInputProps("oldPassword")}
                   />
                 ) : (
-                  <Text size="sm" color="dimmed">
+                  <Text size="sm" c="dimmed">
                     <FormattedMessage id="account.card.password.noPasswordSet" />
                   </Text>
                 )}
@@ -246,7 +247,7 @@ const Account = () => {
                   label={t("account.card.password.new")}
                   {...passwordForm.getInputProps("password")}
                 />
-                <Group position="right">
+                <Group justify="flex-end">
                   <Button type="submit">
                     <FormattedMessage id="common.button.save" />
                   </Button>
@@ -266,7 +267,7 @@ const Account = () => {
                 {oauth.map((provider) => (
                   <Tabs.Tab
                     value={provider}
-                    icon={getOAuthIcon(provider)}
+                    leftSection={getOAuthIcon(provider)}
                     key={provider}
                   >
                     {t(`account.card.oauth.${provider}`)}
@@ -275,7 +276,7 @@ const Account = () => {
               </Tabs.List>
               {oauth.map((provider) => (
                 <Tabs.Panel value={provider} pt="xs" key={provider}>
-                  <Group position="apart">
+                  <Group justify="space-between">
                     <Text>
                       {oauthStatus?.[provider]
                         ? oauthStatus[provider].providerUsername
@@ -332,7 +333,7 @@ const Account = () => {
 
           <Tabs defaultValue="totp">
             <Tabs.List>
-              <Tabs.Tab value="totp" icon={<TbAuth2Fa size={14} />}>
+              <Tabs.Tab value="totp" leftSection={<TbAuth2Fa size={14} />}>
                 TOTP
               </Tabs.Tab>
             </Tabs.List>
@@ -369,7 +370,7 @@ const Account = () => {
                         {...disableTotpForm.getInputProps("code")}
                       />
 
-                      <Group position="right">
+                      <Group justify="flex-end">
                         <Button color="red" type="submit">
                           <FormattedMessage id="common.button.disable" />
                         </Button>
@@ -402,7 +403,7 @@ const Account = () => {
                         )}
                         {...enableTotpForm.getInputProps("password")}
                       />
-                      <Group position="right">
+                      <Group justify="flex-end">
                         <Button type="submit">
                           <FormattedMessage id="account.card.security.totp.button.start" />
                         </Button>

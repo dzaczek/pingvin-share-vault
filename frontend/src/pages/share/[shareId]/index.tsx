@@ -184,11 +184,11 @@ const Share = ({ shareId }: { shareId: string }) => {
   if (isRestricted) {
     return (
       <Center style={{ height: "70vh" }}>
-        <Stack align="center" spacing="md">
+        <Stack align="center" gap="md">
           <Title order={3}>
             <FormattedMessage id="share.error.restricted.title" />
           </Title>
-          <Text color="dimmed" align="center">
+          <Text c="dimmed" ta="center">
             <FormattedMessage id="share.error.restricted.description" />
           </Text>
           <Button
@@ -213,12 +213,12 @@ const Share = ({ shareId }: { shareId: string }) => {
 
       {uploadPanel ? (
         <Paper p="lg" mx="auto" sx={{ maxWidth: 900 }}>
-          <Group position="apart" mb="lg">
+          <Group justify="space-between" mb="lg">
             <Box style={{ maxWidth: "70%" }}>
               <Title order={3}>{share?.name || share?.id}</Title>
               <Text size="sm">{share?.description}</Text>
               {share?.files?.length > 0 && (
-                <Text size="sm" color="dimmed" mt={5}>
+                <Text size="sm" c="dimmed" mt={5}>
                   <FormattedMessage
                     id="share.fileCount"
                     values={{
@@ -236,7 +236,7 @@ const Share = ({ shareId }: { shareId: string }) => {
               )}
             </Box>
 
-            <Group spacing="xs">
+            <Group gap="xs">
               {isOwner && (
                 <HoverTip label={t("account.shares.button.edit")}>
                   <Link href={`/share/${shareId}/edit`}>
@@ -268,7 +268,7 @@ const Share = ({ shareId }: { shareId: string }) => {
               )}
             </Group>
           </Group>
-          <Text size="xs" color="dimmed" mt={-8} mb="md">
+          <Text size="xs" c="dimmed" mt={-8} mb="md">
             {share?.creator?.username && (
               <>
                 <FormattedMessage
@@ -308,12 +308,12 @@ const Share = ({ shareId }: { shareId: string }) => {
         </Paper>
       ) : (
         <>
-          <Group position="apart" mb="lg">
+          <Group justify="space-between" mb="lg">
             <Box style={{ maxWidth: "70%" }}>
               <Title order={3}>{share?.name || share?.id}</Title>
               <Text size="sm">{share?.description}</Text>
               {share?.files?.length > 0 && (
-                <Text size="sm" color="dimmed" mt={5}>
+                <Text size="sm" c="dimmed" mt={5}>
                   <FormattedMessage
                     id="share.fileCount"
                     values={{
@@ -331,7 +331,7 @@ const Share = ({ shareId }: { shareId: string }) => {
               )}
             </Box>
 
-            <Group spacing="xs">
+            <Group gap="xs">
               {isOwner && (
                 <HoverTip label={t("account.shares.button.edit")}>
                   <Link href={`/share/${shareId}/edit`}>

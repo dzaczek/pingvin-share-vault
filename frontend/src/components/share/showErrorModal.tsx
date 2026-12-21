@@ -1,6 +1,8 @@
 import { Button, Stack, Text } from "@mantine/core";
 import { useModals } from "@mantine/modals";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { useRouter } from "next/router";
 import { FormattedMessage } from "react-intl";
 

@@ -38,7 +38,7 @@ const CustomUrlInput = ({
 
   return (
     <>
-      <Group align={hasError ? "center" : "flex-end"} noWrap>
+      <Group align={hasError ? "center" : "flex-end"} wrap="nowrap">
         <TextInput
           style={{ flex: "1" }}
           variant="filled"
@@ -58,7 +58,7 @@ const CustomUrlInput = ({
       </Group>
 
       <Text
-        italic
+        fs="italic"
         size="xs"
         sx={(theme) => ({
           color: theme.colors.gray[6],

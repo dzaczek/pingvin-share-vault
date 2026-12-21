@@ -8,3 +8,10 @@ import "@testing-library/jest-dom";
 import { TextDecoder, TextEncoder } from "util";
 
 Object.assign(globalThis, { TextEncoder, TextDecoder });
+
+// jsdom has no layout engine. Mantine observes scroll areas when modals open.
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

@@ -1,13 +1,5 @@
-import {
-  Center,
-  Col,
-  createStyles,
-  Grid,
-  Paper,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Center, Grid, Paper, Stack, Text, Title } from "@mantine/core";
+import { createStyles } from "@mantine/emotion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -103,7 +95,7 @@ const Admin = () => {
           <Grid>
             {managementOptions.map((item) => {
               return (
-                <Col xs={6} key={item.route}>
+                <Grid.Col span={{ base: 12, xs: 6 }} key={item.route}>
                   <Paper
                     withBorder
                     component={Link}
@@ -114,21 +106,21 @@ const Admin = () => {
                     <item.icon
                       color={
                         theme.colors[theme.primaryColor][
-                          theme.colorScheme === "dark" ? 3 : 7
+                          theme.other.colorScheme === "dark" ? 3 : 7
                         ]
                       }
                       size={35}
                     />
                     <Text mt={7}>{item.title}</Text>
                   </Paper>
-                </Col>
+                </Grid.Col>
               );
             })}
           </Grid>
         </Paper>
 
         <Center>
-          <Text size="xs" color="dimmed">
+          <Text size="xs" c="dimmed">
             <FormattedMessage id="admin.version" /> {process.env.VERSION}
             {buildCommit && ` (${buildCommit})`}
           </Text>

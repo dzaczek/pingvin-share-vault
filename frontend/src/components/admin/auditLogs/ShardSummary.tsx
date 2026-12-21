@@ -37,7 +37,7 @@ const ShardSummary = ({
   if (rows.length === 0)
     return (
       <Center p="xl">
-        <Text color="dimmed">
+        <Text c="dimmed">
           <FormattedMessage id="admin.auditLogs.empty" />
         </Text>
       </Center>
@@ -60,41 +60,41 @@ const ShardSummary = ({
               {shardId}
             </Anchor>
           </Title>
-          <Table fontSize="sm" verticalSpacing="xs">
-            <thead>
-              <tr>
-                <th>
+          <Table fz="sm" verticalSpacing="xs">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>
                   <FormattedMessage id="admin.auditLogs.table.action" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="admin.auditLogs.shards.storage" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="admin.auditLogs.shards.count" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="admin.auditLogs.shards.bytes" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="admin.auditLogs.shards.lastSeen" />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
               {shardRows.map((row) => (
-                <tr key={`${row.action}-${row.storage}`}>
-                  <td>{row.action}</td>
-                  <td>{row.storage ?? "-"}</td>
-                  <td>{row.count}</td>
-                  <td style={{ whiteSpace: "nowrap" }}>
+                <Table.Tr key={`${row.action}-${row.storage}`}>
+                  <Table.Td>{row.action}</Table.Td>
+                  <Table.Td>{row.storage ?? "-"}</Table.Td>
+                  <Table.Td>{row.count}</Table.Td>
+                  <Table.Td style={{ whiteSpace: "nowrap" }}>
                     {row.bytes ? byteToHumanSizeString(row.bytes) : "-"}
-                  </td>
-                  <td style={{ whiteSpace: "nowrap" }}>
+                  </Table.Td>
+                  <Table.Td style={{ whiteSpace: "nowrap" }}>
                     {moment(row.lastSeen).format("lll")}
-                  </td>
-                </tr>
+                  </Table.Td>
+                </Table.Tr>
               ))}
-            </tbody>
+            </Table.Tbody>
           </Table>
         </Paper>
       ))}

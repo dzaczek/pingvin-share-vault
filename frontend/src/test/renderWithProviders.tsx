@@ -1,4 +1,6 @@
-import { ColorSchemeProvider, MantineProvider } from "@mantine/core";
+import { MantineEmotionProvider, emotionTransform } from "@mantine/emotion";
+import { ColorSchemeProvider } from "../utils/colorScheme";
+import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { render } from "@testing-library/react";
 import { ReactElement } from "react";
@@ -37,17 +39,24 @@ export const withProviders = (
       colorScheme={colorScheme}
       toggleColorScheme={() => undefined}
     >
-      <MantineProvider theme={{ colorScheme }}>
-        <UserContext.Provider value={{ user, refreshUser: async () => user }}>
-          <ConfigContext.Provider
-            value={{
-              configVariables: configVariables(config),
-              refresh: async () => undefined,
-            }}
-          >
-            <ModalsProvider>{ui}</ModalsProvider>
-          </ConfigContext.Provider>
-        </UserContext.Provider>
+      <MantineProvider
+        env="test"
+        stylesTransform={emotionTransform}
+        forceColorScheme={colorScheme}
+        theme={{ other: { colorScheme } }}
+      >
+        <MantineEmotionProvider>
+          <UserContext.Provider value={{ user, refreshUser: async () => user }}>
+            <ConfigContext.Provider
+              value={{
+                configVariables: configVariables(config),
+                refresh: async () => undefined,
+              }}
+            >
+              <ModalsProvider>{ui}</ModalsProvider>
+            </ConfigContext.Provider>
+          </UserContext.Provider>
+        </MantineEmotionProvider>
       </MantineProvider>
     </ColorSchemeProvider>
   </IntlProvider>
