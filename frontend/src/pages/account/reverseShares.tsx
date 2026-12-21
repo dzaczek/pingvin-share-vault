@@ -102,7 +102,12 @@ const MyShares = () => {
             <Title order={3}>
               <FormattedMessage id="account.reverseShares.title.empty" />
             </Title>
-            <Text color={user?.allowCreateReverseShares === false ? "dimmed" : undefined} align="center">
+            <Text
+              color={
+                user?.allowCreateReverseShares === false ? "dimmed" : undefined
+              }
+              align="center"
+            >
               <FormattedMessage
                 id={
                   user?.allowCreateReverseShares === false
@@ -118,6 +123,7 @@ const MyShares = () => {
           <Table>
             <thead>
               <tr>
+                <th>{t("reverse.private")}</th>
                 <th>
                   <FormattedMessage id="account.reverseShares.table.shares" />
                 </th>
@@ -136,6 +142,10 @@ const MyShares = () => {
             <tbody>
               {reverseShares.map((reverseShare) => (
                 <tr key={reverseShare.id}>
+                  <td style={{ maxWidth: 240, overflowWrap: "anywhere" }}>
+                    {reverseShare.description || "—"}
+                    {reverseShare.easyUpload && <div>{t("reverse.easy")}</div>}
+                  </td>
                   <td style={{ width: 220 }}>
                     {reverseShare.shares.length == 0 ? (
                       <Text color="dimmed" size="sm">

@@ -38,7 +38,8 @@ export class ReverseShareService {
     const creator = await this.prisma.user.findUnique({
       where: { id: creatorId },
     });
-    if (!creator) throw new BadRequestException(this.i18n.t("auth.userNotFound"));
+    if (!creator)
+      throw new BadRequestException(this.i18n.t("auth.userNotFound"));
 
     if (creator.allowCreateReverseShares === false) {
       throw new ForbiddenException(
@@ -100,7 +101,9 @@ export class ReverseShareService {
           maxShareSize: data.maxShareSize,
           sendEmailNotification: data.sendEmailNotification,
           simplified: data.simplified,
+          easyUpload: data.simplified && data.easyUpload === true,
           publicAccess: data.publicAccess,
+          description: data.description?.trim() || null,
           creatorId,
         },
       });

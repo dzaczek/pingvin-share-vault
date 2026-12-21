@@ -1,3 +1,4 @@
+import SharePassword from "../core/SharePassword";
 import {
   ActionIcon,
   Anchor,
@@ -10,7 +11,6 @@ import {
   Flex,
   Group,
   NumberInput,
-  PasswordInput,
   Progress,
   Stack,
   Text,
@@ -464,7 +464,8 @@ const EditShareBody = ({
           />
         )}
         <Divider />
-        <PasswordInput
+        <SharePassword
+          onGenerate={(value) => form.setFieldValue("password", value)}
           variant="filled"
           label={t("upload.modal.accordion.security.password.label")}
           placeholder={
