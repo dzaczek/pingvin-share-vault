@@ -1,3 +1,4 @@
+import { filePath, previewUrl, downloadUrl } from "../../utils/fileUrl.util";
 import FileTree from "../core/FileTree";
 import {
   Button,
@@ -105,12 +106,11 @@ const FileList = ({
   };
 
   const copyFileLink = (file: FileMetaData) => {
-    const recipientQuery = recipientId
-      ? `?recipient=${encodeURIComponent(recipientId)}`
-      : "";
-    const link = `${config.get("general.appUrl") !== config.get("general.appUrl", true) ? config.get("general.appUrl") : window.location.origin}/api/shares/${
-      share.id
-    }/files/${file.id}${recipientQuery}`;
+    const base =
+      config.get("general.appUrl") !== config.get("general.appUrl", true)
+        ? config.get("general.appUrl")
+        : window.location.origin;
+    const link = base + downloadUrl(share.id, file.id, recipientId);
 
     if (window.isSecureContext) {
       clipboard.copy(link);
@@ -168,7 +168,7 @@ const FileList = ({
                   objectFit: "cover",
                   borderRadius: 8,
                 }}
-                src={`/api/shares/${share.id}/files/${file.id}?download=false`}
+                src={previewUrl(share.id, file.id)}
               />
             </UnstyledButton>
           ))}
@@ -214,7 +214,8 @@ const FileList = ({
                             onClick={() => {
                               api
                                 .get(
-                                  `/shares/${share.id}/files/${file.id}?download=false`,
+                                  filePath(share.id, file.id) +
+                                    "?download=false",
                                 )
                                 .then((res) => {
                                   if (window.isSecureContext) {
