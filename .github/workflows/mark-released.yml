@@ -8,41 +8,53 @@ jobs:
   update-labels:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       issues: write
-      pull-requests: write
+      pull-requests: read
     steps:
-      - name: Swap PR labels
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Label changes included in this release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           IS_PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
-          if [ "$IS_PRERELEASE" = "true" ]; then
-            echo "Processing pre-release..."
-            FROM_LABEL="awaiting release"
-            TO_LABEL="in beta"
+          set -euo pipefail
+          if [[ "$IS_PRERELEASE" == true ]]; then
+            target="in beta"
+            sources=("awaiting release")
           else
-            echo "Processing regular release..."
-            FROM_LABEL="in beta"
-            TO_LABEL="released"
+            target="released"
+            sources=("awaiting release" "in beta")
           fi
-
-          # 1. Find all merged PRs with the source label
-          pr_numbers=$(gh pr list --state merged --label "$FROM_LABEL" --limit 1000 --json number --jq '.[].number')
-
-          if [ -z "$pr_numbers" ]; then
-            echo "No PRs found with '$FROM_LABEL' label."
-            exit 0
+          if ! gh api "repos/$GH_REPO/labels/${target// /%20}" --silent 2>/dev/null; then
+            gh label create "$target"
           fi
-
-          # 2. Loop through each PR to swap the labels
-          for pr in $pr_numbers; do
-            echo "Updating labels for PR #$pr (moving from '$FROM_LABEL' to '$TO_LABEL')"
-            
-            # Remove the old label
-            gh pr edit $pr --remove-label "$FROM_LABEL"
-            
-            # Add the new label
-            gh pr edit $pr --add-label "$TO_LABEL"
+          previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*' HEAD^ 2>/dev/null || true)
+          for source in "${sources[@]}"; do
+            rows=$(gh pr list --state merged --base main --label "$source" --limit 1000 \
+              --json number,headRefOid,mergeCommit --jq '.[] | [.number,.headRefOid,.mergeCommit.oid] | @tsv')
+            while read -r pr head merge; do
+              [[ -n "$pr" ]] || continue
+              # Release tags may be on the PR head, before its merge commit.
+              included=false
+              for sha in "$merge" "$head"; do
+                [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || continue
+                git cat-file -e "$sha^{commit}" 2>/dev/null || continue
+                if [[ -n "$previous" ]] && git merge-base --is-ancestor "$sha" "$previous"; then
+                  included=false
+                  break
+                fi
+                if git merge-base --is-ancestor "$sha" HEAD; then
+                  included=true
+                fi
+              done
+              [[ "$included" == true ]] || continue
+              # Keep the source label if the new one cannot be applied.
+              gh api "repos/$GH_REPO/issues/$pr/labels" -f "labels[]=$target" --silent
+              gh api --method DELETE "repos/$GH_REPO/issues/$pr/labels/${source// /%20}" --silent
+            done <<< "$rows"
           done
-
