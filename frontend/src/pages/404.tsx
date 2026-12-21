@@ -1,4 +1,5 @@
-import { Button, Container, createStyles, Group, Title } from "@mantine/core";
+import { Button, Container, Group, Title } from "@mantine/core";
+import { createStyles } from "@mantine/emotion";
 import Link from "next/link";
 import { FormattedMessage } from "react-intl";
 import ErrorTetris from "../components/error/ErrorTetris";
@@ -19,7 +20,7 @@ const useStyles = createStyles((theme) => ({
     marginBottom: 4,
     color: theme.colors.gray[2],
 
-    [theme.fn.smallerThan("sm")]: {
+    [`@media (max-width: ${theme.breakpoints.sm})`]: {
       fontSize: 72,
     },
   },
@@ -34,13 +35,13 @@ const ErrorNotFound = () => {
       <Meta title="Not found" />
       <Container className={classes.root}>
         <div className={classes.label}>404</div>
-        <Title align="center" order={3} mb="xl">
+        <Title ta="center" order={3} mb="xl">
           <FormattedMessage id="404.description" />
         </Title>
 
         <ErrorTetris digits={["4", "0", "4"]} />
 
-        <Group position="center" mt="xl">
+        <Group justify="center" mt="xl">
           <Button component={Link} href={homeHref} variant="light">
             <FormattedMessage id="404.button.home" />
           </Button>

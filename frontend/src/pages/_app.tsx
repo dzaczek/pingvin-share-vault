@@ -1,6 +1,9 @@
+import "@mantine/core/styles.css";
+import "@mantine/notifications/styles.css";
+import "@mantine/dropzone/styles.css";
+import { MantineEmotionProvider, emotionTransform } from "@mantine/emotion";
+import { ColorScheme, ColorSchemeProvider } from "../utils/colorScheme";
 import {
-  ColorScheme,
-  ColorSchemeProvider,
   Container,
   MantineThemeOverride,
   MantineProvider,
@@ -277,7 +280,7 @@ function App({ Component, pageProps }: AppProps) {
     ...globalStyle,
     ...adminTheme,
     ...(precision ? precisionTheme : {}),
-    colorScheme,
+    other: { colorScheme },
     colors: {
       ...(globalStyle.colors ?? {}),
       ...(adminTheme.colors ?? {}),
@@ -412,100 +415,105 @@ function App({ Component, pageProps }: AppProps) {
         defaultLocale={LOCALES.ENGLISH.code}
       >
         <MantineProvider
-          withGlobalStyles
-          withNormalizeCSS
-          emotionCache={emotionCache}
+          forceColorScheme={colorScheme}
+          stylesTransform={emotionTransform}
           theme={mergedTheme}
         >
-          {customCss && (
-            <style id="admin-custom-css">
-              {customCss.replace(/<\/style/gi, "<\\/style")}
-            </style>
-          )}
-          <ColorSchemeProvider
-            colorScheme={colorScheme}
-            toggleColorScheme={toggleColorScheme}
-          >
-            <GlobalStyle />
-            {glass && <GlassGlobalStyle glass={glass} />}
-            {precision && <PrecisionGlobalStyle />}
-            <Notifications />
-
-            <ConfigContext.Provider
-              value={{
-                configVariables,
-                refresh: async () => {
-                  setConfigVariables(await configService.list());
-                },
-              }}
+          <MantineEmotionProvider cache={emotionCache}>
+            {customCss && (
+              <style id="admin-custom-css">
+                {customCss.replace(/<\/style/gi, "<\\/style")}
+              </style>
+            )}
+            <ColorSchemeProvider
+              colorScheme={colorScheme}
+              toggleColorScheme={toggleColorScheme}
             >
-              <UiStyleContext.Provider
+              <GlobalStyle />
+              {glass && <GlassGlobalStyle glass={glass} />}
+              {precision && <PrecisionGlobalStyle />}
+              <Notifications />
+
+              <ConfigContext.Provider
                 value={{
-                  name: precision ? "precision" : glass ? "glass" : "standard",
-                  glass,
-                  preference: uiPreference,
-                  setPreference: (value) => {
-                    userPreferences.set("uiStyle", value);
-                    setUiPreference(value);
-                  },
-                  glassPreferences,
-                  setGlassPreference: (key, value) => {
-                    userPreferences.set(key, value);
-                    setGlassPreferences((prefs) => ({
-                      ...prefs,
-                      [key]: value,
-                    }));
+                  configVariables,
+                  refresh: async () => {
+                    setConfigVariables(await configService.list());
                   },
                 }}
               >
-                <UserContext.Provider
+                <UiStyleContext.Provider
                   value={{
-                    user,
-                    refreshUser: async () => {
-                      const user = await userService.getCurrentUser();
-                      setUser(user);
-                      return user;
+                    name: precision
+                      ? "precision"
+                      : glass
+                        ? "glass"
+                        : "standard",
+                    glass,
+                    preference: uiPreference,
+                    setPreference: (value) => {
+                      userPreferences.set("uiStyle", value);
+                      setUiPreference(value);
+                    },
+                    glassPreferences,
+                    setGlassPreference: (key, value) => {
+                      userPreferences.set(key, value);
+                      setGlassPreferences((prefs) => ({
+                        ...prefs,
+                        [key]: value,
+                      }));
                     },
                   }}
                 >
-                  <ModalsProvider>
-                    <AdminNoticeModal
-                      notice={pendingNotices[0] || null}
-                      onDismiss={handleDismissNotice}
-                    />
-                    {excludeDefaultLayoutRoutes.includes(route) ? (
-                      <Component {...pageProps} />
-                    ) : precision && user ? (
-                      <PrecisionShell>
+                  <UserContext.Provider
+                    value={{
+                      user,
+                      refreshUser: async () => {
+                        const user = await userService.getCurrentUser();
+                        setUser(user);
+                        return user;
+                      },
+                    }}
+                  >
+                    <ModalsProvider>
+                      <AdminNoticeModal
+                        notice={pendingNotices[0] || null}
+                        onDismiss={handleDismissNotice}
+                      />
+                      {excludeDefaultLayoutRoutes.includes(route) ? (
                         <Component {...pageProps} />
-                      </PrecisionShell>
-                    ) : (
-                      <>
-                        <Stack
-                          justify="space-between"
-                          sx={{ minHeight: "100vh" }}
-                        >
-                          <div>
-                            <Header />
-                            <Container
-                              fluid={[
-                                "/admin/shares",
-                                "/admin/audit-logs",
-                                "/admin/users/[id]",
-                              ].includes(route)}
-                            >
-                              <Component {...pageProps} />
-                            </Container>
-                          </div>
-                          <Footer />
-                        </Stack>
-                      </>
-                    )}
-                  </ModalsProvider>
-                </UserContext.Provider>
-              </UiStyleContext.Provider>
-            </ConfigContext.Provider>
-          </ColorSchemeProvider>
+                      ) : precision && user ? (
+                        <PrecisionShell>
+                          <Component {...pageProps} />
+                        </PrecisionShell>
+                      ) : (
+                        <>
+                          <Stack
+                            justify="space-between"
+                            sx={{ minHeight: "100vh" }}
+                          >
+                            <div>
+                              <Header />
+                              <Container
+                                fluid={[
+                                  "/admin/shares",
+                                  "/admin/audit-logs",
+                                  "/admin/users/[id]",
+                                ].includes(route)}
+                              >
+                                <Component {...pageProps} />
+                              </Container>
+                            </div>
+                            <Footer />
+                          </Stack>
+                        </>
+                      )}
+                    </ModalsProvider>
+                  </UserContext.Provider>
+                </UiStyleContext.Provider>
+              </ConfigContext.Provider>
+            </ColorSchemeProvider>
+          </MantineEmotionProvider>
         </MantineProvider>
       </IntlProvider>
     </>

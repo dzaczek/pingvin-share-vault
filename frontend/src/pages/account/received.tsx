@@ -46,7 +46,7 @@ const ReceivedShares = () => {
       </Title>
       {receivedShares.length === 0 ? (
         <Center style={{ height: "70vh" }}>
-          <Stack align="center" spacing={10}>
+          <Stack align="center" gap={10}>
             <Title order={3}>
               <FormattedMessage id="account.received-shares.title.empty" />
             </Title>
@@ -59,38 +59,38 @@ const ReceivedShares = () => {
       ) : (
         <Box sx={{ display: "block", overflowX: "auto" }}>
           <Table>
-            <thead>
-              <tr>
-                <th>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.id" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.name" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.received-shares.table.from" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.expiresAt" />
-                </th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+                </Table.Th>
+                <Table.Th></Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
               {receivedShares.map(({ share }) => (
-                <tr key={share.id}>
-                  <td>{share.id}</td>
-                  <td>{share.name}</td>
-                  <td>{share.creator?.username ?? "—"}</td>
-                  <td>
+                <Table.Tr key={share.id}>
+                  <Table.Td>{share.id}</Table.Td>
+                  <Table.Td>{share.name}</Table.Td>
+                  <Table.Td>{share.creator?.username ?? "—"}</Table.Td>
+                  <Table.Td>
                     {moment(share.expiration).unix() === 0 ? (
                       <FormattedMessage id="account.shares.table.expiry-never" />
                     ) : (
                       moment(share.expiration).format("LLL")
                     )}
-                  </td>
-                  <td>
-                    <Group position="right">
+                  </Table.Td>
+                  <Table.Td>
+                    <Group justify="flex-end">
                       <Button
                         component={Link}
                         href={`/share/${share.id}`}
@@ -101,10 +101,10 @@ const ReceivedShares = () => {
                         <FormattedMessage id="account.received-shares.button.open" />
                       </Button>
                     </Group>
-                  </td>
-                </tr>
+                  </Table.Td>
+                </Table.Tr>
               ))}
-            </tbody>
+            </Table.Tbody>
           </Table>
         </Box>
       )}

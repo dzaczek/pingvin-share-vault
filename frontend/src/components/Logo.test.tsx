@@ -1,4 +1,6 @@
-import { ColorSchemeProvider, MantineProvider } from "@mantine/core";
+import { MantineEmotionProvider, emotionTransform } from "@mantine/emotion";
+import { ColorSchemeProvider } from "../utils/colorScheme";
+import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import Logo from "./Logo";
 
@@ -14,8 +16,15 @@ const wrapped = (colorScheme: "light" | "dark") => (
     colorScheme={colorScheme}
     toggleColorScheme={() => undefined}
   >
-    <MantineProvider theme={{ colorScheme }}>
-      <Logo height={40} width={40} />
+    <MantineProvider
+      env="test"
+      stylesTransform={emotionTransform}
+      forceColorScheme={colorScheme}
+      theme={{ other: { colorScheme } }}
+    >
+      <MantineEmotionProvider>
+        <Logo height={40} width={40} />
+      </MantineEmotionProvider>
     </MantineProvider>
   </ColorSchemeProvider>
 );

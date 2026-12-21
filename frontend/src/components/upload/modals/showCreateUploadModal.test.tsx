@@ -1,6 +1,14 @@
-import { ColorSchemeProvider, MantineProvider } from "@mantine/core";
+import { MantineEmotionProvider, emotionTransform } from "@mantine/emotion";
+import { ColorSchemeProvider } from "../../../utils/colorScheme";
+import { MantineProvider } from "@mantine/core";
 import { ModalsProvider, useModals } from "@mantine/modals";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import translations from "../../../i18n/translations/en-US";
 import showCreateUploadModal from "./showCreateUploadModal";
@@ -49,11 +57,20 @@ const Trigger = ({
 const openForm = (onUpload: jest.Mock, simplified = true) => {
   render(
     <IntlProvider locale="en-US" messages={translations}>
-      <ColorSchemeProvider colorScheme="light" toggleColorScheme={() => undefined}>
-        <MantineProvider theme={{ colorScheme: "light" }}>
-          <ModalsProvider>
-            <Trigger onUpload={onUpload} simplified={simplified} />
-          </ModalsProvider>
+      <ColorSchemeProvider
+        colorScheme="light"
+        toggleColorScheme={() => undefined}
+      >
+        <MantineProvider
+          env="test"
+          stylesTransform={emotionTransform}
+          forceColorScheme="light"
+        >
+          <MantineEmotionProvider>
+            <ModalsProvider>
+              <Trigger onUpload={onUpload} simplified={simplified} />
+            </ModalsProvider>
+          </MantineEmotionProvider>
         </MantineProvider>
       </ColorSchemeProvider>
     </IntlProvider>,
@@ -64,7 +81,9 @@ const openForm = (onUpload: jest.Mock, simplified = true) => {
 const typeDescription = (text: string) =>
   fireEvent.change(
     screen.getByPlaceholderText(
-      translations["upload.modal.accordion.name-and-description.description.placeholder"],
+      translations[
+        "upload.modal.accordion.name-and-description.description.placeholder"
+      ],
     ),
     { target: { value: text } },
   );

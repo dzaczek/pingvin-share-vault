@@ -1,4 +1,4 @@
-import { createEmotionCache } from "@mantine/core";
+import createEmotionCache from "@emotion/cache";
 
 // One cache shared by the provider that renders the styles and the document
 // that extracts them. Left to their defaults the two end up holding separate

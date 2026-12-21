@@ -1,4 +1,4 @@
-import { useMantineColorScheme } from "@mantine/core";
+import { useMantineColorScheme } from "../utils/colorScheme";
 import { useState } from "react";
 
 const defaultLogoSrc = "/img/logo.png";

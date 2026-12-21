@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import UserPage from "../../pages/admin/users/[id]";
 import { UserOverview } from "../../types/user.type";
 import { renderWithProviders } from "../renderWithProviders";
@@ -164,8 +164,11 @@ describe("admin user page", () => {
     fireEvent.click(await screen.findByText("Sign out everywhere"));
     expect(revokeSessions).not.toHaveBeenCalled();
 
-    const confirm = await screen.findAllByText("Sign out everywhere");
-    fireEvent.click(confirm[confirm.length - 1]);
+    const confirm = within(await screen.findByRole("dialog")).getByRole(
+      "button",
+      { name: "Sign out everywhere" },
+    );
+    fireEvent.click(confirm);
 
     await waitFor(() => expect(revokeSessions).toHaveBeenCalledWith(USER_ID));
     // and loads the page again to show no sessions

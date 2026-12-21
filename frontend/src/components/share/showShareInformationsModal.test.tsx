@@ -1,4 +1,6 @@
-import { ColorSchemeProvider, MantineProvider } from "@mantine/core";
+import { MantineEmotionProvider, emotionTransform } from "@mantine/emotion";
+import { ColorSchemeProvider } from "../../utils/colorScheme";
+import { MantineProvider } from "@mantine/core";
 import { ModalsProvider, useModals } from "@mantine/modals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import moment from "moment";
@@ -65,10 +67,16 @@ const renderModal = () =>
         colorScheme="light"
         toggleColorScheme={() => undefined}
       >
-        <MantineProvider theme={{ colorScheme: "light" }}>
-          <ModalsProvider>
-            <Trigger />
-          </ModalsProvider>
+        <MantineProvider
+          env="test"
+          stylesTransform={emotionTransform}
+          forceColorScheme="light"
+        >
+          <MantineEmotionProvider>
+            <ModalsProvider>
+              <Trigger />
+            </ModalsProvider>
+          </MantineEmotionProvider>
         </MantineProvider>
       </ColorSchemeProvider>
     </IntlProvider>,

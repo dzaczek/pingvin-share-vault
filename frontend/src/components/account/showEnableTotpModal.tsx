@@ -8,9 +8,12 @@ import {
   TextInput,
   Tooltip,
 } from "@mantine/core";
-import { useForm, yupResolver } from "@mantine/form";
+import { useForm } from "@mantine/form";
+import { yupResolver } from "mantine-form-yup-resolver";
 import { useModals } from "@mantine/modals";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { FormattedMessage } from "react-intl";
 import * as yup from "yup";
 import useTranslate, {

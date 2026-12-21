@@ -41,36 +41,36 @@ const ManageUserTable = ({
   return (
     <Box sx={{ display: "block", overflowX: "auto" }}>
       <Table verticalSpacing="sm">
-        <thead>
-          <tr>
+        <Table.Thead>
+          <Table.Tr>
             {showDisplayName && (
-              <th>
+              <Table.Th>
                 <FormattedMessage id="admin.users.table.displayName" />
-              </th>
+              </Table.Th>
             )}
-            <th>
+            <Table.Th>
               <FormattedMessage id="admin.users.table.username" />
-            </th>
-            <th>
+            </Table.Th>
+            <Table.Th>
               <FormattedMessage id="admin.users.table.email" />
-            </th>
-            <th>
+            </Table.Th>
+            <Table.Th>
               <FormattedMessage id="admin.users.table.admin" />
-            </th>
+            </Table.Th>
             {showStorageQuota && (
-              <th>
+              <Table.Th>
                 <FormattedMessage id="admin.users.table.storageQuota" />
-              </th>
+              </Table.Th>
             )}
             {showMaxShareSize && (
-              <th>
+              <Table.Th>
                 <FormattedMessage id="admin.users.table.maxShareSize" />
-              </th>
+              </Table.Th>
             )}
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+            <Table.Th></Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
           {isLoading
             ? getSkeletonRows(
                 showDisplayName,
@@ -78,9 +78,11 @@ const ManageUserTable = ({
                 showMaxShareSize,
               )
             : users.map((user) => (
-                <tr key={user.id}>
-                  {showDisplayName && <td>{user.displayName || "-"}</td>}
-                  <td>
+                <Table.Tr key={user.id}>
+                  {showDisplayName && (
+                    <Table.Td>{user.displayName || "-"}</Table.Td>
+                  )}
+                  <Table.Td>
                     {/* the account's own page, with all it did */}
                     <Anchor component={Link} href={`/admin/users/${user.id}`}>
                       {user.username}
@@ -88,27 +90,27 @@ const ManageUserTable = ({
                     {user.isLdap ? (
                       <Badge style={{ marginLeft: "1em" }}>LDAP</Badge>
                     ) : null}
-                  </td>
-                  <td>{user.email}</td>
-                  <td>{user.isAdmin && <TbCheck />}</td>
+                  </Table.Td>
+                  <Table.Td>{user.email}</Table.Td>
+                  <Table.Td>{user.isAdmin && <TbCheck />}</Table.Td>
                   {showStorageQuota && (
-                    <td>
+                    <Table.Td>
                       {user.storageQuotaLimit
                         ? byteToHumanSizeString(
                             parseInt(user.storageQuotaLimit),
                           )
                         : "-"}
-                    </td>
+                    </Table.Td>
                   )}
                   {showMaxShareSize && (
-                    <td>
+                    <Table.Td>
                       {user.shareSizeLimit
                         ? byteToHumanSizeString(parseInt(user.shareSizeLimit))
                         : "-"}
-                    </td>
+                    </Table.Td>
                   )}
-                  <td>
-                    <Group position="right">
+                  <Table.Td>
+                    <Group justify="flex-end">
                       {user.isLdap ? null : (
                         <HoverTip label={t("common.button.edit")}>
                           <ActionIcon
@@ -139,10 +141,10 @@ const ManageUserTable = ({
                         </ActionIcon>
                       </HoverTip>
                     </Group>
-                  </td>
-                </tr>
+                  </Table.Td>
+                </Table.Tr>
               ))}
-        </tbody>
+        </Table.Tbody>
       </Table>
     </Box>
   );
@@ -154,35 +156,35 @@ const getSkeletonRows = (
   showMaxShareSize: boolean,
 ) =>
   [...Array(10)].map((v, i) => (
-    <tr key={i}>
+    <Table.Tr key={i}>
       {showDisplayName && (
-        <td>
+        <Table.Td>
           <Skeleton key={i} height={20} />
-        </td>
+        </Table.Td>
       )}
-      <td>
+      <Table.Td>
         <Skeleton key={i} height={20} />
-      </td>
-      <td>
+      </Table.Td>
+      <Table.Td>
         <Skeleton key={i} height={20} />
-      </td>
-      <td>
+      </Table.Td>
+      <Table.Td>
         <Skeleton key={i} height={20} />
-      </td>
+      </Table.Td>
       {showStorageQuota && (
-        <td>
+        <Table.Td>
           <Skeleton key={i} height={20} />
-        </td>
+        </Table.Td>
       )}
       {showMaxShareSize && (
-        <td>
+        <Table.Td>
           <Skeleton key={i} height={20} />
-        </td>
+        </Table.Td>
       )}
-      <td>
+      <Table.Td>
         <Skeleton key={i} height={20} />
-      </td>
-    </tr>
+      </Table.Td>
+    </Table.Tr>
   ));
 
 export default ManageUserTable;

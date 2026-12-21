@@ -379,12 +379,12 @@ const Upload = ({
       <>
         <Meta title={t("upload.title")} />
         <Center style={{ height: "70vh" }}>
-          <Stack align="center" spacing={10}>
+          <Stack align="center" gap={10}>
             <TbShieldLock size={48} color="gray" />
             <Title order={3}>
               <FormattedMessage id="upload.error.not-allowed.title" />
             </Title>
-            <Text color="dimmed" align="center">
+            <Text c="dimmed" ta="center">
               <FormattedMessage id="upload.error.not-allowed.description" />
             </Text>
             <Space h={5} />
@@ -404,12 +404,12 @@ const Upload = ({
         <Text role="status">{t(sent ? "reverse.sent" : "reverse.easy")}</Text>
         {isUploading ? (
           files.map((file) => (
-            <Stack spacing={4} key={getNormalizedFileName(file)}>
+            <Stack gap={4} key={getNormalizedFileName(file)}>
               <Text>{getNormalizedFileName(file)}</Text>
               <Progress
                 aria-label={getNormalizedFileName(file)}
                 value={Math.max(0, file.uploadingProgress)}
-                animate
+                animated
               />
             </Stack>
           ))
@@ -439,7 +439,7 @@ const Upload = ({
         <Paper p="lg" mx="auto" sx={{ maxWidth: 618 }}>
           {completedShare ? (
             <Stack>
-              <Group spacing="sm" noWrap>
+              <Group gap="sm" wrap="nowrap">
                 <ThemeIcon color="green" radius={999} size={36}>
                   <TbCheck size={20} />
                 </ThemeIcon>
@@ -459,22 +459,22 @@ const Upload = ({
               />
             </Stack>
           ) : isUploading ? (
-            <Stack align="center" spacing="xs" py="md">
+            <Stack align="center" gap="xs" py="md">
               <RingProgress
                 size={180}
                 thickness={10}
                 roundCaps
                 sections={[{ value: percent, color: theme.primaryColor }]}
                 label={
-                  <Text align="center" weight={650} size={28}>
+                  <Text ta="center" fw={650} fz={28}>
                     {percent}%
                   </Text>
                 }
               />
-              <Text weight={600}>
+              <Text fw={600}>
                 <FormattedMessage id="upload.precision.uploading" />
               </Text>
-              <Text size="sm" color="dimmed">
+              <Text size="sm" c="dimmed">
                 <FormattedMessage
                   id="upload.precision.progress"
                   values={{
@@ -494,7 +494,7 @@ const Upload = ({
               />
               {files.length > 0 && (
                 <>
-                  <Text size="xs" color="dimmed">
+                  <Text size="xs" c="dimmed">
                     <FormattedMessage
                       id="upload.precision.summary"
                       values={{
@@ -533,7 +533,7 @@ const Upload = ({
   return (
     <>
       <Meta title={t("upload.title")} />
-      <Group position="right" mb={20}>
+      <Group justify="flex-end" mb={20}>
         <Button
           loading={isUploading}
           disabled={files.length <= 0}

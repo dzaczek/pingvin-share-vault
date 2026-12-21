@@ -1,4 +1,4 @@
-import { Burger, Button, Group, Header, MediaQuery, Text } from "@mantine/core";
+import { Burger, Button, Group, AppShell, Box, Text } from "@mantine/core";
 import Link from "next/link";
 import { Dispatch, SetStateAction } from "react";
 import { FormattedMessage } from "react-intl";
@@ -16,30 +16,30 @@ const ConfigurationHeader = ({
   const config = useConfig();
   const homeHref = useHomeHref();
   return (
-    <Header height={60} p="md">
+    <AppShell.Header p="md">
       <div style={{ display: "flex", alignItems: "center", height: "100%" }}>
-        <Group position="apart" w="100%">
+        <Group justify="space-between" w="100%">
           <Link href={homeHref} passHref>
             <Group>
               <Logo height={35} width={35} />
-              <Text weight={600}>{config.get("general.appName")}</Text>
+              <Text fw={600}>{config.get("general.appName")}</Text>
             </Group>
           </Link>
-          <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
+          <Box visibleFrom="sm">
             <Button variant="light" component={Link} href="/admin">
               <FormattedMessage id="common.button.go-back" />
             </Button>
-          </MediaQuery>
+          </Box>
         </Group>
-        <MediaQuery largerThan="sm" styles={{ display: "none" }}>
+        <Box hiddenFrom="sm">
           <Burger
             opened={isMobileNavBarOpened}
             onClick={() => setIsMobileNavBarOpened((o) => !o)}
             size="sm"
           />
-        </MediaQuery>
+        </Box>
       </div>
-    </Header>
+    </AppShell.Header>
   );
 };
 

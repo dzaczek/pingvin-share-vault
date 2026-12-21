@@ -1,6 +1,8 @@
 import { Alert, Button, Stack } from "@mantine/core";
 import { useModals } from "@mantine/modals";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { useEffect, useState } from "react";
 import { TbAlertTriangle } from "react-icons/tb";
 import { FormattedMessage } from "react-intl";

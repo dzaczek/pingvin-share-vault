@@ -1,4 +1,4 @@
-import { Global } from "@mantine/core";
+import { Global } from "@mantine/emotion";
 
 const GlobalStyle = () => {
   return (
@@ -11,7 +11,7 @@ const GlobalStyle = () => {
         "table.md, table.md th:nth-of-type(odd), table.md td:nth-of-type(odd)":
           {
             background:
-              theme.colorScheme == "dark"
+              theme.other.colorScheme == "dark"
                 ? "rgba(50, 50, 50, 0.5)"
                 : "rgba(220, 220, 220, 0.5)",
           },

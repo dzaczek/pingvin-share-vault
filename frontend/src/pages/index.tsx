@@ -1,13 +1,14 @@
+import { alpha } from "@mantine/core";
 import {
   Button,
   Container,
-  createStyles,
   Group,
   List,
   Text,
   ThemeIcon,
   Title,
 } from "@mantine/core";
+import { createStyles } from "@mantine/emotion";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -31,31 +32,31 @@ const useStyles = createStyles((theme) => ({
     maxWidth: 480,
     marginRight: `calc(${theme.spacing.md} * 3)`,
 
-    [theme.fn.smallerThan("md")]: {
+    [`@media (max-width: ${theme.breakpoints.md})`]: {
       maxWidth: "100%",
       marginRight: 0,
     },
   },
 
   title: {
-    color: theme.colorScheme === "dark" ? theme.white : theme.black,
+    color: theme.other.colorScheme === "dark" ? theme.white : theme.black,
     fontSize: 44,
     lineHeight: 1.2,
     fontWeight: 900,
 
-    [theme.fn.smallerThan("xs")]: {
+    [`@media (max-width: ${theme.breakpoints.xs})`]: {
       fontSize: 28,
     },
   },
 
   control: {
-    [theme.fn.smallerThan("xs")]: {
+    [`@media (max-width: ${theme.breakpoints.xs})`]: {
       flex: 1,
     },
   },
 
   image: {
-    [theme.fn.smallerThan("md")]: {
+    [`@media (max-width: ${theme.breakpoints.md})`]: {
       display: "none",
     },
   },
@@ -63,8 +64,8 @@ const useStyles = createStyles((theme) => ({
   highlight: {
     position: "relative",
     backgroundColor:
-      theme.colorScheme === "dark"
-        ? theme.fn.rgba(theme.colors[theme.primaryColor][6], 0.55)
+      theme.other.colorScheme === "dark"
+        ? alpha(theme.colors[theme.primaryColor][6], 0.55)
         : theme.colors[theme.primaryColor][0],
     borderRadius: theme.radius.sm,
     padding: "4px 12px",
@@ -124,7 +125,7 @@ export default function Home() {
                 }}
               />
             </Title>
-            <Text color="dimmed" mt="md">
+            <Text c="dimmed" mt="md">
               <FormattedMessage id="home.description" />
             </Text>
 

@@ -63,7 +63,7 @@ const MyShares = () => {
       </Title>
       {shares.length == 0 ? (
         <Center style={{ height: "70vh" }}>
-          <Stack align="center" spacing={10}>
+          <Stack align="center" gap={10}>
             <Title order={3}>
               <FormattedMessage id="account.shares.title.empty" />
             </Title>
@@ -83,33 +83,33 @@ const MyShares = () => {
       ) : (
         <Box sx={{ display: "block", overflowX: "auto" }}>
           <Table>
-            <thead>
-              <tr>
-                <th>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.id" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.name" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.size" />
-                </th>
+                </Table.Th>
 
-                <th>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.visitors" />
-                </th>
-                <th>
+                </Table.Th>
+                <Table.Th>
                   <FormattedMessage id="account.shares.table.expiresAt" />
-                </th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+                </Table.Th>
+                <Table.Th></Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
               {shares.map((share) => {
                 return (
-                  <tr key={share.id}>
-                    <td>
-                      <Group spacing="xs">
+                  <Table.Tr key={share.id}>
+                    <Table.Td>
+                      <Group gap="xs">
                         {share.id}{" "}
                         {share.security?.passwordProtected && (
                           <HoverTip label="Password Protected">
@@ -148,12 +148,12 @@ const MyShares = () => {
                             </HoverTip>
                           ) : null)}
                       </Group>
-                    </td>
-                    <td>{share.name}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>
+                    </Table.Td>
+                    <Table.Td>{share.name}</Table.Td>
+                    <Table.Td style={{ whiteSpace: "nowrap" }}>
                       {byteToHumanSizeString(share.size ?? 0)}
-                    </td>
-                    <td>
+                    </Table.Td>
+                    <Table.Td>
                       {share.security?.maxViews ? (
                         <FormattedMessage
                           id="account.shares.table.visitor-count"
@@ -165,16 +165,16 @@ const MyShares = () => {
                       ) : (
                         share.views
                       )}
-                    </td>
-                    <td>
+                    </Table.Td>
+                    <Table.Td>
                       {moment(share.expiration).unix() === 0 ? (
                         <FormattedMessage id="account.shares.table.expiry-never" />
                       ) : (
                         moment(share.expiration).format("LLL")
                       )}
-                    </td>
-                    <td>
-                      <Group position="right">
+                    </Table.Td>
+                    <Table.Td>
+                      <Group justify="flex-end">
                         <Link href={`/share/${share.id}/edit`}>
                           <HoverTip label={t("account.shares.button.edit")}>
                             <ActionIcon
@@ -278,11 +278,11 @@ const MyShares = () => {
                           </ActionIcon>
                         </HoverTip>
                       </Group>
-                    </td>
-                  </tr>
+                    </Table.Td>
+                  </Table.Tr>
                 );
               })}
-            </tbody>
+            </Table.Tbody>
           </Table>
         </Box>
       )}

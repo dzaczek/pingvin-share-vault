@@ -49,7 +49,7 @@ export default function AdminNoticeModal({ notice, onDismiss }: Props) {
       closeOnClickOutside={false}
       closeOnEscape={false}
       title={
-        <Group spacing="xs">
+        <Group gap="xs">
           <TbAlertTriangle color="red" size={24} />
           <Badge color="red" variant="filled">
             <FormattedMessage id="admin.notice.modal.headerTag" />
@@ -59,12 +59,12 @@ export default function AdminNoticeModal({ notice, onDismiss }: Props) {
       centered
       size="lg"
     >
-      <Stack spacing="md">
+      <Stack gap="md">
         <div>
-          <Text weight={700} size="lg" mb={4}>
+          <Text fw={700} size="lg" mb={4}>
             {notice.title}
           </Text>
-          <Text size="sm" color="dimmed">
+          <Text size="sm" c="dimmed">
             {notice.message}
           </Text>
         </div>
@@ -76,7 +76,7 @@ export default function AdminNoticeModal({ notice, onDismiss }: Props) {
             rel="noopener noreferrer"
             size="sm"
           >
-            <Group spacing={4}>
+            <Group gap={4}>
               <FormattedMessage id="admin.notice.modal.docsLink" />
               <TbExternalLink size={14} />
             </Group>
@@ -92,11 +92,11 @@ export default function AdminNoticeModal({ notice, onDismiss }: Props) {
           color="red"
         />
 
-        <Text size="xs" color="dimmed" fs="italic">
+        <Text size="xs" c="dimmed" fs="italic">
           <FormattedMessage id="admin.notice.modal.globalNoticeFooter" />
         </Text>
 
-        <Group position="right" mt="xs">
+        <Group justify="flex-end" mt="xs">
           <Button
             color="red"
             disabled={!confirmed}

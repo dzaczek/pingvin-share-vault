@@ -47,14 +47,14 @@ const Stat = ({
   hint?: string;
 }) => (
   <Paper withBorder p="md" radius="md">
-    <Text size="xs" color="dimmed" transform="uppercase" weight={600}>
+    <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
       {label}
     </Text>
-    <Text size="xl" weight={700} mt={4}>
+    <Text size="xl" fw={700} mt={4}>
       {value}
     </Text>
     {hint && (
-      <Text size="xs" color="dimmed">
+      <Text size="xs" c="dimmed">
         {hint}
       </Text>
     )}
@@ -90,7 +90,7 @@ const AdminStats = () => {
   return (
     <>
       <Meta title={t("admin.stats.title")} />
-      <Group position="apart" mb="lg">
+      <Group justify="space-between" mb="lg">
         <Title order={3}>
           <FormattedMessage id="admin.stats.title" />
         </Title>
@@ -180,52 +180,52 @@ const AdminStats = () => {
             const max = rows[0]?.value || 1;
             return (
               <Tabs.Panel value={key} key={key} pt="sm">
-                <Text size="xs" color="dimmed" mb="xs">
+                <Text size="xs" c="dimmed" mb="xs">
                   <FormattedMessage id={`admin.stats.top.${key}.hint`} />
                 </Text>
                 {rows.length === 0 ? (
-                  <Text color="dimmed" size="sm">
+                  <Text c="dimmed" size="sm">
                     <FormattedMessage id="admin.stats.empty" />
                   </Text>
                 ) : (
-                  <Table verticalSpacing="xs" fontSize="sm">
-                    <tbody>
+                  <Table verticalSpacing="xs" fz="sm">
+                    <Table.Tbody>
                       {rows.map((row, i) => (
-                        <tr key={row.user.id}>
-                          <td style={{ width: 32 }}>
-                            <Text color="dimmed">{i + 1}</Text>
-                          </td>
-                          <td>
+                        <Table.Tr key={row.user.id}>
+                          <Table.Td style={{ width: 32 }}>
+                            <Text c="dimmed">{i + 1}</Text>
+                          </Table.Td>
+                          <Table.Td>
                             <Anchor
                               component={Link}
                               href={`/admin/users/${row.user.id}`}
                             >
                               {row.user.displayName || row.user.username}
                             </Anchor>
-                            <Text size="xs" color="dimmed">
+                            <Text size="xs" c="dimmed">
                               {row.user.email}
                             </Text>
-                          </td>
-                          <td style={{ width: "35%" }}>
+                          </Table.Td>
+                          <Table.Td style={{ width: "35%" }}>
                             <Progress value={(row.value / max) * 100} />
-                          </td>
-                          <td style={{ textAlign: "right", width: 110 }}>
-                            <Text weight={600} style={{ whiteSpace: "nowrap" }}>
+                          </Table.Td>
+                          <Table.Td style={{ textAlign: "right", width: 110 }}>
+                            <Text fw={600} style={{ whiteSpace: "nowrap" }}>
                               {sizeTop(key)
                                 ? bytes(row.value)
                                 : number(row.value)}
                             </Text>
                             {row.count !== undefined && (
-                              <Text size="xs" color="dimmed">
+                              <Text size="xs" c="dimmed">
                                 {t("admin.stats.top.files-count", {
                                   count: row.count,
                                 })}
                               </Text>
                             )}
-                          </td>
-                        </tr>
+                          </Table.Td>
+                        </Table.Tr>
                       ))}
-                    </tbody>
+                    </Table.Tbody>
                   </Table>
                 )}
               </Tabs.Panel>
@@ -239,44 +239,44 @@ const AdminStats = () => {
           <FormattedMessage id="admin.stats.shards" />
         </Title>
         {stats.shards.length === 0 ? (
-          <Text color="dimmed" size="sm">
+          <Text c="dimmed" size="sm">
             <FormattedMessage id="admin.stats.empty" />
           </Text>
         ) : (
           <div style={{ overflowX: "auto" }}>
-            <Table verticalSpacing="xs" fontSize="sm">
-              <thead>
-                <tr>
-                  <th>
+            <Table verticalSpacing="xs" fz="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>
                     <FormattedMessage id="admin.stats.shards.shard" />
-                  </th>
-                  <th>{t("admin.stats.uploads")}</th>
-                  <th>{t("admin.stats.shards.bytes")}</th>
-                  <th>{t("admin.stats.downloads")}</th>
-                  <th>{t("admin.stats.views")}</th>
-                  <th>{t("admin.stats.logins")}</th>
-                  <th>
+                  </Table.Th>
+                  <Table.Th>{t("admin.stats.uploads")}</Table.Th>
+                  <Table.Th>{t("admin.stats.shards.bytes")}</Table.Th>
+                  <Table.Th>{t("admin.stats.downloads")}</Table.Th>
+                  <Table.Th>{t("admin.stats.views")}</Table.Th>
+                  <Table.Th>{t("admin.stats.logins")}</Table.Th>
+                  <Table.Th>
                     <FormattedMessage id="admin.stats.shards.last-seen" />
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
                 {stats.shards.map((s) => (
-                  <tr key={s.shardId}>
-                    <td>
-                      <Text weight={600} style={{ whiteSpace: "nowrap" }}>
+                  <Table.Tr key={s.shardId}>
+                    <Table.Td>
+                      <Text fw={600} style={{ whiteSpace: "nowrap" }}>
                         {s.shardId}
                       </Text>
-                    </td>
-                    <td>{number(s.uploads)}</td>
-                    <td>{bytes(s.uploadBytes)}</td>
-                    <td>{number(s.downloads)}</td>
-                    <td>{number(s.views)}</td>
-                    <td>{number(s.logins)}</td>
-                    <td>{moment(s.lastSeen).fromNow()}</td>
-                  </tr>
+                    </Table.Td>
+                    <Table.Td>{number(s.uploads)}</Table.Td>
+                    <Table.Td>{bytes(s.uploadBytes)}</Table.Td>
+                    <Table.Td>{number(s.downloads)}</Table.Td>
+                    <Table.Td>{number(s.views)}</Table.Td>
+                    <Table.Td>{number(s.logins)}</Table.Td>
+                    <Table.Td>{moment(s.lastSeen).fromNow()}</Table.Td>
+                  </Table.Tr>
                 ))}
-              </tbody>
+              </Table.Tbody>
             </Table>
           </div>
         )}

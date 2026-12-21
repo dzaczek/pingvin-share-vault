@@ -43,8 +43,8 @@ const securityConfig = () => [
   variable("security.minLength", "number", "8"),
 ];
 
-// the switch for the policy is the only checkbox on the page
-const policySwitch = () => screen.getAllByRole("checkbox")[0];
+// the switch for the policy is the first switch on the page
+const policySwitch = () => screen.getAllByRole("switch")[0];
 const minLengthShown = () => screen.queryAllByRole("textbox").length > 0;
 
 beforeEach(() => {

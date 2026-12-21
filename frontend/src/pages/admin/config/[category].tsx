@@ -193,207 +193,221 @@ export default function AppShellDemo() {
             // the glass background has to show through
             background: glass
               ? "transparent"
-              : theme.colorScheme === "dark"
+              : theme.other.colorScheme === "dark"
                 ? theme.colors.dark[8]
                 : theme.colors.gray[0],
           },
         }}
-        navbar={
-          <ConfigurationNavBar
-            categoryId={categoryId}
-            isMobileNavBarOpened={isMobileNavBarOpened}
-            setIsMobileNavBarOpened={setIsMobileNavBarOpened}
-          />
-        }
-        header={
-          <ConfigurationHeader
-            isMobileNavBarOpened={isMobileNavBarOpened}
-            setIsMobileNavBarOpened={setIsMobileNavBarOpened}
-          />
-        }
+        padding="md"
+        navbar={{
+          width: { sm: 240, lg: 300 },
+          breakpoint: "sm",
+          collapsed: { mobile: !isMobileNavBarOpened },
+        }}
+        header={{ height: 60 }}
       >
-        <Container size="lg">
-          {loadFailed ? (
-            <Alert variant="light" color="red" icon={<TbInfoCircle />}>
-              <FormattedMessage id="error.msg.default" />
-            </Alert>
-          ) : !configVariables ? (
-            <CenterLoader />
-          ) : (
-            <>
-              {(() => {
-                const getEffectiveConfigValue = (key: string): string => {
-                  const updatedValue = updatedConfigVariables.find(
-                    (item) => item.key === key,
-                  );
-                  // an edit carries the raw input value, so a switch hands
-                  // back a boolean where the stored setting is the string
-                  // "true". Comparing those without this never matched.
-                  if (updatedValue) return String(updatedValue.value);
+        <ConfigurationNavBar
+          categoryId={categoryId}
+          isMobileNavBarOpened={isMobileNavBarOpened}
+          setIsMobileNavBarOpened={setIsMobileNavBarOpened}
+        />
+        <ConfigurationHeader
+          isMobileNavBarOpened={isMobileNavBarOpened}
+          setIsMobileNavBarOpened={setIsMobileNavBarOpened}
+        />
+        <AppShell.Main>
+          <Container size="lg">
+            {loadFailed ? (
+              <Alert variant="light" color="red" icon={<TbInfoCircle />}>
+                <FormattedMessage id="error.msg.default" />
+              </Alert>
+            ) : !configVariables ? (
+              <CenterLoader />
+            ) : (
+              <>
+                {(() => {
+                  const getEffectiveConfigValue = (key: string): string => {
+                    const updatedValue = updatedConfigVariables.find(
+                      (item) => item.key === key,
+                    );
+                    // an edit carries the raw input value, so a switch hands
+                    // back a boolean where the stored setting is the string
+                    // "true". Comparing those without this never matched.
+                    if (updatedValue) return String(updatedValue.value);
 
-                  const configVariable = configVariables.find(
-                    (item) => item.key === key,
+                    const configVariable = configVariables.find(
+                      (item) => item.key === key,
+                    );
+                    return (
+                      configVariable?.value ??
+                      configVariable?.defaultValue ??
+                      ""
+                    );
+                  };
+
+                  const shouldShowCustomPasswordPolicies =
+                    getEffectiveConfigValue("security.customPasswordPolicy") ===
+                    "true";
+                  const isAuditLogEnabled =
+                    getEffectiveConfigValue("security.auditLogEnabled") ===
+                    "true";
+                  const anonymousWarningMessageKeys = [
+                    "share.anonymousWarningMessagePl",
+                    "share.anonymousWarningMessageEn",
+                    "share.anonymousWarningMessageDe",
+                    "share.anonymousWarningMessageFr",
+                    "share.anonymousWarningMessageIt",
+                  ];
+                  const visibleConfigVariables = configVariables.filter(
+                    (configVariable) =>
+                      !anonymousWarningMessageKeys.includes(configVariable.key),
                   );
+
+                  // settings of other categories come from the public config
+                  const warnings = getConfigWarnings((key) =>
+                    configVariables.some((item) => item.key === key)
+                      ? getEffectiveConfigValue(key)
+                      : String(config.get(key) ?? ""),
+                  ).filter((warning) =>
+                    warning.categories.includes(categoryId.toLowerCase()),
+                  );
+
                   return (
-                    configVariable?.value ?? configVariable?.defaultValue ?? ""
-                  );
-                };
-
-                const shouldShowCustomPasswordPolicies =
-                  getEffectiveConfigValue("security.customPasswordPolicy") ===
-                  "true";
-                const isAuditLogEnabled =
-                  getEffectiveConfigValue("security.auditLogEnabled") ===
-                  "true";
-                const anonymousWarningMessageKeys = [
-                  "share.anonymousWarningMessagePl",
-                  "share.anonymousWarningMessageEn",
-                  "share.anonymousWarningMessageDe",
-                  "share.anonymousWarningMessageFr",
-                  "share.anonymousWarningMessageIt",
-                ];
-                const visibleConfigVariables = configVariables.filter(
-                  (configVariable) =>
-                    !anonymousWarningMessageKeys.includes(configVariable.key),
-                );
-
-                // settings of other categories come from the public config
-                const warnings = getConfigWarnings((key) =>
-                  configVariables.some((item) => item.key === key)
-                    ? getEffectiveConfigValue(key)
-                    : String(config.get(key) ?? ""),
-                ).filter((warning) =>
-                  warning.categories.includes(categoryId.toLowerCase()),
-                );
-
-                return (
-                  <>
-                    <Stack>
-                      {warnings.map((warning) => (
-                        <Alert
-                          key={warning.id}
-                          variant="light"
-                          color="orange"
-                          icon={<TbInfoCircle />}
+                    <>
+                      <Stack>
+                        {warnings.map((warning) => (
+                          <Alert
+                            key={warning.id}
+                            variant="light"
+                            color="orange"
+                            icon={<TbInfoCircle />}
+                          >
+                            <FormattedMessage id={warning.id} />
+                          </Alert>
+                        ))}
+                        {!isEditingAllowed() && (
+                          <Alert
+                            mb={"lg"}
+                            variant="light"
+                            color="primary"
+                            title={t("admin.config.config-file-warning.title")}
+                            icon={<TbInfoCircle />}
+                          >
+                            <FormattedMessage id="admin.config.config-file-warning.description" />
+                          </Alert>
+                        )}
+                        <Title
+                          mb={categoryId.toLowerCase() === "s3" ? "xs" : "md"}
+                          order={3}
                         >
-                          <FormattedMessage id={warning.id} />
-                        </Alert>
-                      ))}
-                      {!isEditingAllowed() && (
-                        <Alert
-                          mb={"lg"}
-                          variant="light"
-                          color="primary"
-                          title={t("admin.config.config-file-warning.title")}
-                          icon={<TbInfoCircle />}
-                        >
-                          <FormattedMessage id="admin.config.config-file-warning.description" />
-                        </Alert>
-                      )}
-                      <Title
-                        mb={categoryId.toLowerCase() === "s3" ? "xs" : "md"}
-                        order={3}
-                      >
-                        {t("admin.config.category." + categoryId)}
-                      </Title>
-                      {categoryId.toLowerCase() === "s3" && (
-                        <Text color="dimmed" size="sm" mb="md">
-                          <FormattedMessage
-                            id="admin.config.s3.docs-link"
-                            values={{
-                              wikiLink: (
-                                <Anchor
-                                  href={`${REPOSITORY_URL}/blob/main/docs/docs/setup/s3.md#cors-configuration`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  wiki
-                                </Anchor>
-                              ),
-                            }}
-                          />
-                        </Text>
-                      )}
-                      {categoryId === "appearance" && (
-                        <AppearanceConfig
-                          configVariables={configVariables}
-                          updatedConfigVariables={updatedConfigVariables}
-                          updateConfigVariable={updateConfigVariable}
-                          getEffectiveConfigValue={getEffectiveConfigValue}
-                          logo={logo}
-                          setLogo={setLogo}
-                          darkLogo={darkLogo}
-                          setDarkLogo={setDarkLogo}
-                        />
-                      )}
-                      {categoryId !== "appearance" &&
-                        visibleConfigVariables.map((configVariable) => {
-                          if (
-                            (configVariable.key ===
-                              "security.auditLogRetentionDays" &&
-                              !isAuditLogEnabled) ||
-                            (configVariable.key === "security.minLength" &&
-                              !shouldShowCustomPasswordPolicies) ||
-                            (configVariable.key ===
-                              "security.requireLowercase" &&
-                              !shouldShowCustomPasswordPolicies) ||
-                            (configVariable.key ===
-                              "security.requireUppercase" &&
-                              !shouldShowCustomPasswordPolicies) ||
-                            (configVariable.key === "security.requireNumber" &&
-                              !shouldShowCustomPasswordPolicies) ||
-                            (configVariable.key ===
-                              "security.requireSpecialCharacter" &&
-                              !shouldShowCustomPasswordPolicies)
-                          ) {
-                            return null;
-                          }
-
-                          return (
-                            <ConfigRow
-                              key={configVariable.key}
-                              configVariable={configVariable}
-                              updateConfigVariable={updateConfigVariable}
-                              allConfigVariables={configVariables}
-                              updatedConfigVariables={updatedConfigVariables}
-                              optionalConfigVariables={optionalConfigVariables}
+                          {t("admin.config.category." + categoryId)}
+                        </Title>
+                        {categoryId.toLowerCase() === "s3" && (
+                          <Text c="dimmed" size="sm" mb="md">
+                            <FormattedMessage
+                              id="admin.config.s3.docs-link"
+                              values={{
+                                wikiLink: (
+                                  <Anchor
+                                    href={`${REPOSITORY_URL}/blob/main/docs/docs/setup/s3.md#cors-configuration`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    wiki
+                                  </Anchor>
+                                ),
+                              }}
                             />
-                          );
-                        })}
-                      {/* {categoryId === "security" && shouldShowCustomPasswordPolicies && ( */}
-                      {/**/}
-                      {/* )} */}
-                      {categoryId == "share" && (
-                        <AnonymousWarningMessageConfigInput
-                          configVariables={configVariables}
-                          updatedConfigVariables={updatedConfigVariables}
-                          updateConfigVariable={updateConfigVariable}
-                        />
-                      )}
-                    </Stack>
-                  </>
-                );
-              })()}
-              <Group mt="lg" position="right">
-                {categoryId == "smtp" && (
-                  <TestEmailButton
-                    configVariablesChanged={updatedConfigVariables.length != 0}
-                    saveConfigVariables={saveConfigVariables}
-                  />
-                )}
-                {categoryId == "cache" && (
-                  <TestRedisButton
-                    configVariablesChanged={updatedConfigVariables.length != 0}
-                    saveConfigVariables={saveConfigVariables}
-                  />
-                )}
-                <Button onClick={saveConfigVariables}>
-                  <FormattedMessage id="common.button.save" />
-                </Button>
-              </Group>
-            </>
-          )}
-        </Container>
+                          </Text>
+                        )}
+                        {categoryId === "appearance" && (
+                          <AppearanceConfig
+                            configVariables={configVariables}
+                            updatedConfigVariables={updatedConfigVariables}
+                            updateConfigVariable={updateConfigVariable}
+                            getEffectiveConfigValue={getEffectiveConfigValue}
+                            logo={logo}
+                            setLogo={setLogo}
+                            darkLogo={darkLogo}
+                            setDarkLogo={setDarkLogo}
+                          />
+                        )}
+                        {categoryId !== "appearance" &&
+                          visibleConfigVariables.map((configVariable) => {
+                            if (
+                              (configVariable.key ===
+                                "security.auditLogRetentionDays" &&
+                                !isAuditLogEnabled) ||
+                              (configVariable.key === "security.minLength" &&
+                                !shouldShowCustomPasswordPolicies) ||
+                              (configVariable.key ===
+                                "security.requireLowercase" &&
+                                !shouldShowCustomPasswordPolicies) ||
+                              (configVariable.key ===
+                                "security.requireUppercase" &&
+                                !shouldShowCustomPasswordPolicies) ||
+                              (configVariable.key ===
+                                "security.requireNumber" &&
+                                !shouldShowCustomPasswordPolicies) ||
+                              (configVariable.key ===
+                                "security.requireSpecialCharacter" &&
+                                !shouldShowCustomPasswordPolicies)
+                            ) {
+                              return null;
+                            }
+
+                            return (
+                              <ConfigRow
+                                key={configVariable.key}
+                                configVariable={configVariable}
+                                updateConfigVariable={updateConfigVariable}
+                                allConfigVariables={configVariables}
+                                updatedConfigVariables={updatedConfigVariables}
+                                optionalConfigVariables={
+                                  optionalConfigVariables
+                                }
+                              />
+                            );
+                          })}
+                        {/* {categoryId === "security" && shouldShowCustomPasswordPolicies && ( */}
+                        {/**/}
+                        {/* )} */}
+                        {categoryId == "share" && (
+                          <AnonymousWarningMessageConfigInput
+                            configVariables={configVariables}
+                            updatedConfigVariables={updatedConfigVariables}
+                            updateConfigVariable={updateConfigVariable}
+                          />
+                        )}
+                      </Stack>
+                    </>
+                  );
+                })()}
+                <Group mt="lg" justify="flex-end">
+                  {categoryId == "smtp" && (
+                    <TestEmailButton
+                      configVariablesChanged={
+                        updatedConfigVariables.length != 0
+                      }
+                      saveConfigVariables={saveConfigVariables}
+                    />
+                  )}
+                  {categoryId == "cache" && (
+                    <TestRedisButton
+                      configVariablesChanged={
+                        updatedConfigVariables.length != 0
+                      }
+                      saveConfigVariables={saveConfigVariables}
+                    />
+                  )}
+                  <Button onClick={saveConfigVariables}>
+                    <FormattedMessage id="common.button.save" />
+                  </Button>
+                </Group>
+              </>
+            )}
+          </Container>
+        </AppShell.Main>
       </AppShell>
     </>
   );

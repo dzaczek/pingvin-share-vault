@@ -4,14 +4,15 @@ import {
   Button,
   Center,
   Container,
-  createStyles,
   Group,
   Paper,
   Text,
   TextInput,
   Title,
 } from "@mantine/core";
-import { useForm, yupResolver } from "@mantine/form";
+import { createStyles } from "@mantine/emotion";
+import { useForm } from "@mantine/form";
+import { yupResolver } from "mantine-form-yup-resolver";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { TbArrowLeft } from "react-icons/tb";
@@ -29,13 +30,13 @@ const useStyles = createStyles((theme) => ({
   },
 
   controls: {
-    [theme.fn.smallerThan("xs")]: {
+    [`@media (max-width: ${theme.breakpoints.xs})`]: {
       flexDirection: "column-reverse",
     },
   },
 
   control: {
-    [theme.fn.smallerThan("xs")]: {
+    [`@media (max-width: ${theme.breakpoints.xs})`]: {
       width: "100%",
       textAlign: "center",
     },
@@ -63,10 +64,10 @@ const ResetPassword = () => {
 
   return (
     <Container size={460} my={30}>
-      <Title order={2} weight={900} align="center">
+      <Title order={2} fw={900} ta="center">
         <FormattedMessage id="resetPassword.title" />
       </Title>
-      <Text color="dimmed" size="sm" align="center">
+      <Text c="dimmed" size="sm" ta="center">
         <FormattedMessage id="resetPassword.description" />
       </Text>
 
@@ -87,10 +88,10 @@ const ResetPassword = () => {
             placeholder={t("signup.input.email.placeholder")}
             {...form.getInputProps("email")}
           />
-          <Group position="apart" mt="lg" className={classes.controls}>
+          <Group justify="space-between" mt="lg" className={classes.controls}>
             <Anchor
               component={Link}
-              color="dimmed"
+              c="dimmed"
               size="sm"
               className={classes.control}
               href={"/auth/signIn"}

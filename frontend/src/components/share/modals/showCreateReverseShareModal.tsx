@@ -1,7 +1,6 @@
 import {
   Textarea,
   Button,
-  Col,
   Grid,
   Group,
   NumberInput,
@@ -10,9 +9,12 @@ import {
   Switch,
   Text,
 } from "@mantine/core";
-import { useForm, yupResolver } from "@mantine/form";
+import { useForm } from "@mantine/form";
+import { yupResolver } from "mantine-form-yup-resolver";
 import { useModals } from "@mantine/modals";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+type ModalsContextProps = ReturnType<
+  typeof import("@mantine/modals").useModals
+>;
 import { getCookie, setCookie } from "cookies-next";
 import moment from "moment";
 import { FormattedMessage } from "react-intl";
@@ -212,17 +214,17 @@ const Body = ({
           />
           <div>
             <Grid align={form.errors.expiration_num ? "center" : "flex-end"}>
-              <Col xs={6}>
+              <Grid.Col span={{ base: 12, xs: 6 }}>
                 <NumberInput
                   min={1}
                   max={99999}
-                  precision={0}
+                  decimalScale={0}
                   variant="filled"
                   label={t("account.reverseShares.modal.expiration.label")}
                   {...form.getInputProps("expiration_num")}
                 />
-              </Col>
-              <Col xs={6}>
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, xs: 6 }}>
                 <Select
                   {...form.getInputProps("expiration_unit")}
                   data={[
@@ -271,11 +273,11 @@ const Body = ({
                     },
                   ]}
                 />
-              </Col>
+              </Grid.Col>
             </Grid>
             <Text
               mt="sm"
-              italic
+              fs="italic"
               size="xs"
               sx={(theme) => ({
                 color: theme.colors.gray[6],
@@ -293,11 +295,12 @@ const Body = ({
           <FileSizeInput
             label={t("account.reverseShares.modal.max-size.label")}
             {...form.getInputProps("maxShareSize")}
+            value={form.values.maxShareSize}
           />
           <NumberInput
             min={1}
             max={1000}
-            precision={0}
+            decimalScale={0}
             variant="filled"
             label={t("account.reverseShares.modal.max-use.label")}
             description={t("account.reverseShares.modal.max-use.description")}

@@ -44,13 +44,13 @@ const COLUMNS = [
 const ColumnHeader = ({ column }: { column: string }) => (
   <Tooltip
     multiline
-    width={280}
+    w={280}
     withinPortal
     label={
       <FormattedMessage id={`admin.auditLogs.table.${column}.description`} />
     }
   >
-    <Group spacing={4} noWrap sx={{ cursor: "help" }}>
+    <Group gap={4} wrap="nowrap" sx={{ cursor: "help" }}>
       <FormattedMessage id={`admin.auditLogs.table.${column}`} />
       <TbInfoCircle size={14} />
     </Group>
@@ -87,7 +87,7 @@ const Identity = ({
   label?: string | null;
   onSelect?: (kind: IdentityKind, value: string) => void;
 }) => {
-  if (!value) return <Text color="dimmed">-</Text>;
+  if (!value) return <Text c="dimmed">-</Text>;
   return (
     <Tooltip label={value} withinPortal>
       <Anchor
@@ -179,7 +179,7 @@ const AuditLogTable = ({
   if (entries.length === 0)
     return (
       <Center p="xl">
-        <Text color="dimmed">
+        <Text c="dimmed">
           <FormattedMessage id="admin.auditLogs.empty" />
         </Text>
       </Center>
@@ -188,30 +188,30 @@ const AuditLogTable = ({
   return (
     <>
       <Box sx={{ overflowX: "auto" }}>
-        <Table verticalSpacing="xs" fontSize="sm" striped>
-          <thead>
-            <tr>
+        <Table verticalSpacing="xs" fz="sm" striped>
+          <Table.Thead>
+            <Table.Tr>
               {COLUMNS.map((column) => (
-                <th key={column}>
+                <Table.Th key={column}>
                   <ColumnHeader column={column} />
-                </th>
+                </Table.Th>
               ))}
-            </tr>
-          </thead>
-          <tbody>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
             {entries.map((entry) => (
-              <tr key={entry.id}>
-                <td style={{ whiteSpace: "nowrap" }}>
+              <Table.Tr key={entry.id}>
+                <Table.Td style={{ whiteSpace: "nowrap" }}>
                   <Tooltip label={entry.userAgent || "-"} withinPortal>
                     <span>{moment(entry.createdAt).format("L LTS")}</span>
                   </Tooltip>
-                </td>
-                <td>
+                </Table.Td>
+                <Table.Td>
                   <Badge color={actionColor(entry.action)} variant="light">
                     {entry.action}
                   </Badge>
-                </td>
-                <td>
+                </Table.Td>
+                <Table.Td>
                   {entry.userId ? (
                     <Identity
                       kind="userId"
@@ -220,40 +220,40 @@ const AuditLogTable = ({
                       onSelect={onSelectIdentity}
                     />
                   ) : (
-                    <Text color="dimmed">{entry.userEmail ?? "-"}</Text>
+                    <Text c="dimmed">{entry.userEmail ?? "-"}</Text>
                   )}
-                </td>
-                <td>
+                </Table.Td>
+                <Table.Td>
                   <Identity
                     kind="visitorId"
                     value={entry.visitorId}
                     onSelect={onSelectIdentity}
                   />
-                </td>
-                <td>
+                </Table.Td>
+                <Table.Td>
                   <Identity
                     kind="deviceId"
                     value={entry.deviceId}
                     onSelect={onSelectIdentity}
                   />
-                </td>
-                <td>
+                </Table.Td>
+                <Table.Td>
                   <Identity
                     kind="ipAddress"
                     value={entry.ipAddress}
                     label={entry.ipAddress}
                     onSelect={onSelectIdentity}
                   />
-                </td>
-                <td style={{ minWidth: 160 }}>
+                </Table.Td>
+                <Table.Td style={{ minWidth: 160 }}>
                   <Identity
                     kind={resourceKind(entry)}
                     value={entry.resourceId}
                     label={entry.resourceName}
                     onSelect={onSelectIdentity}
                   />
-                </td>
-                <td style={{ minWidth: 220 }}>
+                </Table.Td>
+                <Table.Td style={{ minWidth: 220 }}>
                   {entry.metadata && (
                     <Code sx={{ overflowWrap: "anywhere" }}>
                       {JSON.stringify(entry.metadata)}
@@ -272,10 +272,10 @@ const AuditLogTable = ({
                     value={entry.shardId}
                     onSelect={onSelectIdentity}
                   />
-                </td>
-              </tr>
+                </Table.Td>
+              </Table.Tr>
             ))}
-          </tbody>
+          </Table.Tbody>
         </Table>
       </Box>
       {nextCursor && (

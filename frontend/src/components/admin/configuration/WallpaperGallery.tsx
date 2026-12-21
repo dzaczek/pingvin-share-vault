@@ -168,13 +168,9 @@ const WallpaperGallery = ({
     });
 
   return (
-    <Stack spacing="sm">
+    <Stack gap="sm">
       {tiles.length > 0 ? (
-        <SimpleGrid
-          cols={2}
-          spacing="sm"
-          breakpoints={[{ maxWidth: "xs", cols: 1 }]}
-        >
+        <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="sm">
           {tiles.map((tile) => {
             const selected = value === tile.url;
             const quality = wallpaperQuality(
@@ -194,8 +190,8 @@ const WallpaperGallery = ({
                     overflow: "hidden",
                     borderRadius: theme.radius.md,
                     outline: selected
-                      ? `2px solid ${theme.fn.primaryColor()}`
-                      : `1px solid ${theme.colorScheme === "dark" ? theme.colors.dark[4] : theme.colors.gray[3]}`,
+                      ? `2px solid ${"var(--mantine-primary-color-filled)"}`
+                      : `1px solid ${theme.other.colorScheme === "dark" ? theme.colors.dark[4] : theme.colors.gray[3]}`,
                     outlineOffset: selected ? 2 : 0,
                   })}
                 >
@@ -223,10 +219,10 @@ const WallpaperGallery = ({
                     )}
                   </AspectRatio>
                   <Box p={8}>
-                    <Text size="sm" weight={600} lineClamp={1}>
+                    <Text size="sm" fw={600} lineClamp={1}>
                       {tile.name}
                     </Text>
-                    <Stack spacing={4} mt={4} align="flex-start">
+                    <Stack gap={4} mt={4} align="flex-start">
                       <Badge
                         size="xs"
                         variant="light"
@@ -235,7 +231,7 @@ const WallpaperGallery = ({
                       >
                         {t(`admin.wallpapers.quality.${quality}`)}
                       </Badge>
-                      <Text size="xs" color="dimmed" lineClamp={1}>
+                      <Text size="xs" c="dimmed" lineClamp={1}>
                         {[
                           tile.width && tile.height
                             ? `${tile.width} × ${tile.height}`
@@ -277,7 +273,7 @@ const WallpaperGallery = ({
           })}
         </SimpleGrid>
       ) : (
-        <Text size="sm" color="dimmed">
+        <Text size="sm" c="dimmed">
           {t("admin.wallpapers.empty")}
         </Text>
       )}
@@ -295,7 +291,7 @@ const WallpaperGallery = ({
               <Button
                 {...props}
                 variant="default"
-                leftIcon={<TbUpload size={16} />}
+                leftSection={<TbUpload size={16} />}
                 loading={uploading}
                 disabled={disabled}
               >
