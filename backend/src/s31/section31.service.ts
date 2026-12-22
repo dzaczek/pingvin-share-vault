@@ -5,7 +5,16 @@ import { isIP } from "node:net";
 import { Request, Response, NextFunction } from "express";
 import { PrismaService } from "../prisma/prisma.service";
 import { ANONYMIZE_IP, DEMO_MODE } from "../constants";
-import { Policy, probe, Signal, trusted, WindowScore } from "./tricorder";
+import { summarize } from "./rehearsal";
+import {
+  missingKey,
+  Policy,
+  probe,
+  Signal,
+  trusted,
+  Verdict,
+  WindowScore,
+} from "./tricorder";
 
 const day = 86400000;
 const capacity = 10000;
@@ -17,6 +26,9 @@ export class Section31Service implements OnModuleInit {
   private exceptions = trusted("");
   private windows = new Map<string, WindowScore>();
   private bans = new Map<string, Ban>();
+  // Bans monitoring would have handed out. Kept apart, so that turning on
+  // enforcement never blocks anyone for the time before.
+  private shadows = new Map<string, Ban>();
   private secret: string;
   private marker: string;
   private pending = 0;
@@ -39,16 +51,22 @@ export class Section31Service implements OnModuleInit {
     if (DEMO_MODE || process.env.S31_MONITOR_ONLY === "true")
       this.policy.mode = "observe";
     this.exceptions = trusted(this.policy.starfleet);
+    await this.restore("until", this.bans);
+    if (this.policy.mode === "observe")
+      await this.restore("shadow", this.shadows);
+  }
+  private async restore(field: "until" | "shadow", bans: Map<string, Ban>) {
     const recent = await this.db.s31Event.findMany({
-      where: { until: { gt: new Date(Date.now() - 7 * day) } },
+      where: { [field]: { gt: new Date(Date.now() - 7 * day) } },
       orderBy: { id: "desc" },
       take: capacity,
     });
     for (const entry of recent.reverse())
-      this.bans.set(entry.address, {
-        until: entry.until.getTime(),
-        count: 1 + (this.bans.get(entry.address)?.count ?? 0),
-      });
+      if (entry[field])
+        bans.set(entry.address, {
+          until: entry[field].getTime(),
+          count: 1 + (bans.get(entry.address)?.count ?? 0),
+        });
   }
   private digest(value: string) {
     return createHmac("sha256", this.secret)
@@ -70,10 +88,8 @@ export class Section31Service implements OnModuleInit {
       : ip;
   }
   private active(address: string) {
-    return (
-      this.policy.mode === "protect" &&
-      this.bans.get(address)?.until > Date.now()
-    );
+    const bans = this.policy.mode === "protect" ? this.bans : this.shadows;
+    return bans.get(address)?.until > Date.now();
   }
   private async record(address: string, reason: Signal, value = "") {
     if (!address || this.active(address)) return;
@@ -87,24 +103,39 @@ export class Section31Service implements OnModuleInit {
     window.peak = score;
     if (!score || score <= previousPeak) return;
     let until: Date = null;
-    if (score >= 100 && this.policy.mode === "protect") {
-      const previous = this.bans.get(address);
+    const live = this.policy.mode === "protect";
+    if (score >= 100) {
+      const bans = live ? this.bans : this.shadows;
+      const previous = bans.get(address);
       const count = previous?.until > now - 7 * day ? previous.count + 1 : 1;
       const duration =
         count === 1 ? this.policy.minutes * 60000 : count === 2 ? day : 7 * day;
       until = new Date(now + duration);
-      if (this.bans.size >= capacity && !previous)
-        this.bans.delete(this.bans.keys().next().value);
-      this.bans.set(address, { count, until: until.getTime() });
+      if (bans.size >= capacity && !previous)
+        bans.delete(bans.keys().next().value);
+      bans.set(address, { count, until: until.getTime() });
     }
-    // Bound background writes from anonymous traffic.
+    await this.store({
+      address,
+      reason,
+      score,
+      ...(live ? { until } : { shadow: until }),
+    });
+  }
+  // Bound background writes from anonymous traffic.
+  private async store(data: {
+    address: string;
+    reason: Signal | Verdict;
+    score: number;
+    until?: Date;
+    shadow?: Date;
+  }) {
+    const until = data.until ?? data.shadow;
     if (this.pending >= 64 || this.writes >= (until ? 600 : 300)) return;
     this.pending++;
     this.writes++;
     try {
-      await this.db.s31Event.create({
-        data: { address, reason, score, until },
-      });
+      await this.db.s31Event.create({ data });
     } catch {
       this.logger.warn("Could not persist S31 event");
     } finally {
@@ -119,6 +150,8 @@ export class Section31Service implements OnModuleInit {
       if (w.last <= now - 60000) this.windows.delete(ip);
     for (const [ip, b] of this.bans)
       if (b.until <= now - 7 * day) this.bans.delete(ip);
+    for (const [ip, b] of this.shadows)
+      if (b.until <= now - 7 * day) this.shadows.delete(ip);
     await this.db.s31Event.deleteMany({
       where: { at: { lt: new Date(now - 14 * day) } },
     });
@@ -157,18 +190,51 @@ export class Section31Service implements OnModuleInit {
       path.startsWith("/api/")
     ) {
       res.once("finish", () => {
-        if (res.statusCode === 404) void this.record(address, "missing", path);
+        if (res.statusCode === 404)
+          void this.record(address, "missing", missingKey(path));
       });
     }
     next();
   };
-  denied(address: string) {
+  private refuses(address: string) {
     return (
-      !!address &&
-      (this.active(address) ||
-        (this.policy.mode === "protect" &&
-          !!this.windows.get(address)?.limited(Date.now())))
+      this.active(address) || !!this.windows.get(address)?.limited(Date.now())
     );
+  }
+  denied(address: string) {
+    return !!address && this.policy.mode === "protect" && this.refuses(address);
+  }
+  // The dry run: what denied() would have said. Nobody is turned away.
+  wouldDeny(address: string) {
+    return !!address && this.policy.mode === "observe" && this.refuses(address);
+  }
+  rehearse(address: string, verdict: Verdict) {
+    return this.store({ address, reason: verdict, score: 0 });
+  }
+  // Whether this browser signed in to the same account before. The browser
+  // picks its device id, so this is good enough to measure with, not to let
+  // anyone past a ban.
+  async knownBrowser(
+    login: { email?: string; username?: string },
+    deviceId: string | null,
+    before: Date,
+  ) {
+    if (!deviceId) return false;
+    const email = login.email?.toLowerCase().trim();
+    const user = await this.db.user.findFirst({
+      where: { OR: [{ email }, { username: login.username }] },
+      select: { id: true },
+    });
+    if (!user) return false;
+    return !!(await this.db.auditLog.findFirst({
+      where: {
+        userId: user.id,
+        deviceId,
+        action: { in: ["AUTH_LOGIN_SUCCESS", "AUTH_LOGIN_TOTP_REQUIRED"] },
+        createdAt: { lt: before },
+      },
+      select: { id: true },
+    }));
   }
   failed(address: string, identity: string) {
     if (this.policy.odo && identity)
@@ -186,6 +252,7 @@ export class Section31Service implements OnModuleInit {
               until: b.until,
             })).filter((b) => b.until > now)
           : [],
+      rehearsal: await summarize(this.db),
       events: await this.db.s31Event.findMany({
         orderBy: { id: "desc" },
         take: 100,
@@ -200,6 +267,7 @@ export class Section31Service implements OnModuleInit {
     });
     this.exceptions = exceptions;
     this.windows.clear();
+    if (policy.mode !== "observe") this.shadows.clear();
     this.policy = policy;
   }
   async lift(address: string) {

@@ -16,6 +16,7 @@ import { Throttle } from "@nestjs/throttler";
 import { User } from "@prisma/client";
 import { Request, Response } from "express";
 import { I18nService } from "nestjs-i18n";
+import { requestContext } from "src/auditLog/auditLog.context";
 import { ConfigService } from "src/config/config.service";
 import { UserDTO } from "src/user/dto/user.dto";
 import { AuthService } from "./auth.service";
@@ -86,19 +87,32 @@ export class AuthController {
   @HttpCode(200)
   async signIn(
     @Body() dto: AuthSignInDTO,
-    @Req() { ip }: Request,
+    @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
     const address = response.locals.s31;
     if (this.section.denied(address))
       throw new UnauthorizedException(this.i18n.t("auth.wrongCredentials"));
+    const started = new Date();
+    const rehearsed = this.section.wouldDeny(address);
     const result = await this.authService
-      .signIn(dto, ip)
+      .signIn(dto, request.ip)
       .catch(async (error) => {
+        // a refused attempt would not have been counted either
         if (error instanceof UnauthorizedException)
-          await this.section.failed(address, dto.email || dto.username);
+          await (rehearsed
+            ? this.section.rehearse(address, "refusedWrong")
+            : this.section.failed(address, dto.email || dto.username));
         throw error;
       });
+    // measuring must not cost anyone their sign-in
+    if (rehearsed)
+      void this.section
+        .knownBrowser(dto, requestContext(request).deviceId, started)
+        .then((known) =>
+          this.section.rehearse(address, known ? "refusedKnown" : "refusedNew"),
+        )
+        .catch(() => undefined);
 
     if (result.accessToken && result.refreshToken) {
       this.authService.addTokensToResponse(
