@@ -62,3 +62,36 @@ it("deletes only the scanned generation of the share", async () => {
     where: { shareId: identity.id, share: { createdAt: identity.createdAt } },
   });
 });
+
+it.each([
+  { scanFailed: true, status: "FAILED" },
+  { scanFailed: false, status: "CLEAN" },
+])(
+  "records $status without deleting any files",
+  async ({ scanFailed, status }) => {
+    const { service, identity, check, updateMany, deleteMany, deleteAllFiles } =
+      build();
+    check.mockResolvedValue({ infectedFiles: [], scanFailed });
+    await service.checkAndRemove(identity.id);
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { ...identity, removedReason: null },
+      data: { scanStatus: status },
+    });
+    expect(deleteAllFiles).not.toHaveBeenCalled();
+    expect(deleteMany).not.toHaveBeenCalled();
+  },
+);
+
+it("retains an infection verdict when another file could not be scanned", async () => {
+  const { service, identity, check, updateMany } = build();
+  check.mockResolvedValue({
+    infectedFiles: [{ id: "f1", name: "fixture" }],
+    scanFailed: true,
+  });
+  await service.checkAndRemove(identity.id);
+  expect(updateMany).toHaveBeenCalledTimes(1);
+  expect(updateMany).toHaveBeenCalledWith({
+    where: identity,
+    data: expect.objectContaining({ scanStatus: "INFECTED" }),
+  });
+});

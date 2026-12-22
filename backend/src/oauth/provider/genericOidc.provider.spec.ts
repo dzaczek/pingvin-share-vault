@@ -1,3 +1,5 @@
+import { GoogleProvider } from "./google.provider";
+import { OidcProvider } from "./oidc.provider";
 import { JwtService } from "@nestjs/jwt";
 import { Cache } from "cache-manager";
 import {
@@ -271,4 +273,92 @@ describe("GenericOidcProvider ID token validation", () => {
       ),
     );
   });
+});
+
+describe("OIDC authorization code flow", () => {
+  it.each([
+    [
+      "microsoft",
+      MicrosoftProvider,
+      "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
+    ],
+    [
+      "google",
+      GoogleProvider,
+      "https://accounts.google.com/.well-known/openid-configuration",
+    ],
+    ["oidc", OidcProvider, ISSUER + "/.well-known/openid-configuration"],
+  ] as const)(
+    "exchanges a code and maps a signed %s profile",
+    async (name, Provider, discoveryUrl) => {
+      const settings: Record<string, string> = {
+        [`oauth.${name}-clientId`]: CLIENT_ID,
+        [`oauth.${name}-clientSecret`]: CLIENT_SECRET,
+        "oauth.microsoft-tenant": "common",
+        "oauth.oidc-discoveryUri": ISSUER,
+        "oauth.oidc-scope": "openid email profile",
+      };
+      const cache = new Map<string, string>();
+      const instance = new Provider(
+        {
+          get: (key: string) => settings[key],
+          addListener: jest.fn(),
+        } as unknown as ConfigService,
+        {} as JwtService,
+        {
+          set: (key: string, val: string) => cache.set(key, val),
+          get: (key: string) => cache.get(key),
+          del: (key: string) => cache.delete(key),
+        } as unknown as Cache,
+      );
+      const issuer =
+        name === "microsoft"
+          ? "https://login.microsoftonline.com/{tenantid}/v2.0"
+          : name === "google"
+            ? "https://accounts.google.com"
+            : ISSUER;
+      const mock = jest
+        .spyOn(global, "fetch")
+        .mockRejectedValue(new Error("Unexpected network request"))
+        .mockResolvedValueOnce(Response.json(configuration({ issuer })));
+      try {
+        const callback = `https://alternate.example/api/oauth/callback/${name}`;
+        const url = new URL(
+          await instance.getAuthEndpoint("test-state", callback),
+        );
+        expect(mock.mock.calls[0][0]).toBe(discoveryUrl);
+        expect(url.searchParams.get("redirect_uri")).toBe(callback);
+        expect(url.searchParams.get("scope")).toContain("openid");
+        const idToken = await sign({
+          iss: issuer.replace("{tenantid}", "tenant"),
+          tid: "tenant",
+          nonce: url.searchParams.get("nonce")!,
+          email: "alice@example.org",
+          ...(name === "microsoft" ? {} : { email_verified: true }),
+        });
+        mock.mockResolvedValueOnce(
+          Response.json({
+            access_token: "fixture",
+            id_token: idToken,
+            token_type: "Bearer",
+          }),
+        );
+        const query = { state: "test-state", code: "fixture" };
+        const token = await instance.getToken(query, callback);
+        expect(
+          new URLSearchParams(String(mock.mock.calls[1][1]?.body)).get(
+            "redirect_uri",
+          ),
+        ).toBe(callback);
+        expect(await instance.getUserInfo(token, query)).toMatchObject({
+          provider: name,
+          providerId: "subject-1",
+          email: "alice@example.org",
+        });
+        expect(cache.size).toBe(0);
+      } finally {
+        mock.mockRestore();
+      }
+    },
+  );
 });

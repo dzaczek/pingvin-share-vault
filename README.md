@@ -182,6 +182,8 @@ For the rest, and for details on each setting, OIDC, LDAP, S3 and reverse proxie
 
 ## Security
 
+See the [threat model](THREAT_MODEL.md), [operator guidance](SECURITY.md#operating-a-vault) and [security release checklist](SECURITY_RELEASE_CHECKLIST.md).
+
 Please do not open a public issue for a vulnerability. Report it privately, see [SECURITY.md](SECURITY.md).
 
 ## Contributing
