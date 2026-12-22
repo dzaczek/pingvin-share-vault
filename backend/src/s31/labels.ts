@@ -1,5 +1,14 @@
 const en = {
   title: "Access protection",
+  dryRun: "Dry run: what enforcement would have done",
+  dryRunHint:
+    "Monitoring pretends to ban with the settings above and blocks nobody. Correct passwords that would have been refused are the mistakes to look for. A known browser signed in to the same account before. Covers up to 14 days.",
+  shadowBans: "Bans it would have set",
+  refusedKnown: "Would be refused: correct password, known browser",
+  refusedNew: "Would be refused: correct password, new browser",
+  refusedWrong: "Would be refused: wrong password",
+  signals: "Triggered by",
+  last: "Last seen",
   mode: "Mode",
   off: "Off",
   observe: "Monitor only",
@@ -35,6 +44,15 @@ const en = {
 };
 const pl: typeof en = {
   title: "Ochrona dostępu",
+  dryRun: "Symulacja: co zrobiłby tryb ochrony",
+  dryRunHint:
+    "Obserwacja udaje blokady według powyższych ustawień i nikogo nie blokuje. Pomyłki to odrzucone poprawne hasła. Znana przeglądarka to taka, z której już logowano się na to konto. Dane obejmują do 14 dni.",
+  shadowBans: "Blokady, które by powstały",
+  refusedKnown: "Do odrzucenia: poprawne hasło, znana przeglądarka",
+  refusedNew: "Do odrzucenia: poprawne hasło, nowa przeglądarka",
+  refusedWrong: "Do odrzucenia: błędne hasło",
+  signals: "Powód",
+  last: "Ostatnio",
   mode: "Tryb",
   off: "Wyłączony",
   observe: "Tylko obserwacja",

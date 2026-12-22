@@ -18,5 +18,6 @@
   "maxViewsExceeded": "Maximum views exceeded",
   "restrictedToRecipients": "This share is restricted to specific recipients. Please log in to access it.",
   "notAllowedToShare": "You do not have permission to create shares",
-  "maxSharesExceeded": "Maximum active shares limit ({max}) reached"
+  "maxSharesExceeded": "Maximum active shares limit ({max}) reached",
+  "scannerUnavailable": "The virus scanner is not available right now. Nothing was uploaded, try again later or contact the administrator."
 }

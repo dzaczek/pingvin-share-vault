@@ -6,6 +6,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { JwtService, JwtSignOptions } from "@nestjs/jwt";
 import { Prisma, Share, User, ShareSecurity } from "@prisma/client";
@@ -94,6 +95,10 @@ export class ShareService {
       )
         throw new BadRequestException(
           "Encrypted shares require local storage and manual link delivery",
+        );
+      if (!(await this.clamScanService.available()))
+        throw new ServiceUnavailableException(
+          this.i18n.t("share.scannerUnavailable"),
         );
       const stored = await checkCapacity(
         share.size ?? 0,

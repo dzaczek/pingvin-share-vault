@@ -1,0 +1,1 @@
+ALTER TABLE "S31Event" ADD COLUMN "shadow" DATETIME;

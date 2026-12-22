@@ -203,7 +203,15 @@ it.each(["clean", "infected", "offline", "revoked"])(
       const result = await db.share.findUnique({ where: { id } });
       expect(existsSync(quarantine(share))).toBe(false);
       if (verdict === "clean") expect(result?.scanStatus).toBe("CLEAN");
-      else expect(result).toBeNull();
+      else {
+        // the sender can still ask why, until the sweep removes the row
+        expect(result?.scanStatus).toBe(
+          verdict === "infected" ? "INFECTED" : "FAILED",
+        );
+        expect(await db.file.count({ where: { shareId: id } })).toBe(0);
+        await scanner("offline").cleanEncrypted(false);
+        expect(await db.share.findUnique({ where: { id } })).toBeNull();
+      }
       expect(existsSync(join(SHARE_DIRECTORY, id))).toBe(verdict === "clean");
     } finally {
       await db.user.update({
@@ -235,7 +243,7 @@ it.each(["clean", "infected"])(
     expect(locked.files.map((f) => f.plainSize).sort()).toEqual(["0", "6"]);
     await scanner(verdict).scanEncrypted(locked);
     const result = await db.share.findUnique({ where: { id } });
-    expect(result?.scanStatus).toBe(verdict === "clean" ? "CLEAN" : undefined);
+    expect(result?.scanStatus).toBe(verdict === "clean" ? "CLEAN" : "INFECTED");
     expect(existsSync(quarantine(share))).toBe(false);
   },
 );
