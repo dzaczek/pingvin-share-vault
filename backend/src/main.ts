@@ -1,3 +1,4 @@
+import { Section31Service } from "./s31/section31.service";
 import { ClassSerializerInterceptor, Logger, LogLevel } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
 import { NestExpressApplication } from "@nestjs/platform-express";
@@ -58,6 +59,7 @@ async function bootstrap() {
 
   const config = app.get<ConfigService>(ConfigService);
 
+  app.use(app.get(Section31Service).middleware);
   app.use((req: Request, res: Response, next: NextFunction) => {
     const chunkSize = config.get("share.chunkSize");
     bodyParser.raw({

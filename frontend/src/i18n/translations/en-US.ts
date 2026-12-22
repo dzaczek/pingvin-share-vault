@@ -306,6 +306,7 @@ export default {
   "admin.button.shares": "Share management",
   "admin.button.config": "Configuration",
   "admin.button.auditLogs": "Audit log",
+  "admin.button.s31": "Access protection",
   "admin.button.stats": "Statistics",
   "admin.version": "Version",
   // END /admin
