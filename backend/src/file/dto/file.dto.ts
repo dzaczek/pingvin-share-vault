@@ -3,6 +3,9 @@ import { ShareDTO } from "src/share/dto/share.dto";
 
 export class FileDTO {
   @Expose()
+  plainSize?: string;
+
+  @Expose()
   id: string;
 
   @Expose()

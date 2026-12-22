@@ -43,6 +43,7 @@ import CustomUrlInput from "../../share/CustomUrlInput";
 const showCreateUploadModal = (
   modals: ModalsContextProps,
   options: {
+    canEncrypt?: boolean;
     isUserSignedIn: boolean;
     isReverseShare: boolean;
     appUrl: string;
@@ -108,6 +109,7 @@ export const CreateUploadModalBody = ({
   files: FileUpload[];
   uploadCallback: (createShare: CreateShare, files: FileUpload[]) => void;
   options: {
+    canEncrypt?: boolean;
     isUserSignedIn: boolean;
     isReverseShare: boolean;
     appUrl: string;
@@ -165,6 +167,7 @@ export const CreateUploadModalBody = ({
     initialValues: {
       name: undefined,
       link: generatedLink,
+      encrypted: false,
       recipients: [] as string[],
       password: undefined as string | undefined,
       maxViews: undefined,
@@ -228,6 +231,7 @@ export const CreateUploadModalBody = ({
       uploadCallback(
         {
           id: values.link,
+          ...(values.encrypted ? { encrypted: true } : {}),
           name: values.name,
           expiration: expirationString,
           recipients: values.recipients,
@@ -261,6 +265,22 @@ export const CreateUploadModalBody = ({
       )}
       <form onSubmit={onSubmit}>
         <Stack align="stretch">
+          {options.canEncrypt && !options.isReverseShare && (
+            <Checkbox
+              label={t("sealed.enable")}
+              description={t("sealed.warning")}
+              checked={form.values.encrypted}
+              onChange={(event) => {
+                const checked = event.currentTarget.checked;
+                form.setFieldValue("encrypted", checked);
+                if (checked) {
+                  form.setFieldValue("recipients", []);
+                  form.setFieldValue("restrictToRecipients", false);
+                  setEmailSearch("");
+                }
+              }}
+            />
+          )}
           <CustomUrlInput
             form={form}
             fieldName="link"
@@ -381,7 +401,7 @@ export const CreateUploadModalBody = ({
                 </Stack>
               </Accordion.Panel>
             </Accordion.Item>
-            {options.enableEmailRecepients && (
+            {!form.values.encrypted && options.enableEmailRecepients && (
               <Accordion.Item value="recipients" sx={{ borderBottom: "none" }}>
                 <Accordion.Control>
                   <FormattedMessage id="upload.modal.accordion.email.title" />
@@ -499,6 +519,7 @@ export const SimplifiedCreateUploadModalModal = ({
   files: FileUpload[];
   uploadCallback: (createShare: CreateShare, files: FileUpload[]) => void;
   options: {
+    canEncrypt?: boolean;
     isUserSignedIn: boolean;
     isReverseShare: boolean;
     allowUnauthenticatedShares: boolean;

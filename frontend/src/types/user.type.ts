@@ -1,4 +1,5 @@
 type User = {
+  canEncrypt?: boolean;
   id: string;
   displayName?: string | null;
   username: string;
@@ -11,6 +12,7 @@ type User = {
   shareSizeLimit?: string;
   storageQuotaLimit?: string;
   allowShare?: boolean;
+  allowEncryptedShare?: boolean;
   allowCreateReverseShares?: boolean;
   maxShares?: number | null;
   maxReverseShares?: number | null;
@@ -25,6 +27,7 @@ export type CreateUser = {
   shareSizeLimit?: string | null;
   storageQuotaLimit?: string | null;
   allowShare?: boolean;
+  allowEncryptedShare?: boolean;
   allowCreateReverseShares?: boolean;
   maxShares?: number | null;
   maxReverseShares?: number | null;
@@ -40,6 +43,7 @@ export type UpdateUser = {
   shareSizeLimit?: string | null;
   storageQuotaLimit?: string | null;
   allowShare?: boolean;
+  allowEncryptedShare?: boolean;
   allowCreateReverseShares?: boolean;
   maxShares?: number | null;
   maxReverseShares?: number | null;

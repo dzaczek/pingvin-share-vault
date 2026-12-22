@@ -1,3 +1,4 @@
+import { exclusive, purge } from "./encrypted";
 import {
   Inject,
   Injectable,
@@ -61,21 +62,27 @@ export class FileService {
 
   async create(
     data: string,
-    chunk: { index: number; total: number },
+    chunk: { index: number; total: number; encrypted?: boolean },
     file: {
       id?: string;
       name: string;
     },
     shareId: string,
   ) {
-    await this.touchShare(shareId);
-    const storageService = this.getStorageService();
-    const created = await storageService.create(
-      data,
-      chunk,
-      { ...file, name: this.cleanName(file.name) },
-      shareId,
-    );
+    const share = await this.touchShare(shareId);
+    if (!!share?.encrypted !== !!chunk.encrypted)
+      throw new BadRequestException("Upload format mismatch");
+    const storageService = this.getStorageService(share?.storageProvider);
+    const write = () =>
+      storageService.create(
+        data,
+        chunk,
+        { ...file, name: this.cleanName(file.name) },
+        shareId,
+      );
+    const created = share?.encrypted
+      ? await exclusive(shareId, write)
+      : await write();
     if (chunk.index == chunk.total - 1)
       void this.auditUpload(shareId, created.id);
     return created;
@@ -109,18 +116,19 @@ export class FileService {
   private async touchShare(shareId: string) {
     const share = await this.prisma.share.findUnique({
       where: { id: shareId },
-      select: { updatedAt: true },
+      select: { updatedAt: true, encrypted: true, storageProvider: true },
     });
     if (!share) return;
     if (
       share.updatedAt &&
       Date.now() - share.updatedAt.getTime() < UPDATED_AT_THROTTLE_MS
     )
-      return;
+      return share;
     await this.prisma.share.update({
       where: { id: shareId },
       data: { updatedAt: new Date() },
     });
+    return share;
   }
 
   async createPreSignedUploadUrls(
@@ -290,8 +298,10 @@ export class FileService {
   async remove(shareId: string, fileId: string) {
     const share = await this.prisma.share.findFirst({
       where: { id: shareId },
-      select: { storageProvider: true },
+      select: { storageProvider: true, encrypted: true },
     });
+    if (share?.encrypted)
+      throw new BadRequestException("Encrypted share is immutable");
     const storageService = this.getStorageService(share?.storageProvider);
     return storageService.remove(shareId, fileId);
   }
@@ -299,7 +309,12 @@ export class FileService {
   async deleteAllFiles(shareId: string, createdAt?: Date) {
     const share = await this.prisma.share.findFirst({
       where: { id: shareId, createdAt },
-      select: { id: true, storageProvider: true },
+      select: {
+        id: true,
+        storageProvider: true,
+        encrypted: true,
+        createdAt: true,
+      },
     });
     if (!share) throw new NotFoundException(this.i18n.t("share.notFound"));
     if (
@@ -308,6 +323,7 @@ export class FileService {
       !["S3", "LOCAL"].includes(share.storageProvider)
     )
       throw new BadRequestException(this.i18n.t("file.invalidIdFormat"));
+    if (share.encrypted) await purge(share);
     return this.getStorageService(share.storageProvider).deleteAllFiles(
       shareId,
     );
@@ -319,8 +335,9 @@ export class FileService {
 
     const share = await this.prisma.share.findFirst({
       where: { id: shareId },
-      select: { storageProvider: true },
+      select: { storageProvider: true, encrypted: true },
     });
+    if (share?.encrypted) throw new NotFoundException();
     const storageService = this.getStorageService(share?.storageProvider);
     return await storageService.getZip(shareId);
   }
@@ -416,6 +433,7 @@ export class FileService {
 
 export interface File {
   metaData: {
+    plainSize?: string;
     id: string;
     size: string;
     createdAt: Date;

@@ -329,6 +329,9 @@ const UserPage = () => {
               : "-",
           }}
         />
+        {" · "}
+        {t("admin.users.edit.permissions.allow-encrypted")}{" "}
+        {user.allowEncryptedShare ? "✓" : "✗"}
       </Text>
 
       <Tabs defaultValue="shares" keepMounted={false}>

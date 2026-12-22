@@ -311,3 +311,42 @@ describe("uploading into one's own reverse share", () => {
     expect(db.share.create).toHaveBeenCalled();
   });
 });
+
+describe("encrypted creation", () => {
+  const input = {
+    id: "protected",
+    encrypted: true,
+    recipients: [],
+    security: {},
+    expiration: "never",
+  };
+  it.each([
+    undefined,
+    { isAdmin: true, allowShare: true, isActivated: true },
+    { allowShare: false, allowEncryptedShare: true, isActivated: true },
+  ])(
+    "requires both explicit permissions even for administrators",
+    async (user) => {
+      await expect(
+        service({}, {}).create(input as never, user as never),
+      ).rejects.toMatchObject({ status: 403 });
+    },
+  );
+  it("does not allow reverse share uploads", async () => {
+    const reverse = {
+      isValid: async () => true,
+      getByToken: async () => ({ id: "reverse" }),
+    };
+    await expect(
+      service({}, reverse).create(
+        input as never,
+        {
+          allowShare: true,
+          allowEncryptedShare: true,
+          isActivated: true,
+        } as never,
+        "reverse",
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+});

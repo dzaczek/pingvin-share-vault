@@ -1,6 +1,7 @@
 import User from "./user.type";
 
 export type Share = {
+  encrypted?: boolean;
   id: string;
   name?: string;
   files: any;
@@ -21,6 +22,7 @@ export type CompletedShare = Share & {
 };
 
 export type CreateShare = {
+  encrypted?: boolean;
   id: string;
   name?: string;
   description?: string;

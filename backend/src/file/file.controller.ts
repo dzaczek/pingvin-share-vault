@@ -142,6 +142,7 @@ export class FileController {
       name: string;
       chunkIndex: string;
       totalChunks: string;
+      encrypted?: string;
     },
     @Body() body: string,
     @Param("shareId") shareId: string,
@@ -151,7 +152,11 @@ export class FileController {
     // Data can be empty if the file is empty
     return await this.fileService.create(
       body,
-      { index: parseInt(chunkIndex), total: parseInt(totalChunks) },
+      {
+        index: Number(chunkIndex),
+        total: Number(totalChunks),
+        ...(query.encrypted === "v1" ? { encrypted: true } : {}),
+      },
       { id, name },
       shareId,
     );
@@ -284,7 +289,9 @@ export class FileController {
     }
 
     const mimeType =
-      mime?.lookup?.(file.metaData.name) || "application/octet-stream";
+      file.metaData.plainSize != null
+        ? "application/octet-stream"
+        : mime?.lookup?.(file.metaData.name) || "application/octet-stream";
 
     const isPassiveMedia =
       mimeType.startsWith("video/") ||
@@ -303,6 +310,8 @@ export class FileController {
       ),
     };
 
+    if (file.metaData.plainSize != null)
+      headers["Cache-Control"] = "private, no-store";
     if (file.range) {
       res.status(HttpStatus.PARTIAL_CONTENT);
       headers["Content-Range"] =

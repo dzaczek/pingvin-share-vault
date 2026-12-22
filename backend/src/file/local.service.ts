@@ -1,3 +1,4 @@
+import { frame, appendPair, overhead, requireSender } from "./encrypted";
 import {
   BadRequestException,
   HttpException,
@@ -38,7 +39,7 @@ export class LocalFileService {
 
   async create(
     data: string,
-    chunk: { index: number; total: number },
+    chunk: { index: number; total: number; encrypted?: boolean },
     file: { id?: string; name: string },
     shareId: string,
   ) {
@@ -57,9 +58,27 @@ export class LocalFileService {
       },
     });
 
+    if (!share) throw new NotFoundException();
     if (share.uploadLocked)
       throw new BadRequestException(this.i18n.t("file.alreadyCompleted"));
 
+    if (!!share.encrypted !== !!chunk.encrypted)
+      throw new BadRequestException("Upload format mismatch");
+    if (share.encrypted) requireSender(share.creator);
+    const raw = Buffer.from(data, "base64");
+    const pair = share.encrypted
+      ? frame(
+          raw,
+          chunk.index,
+          chunk.total,
+          Number(this.config.get("share.chunkSize")),
+        )
+      : null;
+    const buffer = pair?.stored ?? raw;
+    if (pair && share.files.some((f) => f.id === file.id)) {
+      if (chunk.index === chunk.total - 1) return file;
+      throw new BadRequestException("File already stored");
+    }
     let diskFileSize: number;
     try {
       diskFileSize = (
@@ -70,7 +89,9 @@ export class LocalFileService {
     }
 
     // If the sent chunk index and the expected chunk index doesn't match throw an error
-    const chunkSize = this.config.get("share.chunkSize");
+    const chunkSize = pair
+      ? pair.capacity + overhead
+      : this.config.get("share.chunkSize");
     const expectedChunkIndex = Math.ceil(diskFileSize / chunkSize);
 
     if (expectedChunkIndex != chunk.index)
@@ -80,7 +101,8 @@ export class LocalFileService {
         expectedChunkIndex,
       });
 
-    const buffer = Buffer.from(data, "base64");
+    if (pair && diskFileSize !== chunk.index * chunkSize)
+      throw new BadRequestException("Invalid offset");
 
     // Check if there is enough space on the server
     const space = await fs.statfs(SHARE_DIRECTORY);
@@ -143,10 +165,20 @@ export class LocalFileService {
       }
     }
 
-    await fs.appendFile(
-      `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
-      buffer,
-    );
+    if (pair)
+      await appendPair(
+        share,
+        file.id,
+        chunk.index * pair.capacity,
+        pair.clear,
+        buffer,
+        `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
+      );
+    else
+      await fs.appendFile(
+        `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
+        buffer,
+      );
 
     const isLastChunk = chunk.index == chunk.total - 1;
     if (isLastChunk) {
@@ -180,6 +212,9 @@ export class LocalFileService {
           id: file.id,
           name: file.name,
           size: fileSize.toString(),
+          ...(pair
+            ? { plainSize: String(fileSize - overhead * chunk.total) }
+            : {}),
           share: { connect: { id: shareId } },
         },
       });

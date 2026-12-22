@@ -175,72 +175,82 @@ const MyShares = () => {
                     </Table.Td>
                     <Table.Td>
                       <Group justify="flex-end">
-                        <Link href={`/share/${share.id}/edit`}>
-                          <HoverTip label={t("account.shares.button.edit")}>
-                            <ActionIcon
-                              color="orange"
-                              variant="light"
-                              size={25}
-                            >
-                              <TbPlusMinus />
-                            </ActionIcon>
-                          </HoverTip>
-                        </Link>
-                        <HoverTip label={t("common.button.info")}>
-                          <ActionIcon
-                            color="blue"
-                            variant="light"
-                            size={25}
-                            onClick={() => {
-                              showShareInformationsModal(
-                                modals,
-                                share,
-                                parseInt(config.get("share.maxSize")),
-                                config.get("general.appUrl"),
-                                config.get("general.appUrl", true),
-                                user?.isAdmin
-                                  ? { value: 0, unit: "days" }
-                                  : config.get("share.maxExpiration"),
-                                (updatedShare) =>
-                                  setShares(
-                                    shares.map((item) =>
-                                      item.id === updatedShare.id
-                                        ? updatedShare
-                                        : item,
-                                    ),
-                                  ),
-                                false,
-                                user?.isAdmin,
-                              );
-                            }}
-                          >
-                            <TbInfoCircle />
-                          </ActionIcon>
-                        </HoverTip>
-                        <HoverTip label={t("common.button.copy-link")}>
-                          <ActionIcon
-                            color="victoria"
-                            variant="light"
-                            size={25}
-                            onClick={() => {
-                              if (window.isSecureContext) {
-                                clipboard.copy(
-                                  `${config.get("general.appUrl") !== config.get("general.appUrl", true) ? config.get("general.appUrl") : window.location.origin}/s/${share.id}`,
-                                );
-                                toast.success(t("common.notify.copied-link"));
-                              } else {
-                                showShareLinkModal(
-                                  modals,
-                                  share.id,
-                                  config.get("general.appUrl"),
-                                  config.get("general.appUrl", true),
-                                );
-                              }
-                            }}
-                          >
-                            <TbLink />
-                          </ActionIcon>
-                        </HoverTip>
+                        {share.encrypted ? (
+                          <span title={t("sealed.missing")}>
+                            {t("sealed.title")}
+                          </span>
+                        ) : (
+                          <>
+                            <Link href={`/share/${share.id}/edit`}>
+                              <HoverTip label={t("account.shares.button.edit")}>
+                                <ActionIcon
+                                  color="orange"
+                                  variant="light"
+                                  size={25}
+                                >
+                                  <TbPlusMinus />
+                                </ActionIcon>
+                              </HoverTip>
+                            </Link>
+                            <HoverTip label={t("common.button.info")}>
+                              <ActionIcon
+                                color="blue"
+                                variant="light"
+                                size={25}
+                                onClick={() => {
+                                  showShareInformationsModal(
+                                    modals,
+                                    share,
+                                    parseInt(config.get("share.maxSize")),
+                                    config.get("general.appUrl"),
+                                    config.get("general.appUrl", true),
+                                    user?.isAdmin
+                                      ? { value: 0, unit: "days" }
+                                      : config.get("share.maxExpiration"),
+                                    (updatedShare) =>
+                                      setShares(
+                                        shares.map((item) =>
+                                          item.id === updatedShare.id
+                                            ? updatedShare
+                                            : item,
+                                        ),
+                                      ),
+                                    false,
+                                    user?.isAdmin,
+                                  );
+                                }}
+                              >
+                                <TbInfoCircle />
+                              </ActionIcon>
+                            </HoverTip>
+                            <HoverTip label={t("common.button.copy-link")}>
+                              <ActionIcon
+                                color="victoria"
+                                variant="light"
+                                size={25}
+                                onClick={() => {
+                                  if (window.isSecureContext) {
+                                    clipboard.copy(
+                                      `${config.get("general.appUrl") !== config.get("general.appUrl", true) ? config.get("general.appUrl") : window.location.origin}/s/${share.id}`,
+                                    );
+                                    toast.success(
+                                      t("common.notify.copied-link"),
+                                    );
+                                  } else {
+                                    showShareLinkModal(
+                                      modals,
+                                      share.id,
+                                      config.get("general.appUrl"),
+                                      config.get("general.appUrl", true),
+                                    );
+                                  }
+                                }}
+                              >
+                                <TbLink />
+                              </ActionIcon>
+                            </HoverTip>
+                          </>
+                        )}
                         <HoverTip label={t("common.button.delete")}>
                           <ActionIcon
                             color="red"

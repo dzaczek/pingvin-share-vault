@@ -4,6 +4,9 @@ import { PublicUserDTO } from "src/user/dto/publicUser.dto";
 
 export class ShareDTO {
   @Expose()
+  encrypted?: boolean;
+
+  @Expose()
   id: string;
 
   @Expose()
