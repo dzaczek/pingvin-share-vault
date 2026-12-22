@@ -3,25 +3,23 @@ import { join } from "node:path";
 import { SHARE_DIRECTORY } from "../constants";
 import { PrismaService } from "../prisma/prisma.service";
 
-// A single local writer serves the volume. Queue only writes by the same
-// owner so that two shares cannot spend the same remaining quota.
+// A single local writer serves the volume. Queue the writes that spend the
+// same limit: those of one owner, so that two shares cannot spend the same
+// remaining quota, and those of one share.
 const writers = new Map<string, Promise<void>>();
-export async function withOwnerQuota<T>(
-  owner: string,
-  write: () => Promise<T>,
-) {
-  const prior = writers.get(owner);
+export async function inTurn<T>(key: string, write: () => Promise<T>) {
+  const prior = writers.get(key);
   let release: () => void;
   const done = new Promise<void>((resolve) => {
     release = resolve;
   });
-  writers.set(owner, done);
+  writers.set(key, done);
   try {
     await prior;
     return await write();
   } finally {
     release!();
-    if (writers.get(owner) === done) writers.delete(owner);
+    if (writers.get(key) === done) writers.delete(key);
   }
 }
 
