@@ -1,3 +1,4 @@
+import { Section31Module } from "./s31/section31.module";
 import { Module } from "@nestjs/common";
 
 import { ScheduleModule } from "@nestjs/schedule";
@@ -49,6 +50,7 @@ const i18nPath = existsSync(join(__dirname, "../i18n"))
     AuditLogModule,
     WallpaperModule,
     StatsModule,
+    Section31Module,
     ThrottlerModule.forRoot([
       {
         ttl: 60 * 1000,

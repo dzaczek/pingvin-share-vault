@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   TbChartBar,
+  TbShield,
   TbLink,
   TbList,
   TbRefresh,
@@ -64,6 +65,11 @@ const Admin = () => {
       icon: TbChartBar,
       route: "/admin/stats",
     },
+    {
+      title: t("admin.button.s31"),
+      icon: TbShield,
+      route: "/admin/s31",
+    },
   ]);
 
   useEffect(() => {
@@ -99,6 +105,7 @@ const Admin = () => {
                   <Paper
                     withBorder
                     component={Link}
+                    prefetch={item.route === "/admin/s31" ? false : undefined}
                     href={item.route}
                     key={item.title}
                     className={classes.item}

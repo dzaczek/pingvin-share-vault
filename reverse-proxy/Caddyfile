@@ -8,7 +8,10 @@
 	header ?Permissions-Policy "camera=(), microphone=(), geolocation=()"
 
 	# Reverse proxy for /api
-	reverse_proxy /api/* http://localhost:{$BACKEND_PORT:8080}
+	@backend {
+		expression `path('/api/*', '/.env', '/.env.*', '/.git/config', '/wp-admin', '/wp-admin/*', '/wp-login.php', '/phpmyadmin', '/phpmyadmin/*') || {http.request.orig_uri.path}.matches('/[.]{2,}(/|$)')`
+	}
+	reverse_proxy @backend http://localhost:{$BACKEND_PORT:8080}
 
 	# Reverse proxy for all other requests
 	reverse_proxy http://localhost:{$PORT:3333}
