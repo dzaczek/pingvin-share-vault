@@ -91,6 +91,11 @@ export class ShareSecurityGuard extends JwtGuard {
       },
     });
 
+    if (
+      share?.encrypted &&
+      (!share.uploadLocked || share.scanStatus !== "CLEAN")
+    )
+      throw new NotFoundException();
     if (!share) throw new NotFoundException(this.i18n.t("share.notFound"));
 
     const user = await this.authenticateUser(context);

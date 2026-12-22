@@ -20,6 +20,7 @@ model User {
   shareSizeLimit String?
   storageQuotaLimit String?
   allowShare Boolean @default(true)
+  allowEncryptedShare Boolean @default(false)
   allowCreateReverseShares Boolean @default(true)
   maxShares Int?
   maxReverseShares Int?
@@ -95,6 +96,7 @@ model Share {
 
   name          String?
   uploadLocked  Boolean  @default(false)
+  encrypted Boolean @default(false)
   isZipReady    Boolean  @default(false)
   views         Int      @default(0)
   expiration    DateTime
@@ -168,6 +170,7 @@ model ShareRecipient {
 }
 
 model File {
+  plainSize String?
   id        String   @id @default(uuid())
   createdAt DateTime @default(now())
 

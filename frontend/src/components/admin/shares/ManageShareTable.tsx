@@ -1,3 +1,4 @@
+import EncryptedBadge from "../../share/EncryptedBadge";
 import {
   ActionIcon,
   Anchor,
@@ -435,6 +436,7 @@ const ManageShareTable = ({
                       ) : (
                         <Text c="dimmed">Brak ID</Text>
                       )}
+                      {share.encrypted && <EncryptedBadge />}
                     </Table.Td>
                     <Table.Td>
                       <ScanStatusIcon
@@ -500,63 +502,69 @@ const ManageShareTable = ({
                     )}
                     <Table.Td>
                       <Group justify="flex-end" wrap="nowrap">
-                        <HoverTip label={t("common.button.info")}>
-                          <ActionIcon
-                            color="blue"
-                            variant="light"
-                            size={25}
-                            onClick={() => {
-                              showShareInformationsModal(
-                                modals,
-                                share,
-                                parseInt(config.get("share.maxSize")),
-                                config.get("general.appUrl"),
-                                config.get("general.appUrl", true),
-                                { value: 0, unit: "days" },
-                                updateShare,
-                                false,
-                                true,
-                              );
-                            }}
-                          >
-                            <TbInfoCircle />
-                          </ActionIcon>
-                        </HoverTip>
-                        <HoverTip label={t("common.button.copy-link")}>
-                          <ActionIcon
-                            color="victoria"
-                            variant="light"
-                            size={25}
-                            onClick={() => {
-                              if (window.isSecureContext) {
-                                clipboard.copy(
-                                  `${config.get("general.appUrl") !== config.get("general.appUrl", true) ? config.get("general.appUrl") : window.location.origin}/s/${share.id}`,
-                                );
-                                toast.success(t("common.notify.copied-link"));
-                              } else {
-                                showShareLinkModal(
-                                  modals,
-                                  share.id,
-                                  config.get("general.appUrl"),
-                                  config.get("general.appUrl", true),
-                                );
-                              }
-                            }}
-                          >
-                            <TbLink />
-                          </ActionIcon>
-                        </HoverTip>
-                        <HoverTip label={t("admin.shares.scan.rescan")}>
-                          <ActionIcon
-                            color="teal"
-                            variant="light"
-                            size={25}
-                            loading={rescanning.has(share.id)}
-                            onClick={() => rescanShare(share)}
-                          >
-                            <TbVirusSearch />
-                          </ActionIcon>
-                        </HoverTip>
+                        {!share.encrypted && (
+                          <>
+                            <HoverTip label={t("common.button.info")}>
+                              <ActionIcon
+                                color="blue"
+                                variant="light"
+                                size={25}
+                                onClick={() => {
+                                  showShareInformationsModal(
+                                    modals,
+                                    share,
+                                    parseInt(config.get("share.maxSize")),
+                                    config.get("general.appUrl"),
+                                    config.get("general.appUrl", true),
+                                    { value: 0, unit: "days" },
+                                    updateShare,
+                                    false,
+                                    true,
+                                  );
+                                }}
+                              >
+                                <TbInfoCircle />
+                              </ActionIcon>
+                            </HoverTip>
+                            <HoverTip label={t("common.button.copy-link")}>
+                              <ActionIcon
+                                color="victoria"
+                                variant="light"
+                                size={25}
+                                onClick={() => {
+                                  if (window.isSecureContext) {
+                                    clipboard.copy(
+                                      `${config.get("general.appUrl") !== config.get("general.appUrl", true) ? config.get("general.appUrl") : window.location.origin}/s/${share.id}`,
+                                    );
+                                    toast.success(
+                                      t("common.notify.copied-link"),
+                                    );
+                                  } else {
+                                    showShareLinkModal(
+                                      modals,
+                                      share.id,
+                                      config.get("general.appUrl"),
+                                      config.get("general.appUrl", true),
+                                    );
+                                  }
+                                }}
+                              >
+                                <TbLink />
+                              </ActionIcon>
+                            </HoverTip>
+                            <HoverTip label={t("admin.shares.scan.rescan")}>
+                              <ActionIcon
+                                color="teal"
+                                variant="light"
+                                size={25}
+                                loading={rescanning.has(share.id)}
+                                onClick={() => rescanShare(share)}
+                              >
+                                <TbVirusSearch />
+                              </ActionIcon>
+                            </HoverTip>
+                          </>
+                        )}
                         <HoverTip
                           label={
                             share.blockedAt

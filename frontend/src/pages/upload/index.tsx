@@ -1,8 +1,12 @@
+import EncryptedBadge from "../../components/share/EncryptedBadge";
+import { sendEncrypted } from "../../services/encryptedShare";
 import { consumeSharedFiles } from "../../utils/shareTarget.util";
 import {
   Box,
   Button,
   Center,
+  CopyButton,
+  Textarea,
   Divider,
   Group,
   Paper,
@@ -71,6 +75,8 @@ const Upload = ({
   easyToken?: string;
 }) => {
   const busy = useRef(false);
+  const [sealedLink, setSealedLink] = useState("");
+  const [scanning, setScanning] = useState(false);
   const [sent, setSent] = useState(false);
   const modals = useModals();
   const router = useRouter();
@@ -87,8 +93,8 @@ const Upload = ({
   const [completedShare, setCompletedShare] = useState<CompletedShare>();
 
   useConfirmLeave({
-    message: t("upload.notify.confirm-leave"),
-    enabled: isUploading,
+    message: t(sealedLink ? "sealed.keep" : "upload.notify.confirm-leave"),
+    enabled: isUploading || !!sealedLink,
   });
 
   const chunkSize = useRef(parseInt(config.get("share.chunkSize")));
@@ -157,6 +163,37 @@ const Upload = ({
       return;
     }
 
+    if (share.encrypted) {
+      const id = createdShare.id;
+      try {
+        if (!createdShare.encrypted) throw new Error("Unsupported server");
+        const token = await sendEncrypted(
+          id,
+          files,
+          chunkSize.current,
+          (index, value) => {
+            files[index].uploadingProgress = value;
+            setFiles([...files]);
+          },
+          () => setScanning(true),
+        );
+        const origin =
+          config.get("general.appUrl") !== config.get("general.appUrl", true)
+            ? config.get("general.appUrl")
+            : window.location.origin;
+        setSealedLink(
+          origin.replace(/\/$/, "") + "/share/" + id + "#key=" + token,
+        );
+      } catch {
+        toast.error(t("sealed.failed"));
+        await shareService.remove(id).catch(() => undefined);
+      } finally {
+        setScanning(false);
+        setFiles([]);
+        setisUploading(false);
+      }
+      return;
+    }
     const fileUploadPromises = files.map(async (file, fileIndex) =>
       // Limit the number of concurrent uploads to 3
       promiseLimit(async () => {
@@ -256,6 +293,7 @@ const Upload = ({
   };
 
   const createUploadOptions = {
+    canEncrypt: !!user?.canEncrypt && !isReverseShare,
     isUserSignedIn: user ? true : false,
     isReverseShare,
     appUrl: config.get("general.appUrl"),
@@ -397,6 +435,40 @@ const Upload = ({
     );
   }
 
+  if (scanning || sealedLink)
+    return (
+      <Paper p="lg" mx="auto" maw={620} withBorder>
+        <Stack>
+          <EncryptedBadge />
+          <Title order={3}>
+            {t(scanning ? "sealed.scan" : "sealed.ready")}
+          </Title>
+          {scanning ? (
+            <Progress value={100} animated />
+          ) : (
+            <>
+              <Text>{t("sealed.keep")}</Text>
+              <Textarea
+                readOnly
+                autosize
+                value={sealedLink}
+                aria-label={t("sealed.ready")}
+              />
+              <CopyButton value={sealedLink}>
+                {({ copied, copy }) => (
+                  <Button onClick={copy}>
+                    {t(copied ? "sealed.copied" : "common.button.copy-link")}
+                  </Button>
+                )}
+              </CopyButton>
+              <Button variant="subtle" onClick={() => setSealedLink("")}>
+                {t("sealed.close")}
+              </Button>
+            </>
+          )}
+        </Stack>
+      </Paper>
+    );
   if (easyToken)
     return (
       <Stack>

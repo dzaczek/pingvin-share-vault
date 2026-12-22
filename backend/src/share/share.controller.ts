@@ -153,11 +153,19 @@ export class ShareController {
     );
   }
 
+  @Get(":id/encrypted-status")
+  @UseGuards(IdValidation, StrictShareOwnerGuard)
+  encryptedStatus(@Param("id") id: string) {
+    return this.shareService.encryptedStatus(id);
+  }
+
   @Post(":id/complete")
   @HttpCode(202)
   @UseGuards(IdValidation, CreateShareGuard, StrictShareOwnerGuard)
-  async complete(@Param("id") id: string) {
-    return new CompletedShareDTO().from(await this.shareService.complete(id));
+  async complete(@Param("id") id: string, @GetShare() share: Share) {
+    return new CompletedShareDTO().from(
+      await this.shareService.complete(id, share?.encrypted),
+    );
   }
 
   @Delete(":id/complete")

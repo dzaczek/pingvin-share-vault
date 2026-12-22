@@ -17,6 +17,7 @@ import { User } from "@prisma/client";
 import { Request, Response } from "express";
 import { I18nService } from "nestjs-i18n";
 import { ConfigService } from "src/config/config.service";
+import { UserDTO } from "src/user/dto/user.dto";
 import { AuthService } from "./auth.service";
 import { AuthTotpService } from "./authTotp.service";
 import { GetUser } from "./decorator/getUser.decorator";
@@ -68,7 +69,10 @@ export class AuthController {
       result.accessToken,
     );
 
-    return result;
+    // the full row carries the password hash and other secrets
+    return result.user
+      ? { ...result, user: new UserDTO().from(result.user) }
+      : result;
   }
 
   @Post("signIn")

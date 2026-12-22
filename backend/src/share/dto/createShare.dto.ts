@@ -2,6 +2,7 @@ import { Type } from "class-transformer";
 import {
   ArrayMaxSize,
   IsEmail,
+  IsBoolean,
   IsNumber,
   IsOptional,
   IsString,
@@ -14,6 +15,10 @@ import { i18nValidationMessage } from "nestjs-i18n";
 import { ShareSecurityDTO } from "./shareSecurity.dto";
 
 export class CreateShareDTO {
+  @IsOptional()
+  @IsBoolean()
+  encrypted?: boolean;
+
   @IsString()
   @Matches("^[a-zA-Z0-9_-]*$", undefined, {
     message: i18nValidationMessage("validation.idPattern"),

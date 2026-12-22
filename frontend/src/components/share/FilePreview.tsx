@@ -132,6 +132,8 @@ const TextPreview = () => {
   const options: MarkdownToJSX.Options = {
     disableParsingRawHTML: true,
     overrides: {
+      // the author of a shared file must not pick what the reader requests
+      img: ({ alt }: { alt?: string }) => <span>{alt}</span>,
       pre: {
         props: {
           style: {

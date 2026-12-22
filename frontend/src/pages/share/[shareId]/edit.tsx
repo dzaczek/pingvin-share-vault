@@ -65,6 +65,7 @@ const Share = ({ shareId }: { shareId: string }) => {
       });
   }, []);
 
+  if (share?.encrypted) return <p>{t("sealed.missing")}</p>;
   if (isLoading) return <LoadingOverlay visible />;
 
   return (

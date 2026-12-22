@@ -128,8 +128,16 @@ export class Section31Service implements OnModuleInit {
     if (this.policy.mode === "off") return next();
     if (path === "/api/configs" && this.policy.holodeck)
       res.setHeader("X-Legacy-Path", this.marker);
-    // Do not punish a visitor for an embedded resource on a third-party site.
-    if (req.method === "GET" && req.headers["sec-fetch-site"] === "cross-site")
+    // Do not punish a visitor for what a page made their browser request: an
+    // embedded resource on a third-party site, an image in a shared file or a
+    // gallery whose share is gone. Typed addresses send "none", scanners
+    // usually send nothing, both still count.
+    if (
+      req.method === "GET" &&
+      ["cross-site", "same-site", "same-origin"].includes(
+        req.headers["sec-fetch-site"] as string,
+      )
+    )
       return next();
     const address = this.address(req.ip);
     if (!address) return next();

@@ -64,6 +64,7 @@ const Body = ({
       password: undefined,
       isAdmin: false,
       setPasswordManually: false,
+      allowEncryptedShare: false,
       allowShare: true,
       allowCreateReverseShares: true,
       hasCustomMaxShares: false,
@@ -162,6 +163,7 @@ const Body = ({
                 password: values.password,
                 isAdmin: values.isAdmin,
                 allowShare: values.allowShare,
+                allowEncryptedShare: values.allowEncryptedShare,
                 allowCreateReverseShares: values.allowCreateReverseShares,
                 maxShares: values.hasCustomMaxShares ? values.maxShares : null,
                 maxReverseShares: values.hasCustomMaxReverseShares
@@ -263,6 +265,22 @@ const Body = ({
                   "admin.users.edit.permissions.allow-share.description",
                 )}
                 {...form.getInputProps("allowShare", {
+                  type: "checkbox",
+                })}
+              />
+              <Switch
+                styles={{
+                  body: {
+                    display: "flex",
+                    justifyContent: "space-between",
+                  },
+                }}
+                labelPosition="left"
+                label={t("admin.users.edit.permissions.allow-encrypted")}
+                description={t(
+                  "admin.users.edit.permissions.allow-encrypted.description",
+                )}
+                {...form.getInputProps("allowEncryptedShare", {
                   type: "checkbox",
                 })}
               />
