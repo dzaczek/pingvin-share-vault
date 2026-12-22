@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -23,6 +25,12 @@ import { AuthSignInTotpDTO } from "./dto/authSignInTotp.dto";
 const legacyGuardrails = createGuardrails({
   MIN_SECRET_BYTES: 10,
 });
+
+// Wrong codes an account may collect over all its sign ins in this time. The
+// limit per address does not stop someone who has the password and many
+// addresses.
+const MAX_ATTEMPTS = 10;
+const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
 @Injectable()
 export class AuthTotpService {
@@ -72,12 +80,36 @@ export class AuthTotpService {
       throw new BadRequestException(this.i18n.t("auth.totpNotEnabled"));
     }
 
+    // counted before the check, so codes sent at the same time all count
+    await this.prisma.loginToken.update({
+      where: { token: token.token },
+      data: { attempts: { increment: 1 } },
+    });
+    const { _sum } = await this.prisma.loginToken.aggregate({
+      where: {
+        userId: token.user.id,
+        createdAt: { gt: new Date(Date.now() - ATTEMPT_WINDOW_MS) },
+      },
+      _sum: { attempts: true },
+    });
+    if (_sum.attempts > MAX_ATTEMPTS) {
+      this.auditLog.log("AUTH_LOGIN_FAILED", {
+        userId: token.user.id,
+        userEmail: token.user.email,
+        metadata: { method: "totp", reason: "too_many_codes" },
+      });
+      throw new HttpException(
+        this.i18n.t("auth.tooManyCodes"),
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
     const verified = await verify({
       token: dto.totp,
       secret: totpSecret,
       guardrails: legacyGuardrails,
     });
-    if (!verified.valid) {
+    if (!verified.valid || !("timeStep" in verified)) {
       this.auditLog.log("AUTH_LOGIN_FAILED", {
         userId: token.user.id,
         userEmail: token.user.email,
@@ -86,10 +118,31 @@ export class AuthTotpService {
       throw new BadRequestException(this.i18n.t("auth.invalidCode"));
     }
 
+    // A code works once. Conditional, so of the same code sent twice at the
+    // same time only one gets through.
+    const { count } = await this.prisma.user.updateMany({
+      where: {
+        id: token.user.id,
+        OR: [
+          { totpLastStep: null },
+          { totpLastStep: { lt: verified.timeStep } },
+        ],
+      },
+      data: { totpLastStep: verified.timeStep },
+    });
+    if (count === 0) {
+      this.auditLog.log("AUTH_LOGIN_FAILED", {
+        userId: token.user.id,
+        userEmail: token.user.email,
+        metadata: { method: "totp", reason: "code_reused" },
+      });
+      throw new BadRequestException(this.i18n.t("auth.codeAlreadyUsed"));
+    }
+
     // Set the login token to used
     await this.prisma.loginToken.update({
       where: { token: token.token },
-      data: { used: true },
+      data: { used: true, attempts: { decrement: 1 } },
     });
 
     const { refreshToken, refreshTokenId } =
@@ -136,6 +189,7 @@ export class AuthTotpService {
       data: {
         totpEnabled: true,
         totpSecret: secret,
+        totpLastStep: null,
       },
     });
 

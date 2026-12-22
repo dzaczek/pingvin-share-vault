@@ -35,6 +35,8 @@ model User {
   totpEnabled        Boolean             @default(false)
   totpVerified       Boolean             @default(false)
   totpSecret         String?
+  // time step of the last code that signed in, a code works once
+  totpLastStep       Int?
   resetPasswordToken ResetPasswordToken?
 
   isActivated              Boolean   @default(true)
@@ -68,6 +70,8 @@ model LoginToken {
   userId String
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   used   Boolean @default(false)
+  // codes tried with this token that were not accepted
+  attempts Int @default(0)
 }
 
 model ResetPasswordToken {

@@ -1,4 +1,4 @@
-import { pendingEncryptedUsage, withOwnerQuota } from "./quarantineQuota";
+import { inTurn, pendingEncryptedUsage } from "./quarantineQuota";
 import { frame, appendPair, overhead, requireSender } from "./encrypted";
 import {
   BadRequestException,
@@ -229,7 +229,7 @@ export class LocalFileService {
       return file;
     };
     return owner && (pair || owner.storageQuotaLimit)
-      ? withOwnerQuota(owner.id, write)
+      ? inTurn(owner.id, write)
       : write();
   }
 

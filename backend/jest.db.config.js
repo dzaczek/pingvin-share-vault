@@ -13,7 +13,7 @@ module.exports = {
     "^.+[.]js$": "@swc/jest",
     "^.+\\.ts$": "ts-jest",
   },
-  transformIgnorePatterns: ["node_modules/(?!(nanoid|@nestjs)/)"],
+  transformIgnorePatterns: ["node_modules/(?!(nanoid|@nestjs|otplib|@otplib|@scure|@noble)/)"],
   moduleNameMapper: {
     "^src/(.*)$": "<rootDir>/src/$1",
   },
