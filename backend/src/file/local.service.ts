@@ -81,12 +81,12 @@ export class LocalFileService {
       throw new BadRequestException("File already stored");
     }
     const owner = share.reverseShare?.creator ?? share.creator;
+    const target = this.getSafeFilePath(shareId, file.id);
+    const partial = this.getSafeFilePath(shareId, `${file.id}.tmp-chunk`);
     const write = async () => {
       let diskFileSize: number;
       try {
-        diskFileSize = (
-          await fs.stat(`${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`)
-        ).size;
+        diskFileSize = (await fs.stat(partial)).size;
       } catch {
         diskFileSize = 0;
       }
@@ -186,13 +186,9 @@ export class LocalFileService {
           chunk.index * pair.capacity,
           pair.clear,
           buffer,
-          `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
+          partial,
         );
-      else
-        await fs.appendFile(
-          `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
-          buffer,
-        );
+      else await fs.appendFile(partial, buffer);
 
       const isLastChunk = chunk.index == chunk.total - 1;
       if (isLastChunk) {
@@ -200,13 +196,12 @@ export class LocalFileService {
         // the meantime locks it before the virus scan lists the files, so a
         // file landing now would never be scanned. A file already at this id
         // was scanned, it must not be swapped for other bytes either.
-        const target = this.getSafeFilePath(shareId, file.id);
         const current = await this.prisma.share.findUnique({
           where: { id: shareId },
           select: { uploadLocked: true },
         });
         if (current?.uploadLocked || existsSync(target)) {
-          await fs.rm(`${target}.tmp-chunk`, { force: true });
+          await fs.rm(partial, { force: true });
           throw new BadRequestException(
             this.i18n.t(
               current?.uploadLocked
@@ -216,13 +211,8 @@ export class LocalFileService {
           );
         }
 
-        await fs.rename(
-          `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
-          `${SHARE_DIRECTORY}/${shareId}/${file.id}`,
-        );
-        const fileSize = (
-          await fs.stat(`${SHARE_DIRECTORY}/${shareId}/${file.id}`)
-        ).size;
+        await fs.rename(partial, target);
+        const fileSize = (await fs.stat(target)).size;
         await this.prisma.file.create({
           data: {
             id: file.id,
@@ -329,10 +319,14 @@ export class LocalFileService {
   }
 
   private getSafeFilePath(shareId: string, fileId: string): string {
-    const baseDir = resolve(SHARE_DIRECTORY, shareId);
+    const root = resolve(SHARE_DIRECTORY);
+    const baseDir = resolve(root, shareId);
     const resolvedPath = resolve(baseDir, fileId);
 
-    if (!resolvedPath.startsWith(baseDir + sep)) {
+    if (
+      !baseDir.startsWith(root + sep) ||
+      !resolvedPath.startsWith(baseDir + sep)
+    ) {
       throw new BadRequestException(this.i18n.t("file.invalidIdFormat"));
     }
 
