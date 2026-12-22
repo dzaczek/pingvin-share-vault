@@ -138,6 +138,7 @@ describe("changing a password", () => {
       {} as any,
       {} as any,
       {} as any,
+      {} as any,
     );
     const response = {};
 

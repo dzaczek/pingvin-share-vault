@@ -279,6 +279,7 @@ export default {
   "admin.button.shares": "Zarządzanie udostępnieniami",
   "admin.button.config": "Konfiguracja",
   "admin.button.auditLogs": "Dziennik zdarzeń",
+  "admin.button.s31": "Ochrona dostępu",
   "admin.button.stats": "Statystyki",
   "admin.version": "Wersja",
   // END /admin

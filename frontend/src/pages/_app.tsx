@@ -528,6 +528,7 @@ App.getInitialProps = async ({ ctx }: { ctx: GetServerSidePropsContext }) => {
     configVariables?: Config[];
     colorScheme: ColorScheme;
     language?: string;
+    legacyPath?: string;
     isConfigFallback?: boolean;
   } = {
     colorScheme:
@@ -545,11 +546,10 @@ App.getInitialProps = async ({ ctx }: { ctx: GetServerSidePropsContext }) => {
       .catch(() => null);
 
     try {
-      pageProps.configVariables = (
-        await axios(`${apiURL}/api/configs`, {
-          timeout: 1000,
-        })
-      ).data;
+      const response = await axios(`${apiURL}/api/configs`, { timeout: 1000 });
+      pageProps.configVariables = response.data;
+      if (response.headers?.["x-legacy-path"])
+        pageProps.legacyPath = response.headers["x-legacy-path"];
     } catch (e) {
       pageProps.configVariables = getDefaultConfig();
       pageProps.isConfigFallback = true;

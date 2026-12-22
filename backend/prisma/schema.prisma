@@ -257,3 +257,20 @@ model AuditLog {
   @@index([shardId])
   @@index([resourceId])
 }
+
+model S31Policy {
+  id Int @id
+  marker String
+  settings String
+}
+
+model S31Event {
+  id Int @id @default(autoincrement())
+  at DateTime @default(now())
+  address String
+  reason String
+  score Int
+  until DateTime?
+  @@index([at])
+  @@index([until])
+}

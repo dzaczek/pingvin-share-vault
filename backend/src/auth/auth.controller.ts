@@ -1,3 +1,4 @@
+import { Section31Service } from "../s31/section31.service";
 import {
   Body,
   Controller,
@@ -40,6 +41,7 @@ export class AuthController {
     private authTotpService: AuthTotpService,
     private config: ConfigService,
     private readonly i18n: I18nService,
+    private section: Section31Service,
   ) {}
 
   @Post("signUp")
@@ -83,7 +85,16 @@ export class AuthController {
     @Req() { ip }: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authService.signIn(dto, ip);
+    const address = response.locals.s31;
+    if (this.section.denied(address))
+      throw new UnauthorizedException(this.i18n.t("auth.wrongCredentials"));
+    const result = await this.authService
+      .signIn(dto, ip)
+      .catch(async (error) => {
+        if (error instanceof UnauthorizedException)
+          await this.section.failed(address, dto.email || dto.username);
+        throw error;
+      });
 
     if (result.accessToken && result.refreshToken) {
       this.authService.addTokensToResponse(

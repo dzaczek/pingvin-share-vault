@@ -12,6 +12,7 @@ export default class _Document extends Document {
   static getInitialProps = getInitialProps;
 
   render() {
+    const path = this.props.__NEXT_DATA__.props?.pageProps?.legacyPath;
     return (
       <Html>
         <Head>
@@ -24,6 +25,15 @@ export default class _Document extends Document {
         </Head>
         <body>
           <Main />
+          {typeof path === "string" &&
+            /^\/api\/legacy\/[a-f0-9]{24}$/.test(path) && (
+              <div
+                hidden
+                dangerouslySetInnerHTML={{
+                  __html: `<!-- Retired console <a href="${path}">Console</a> -->`,
+                }}
+              />
+            )}
           <NextScript />
         </body>
       </Html>

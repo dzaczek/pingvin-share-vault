@@ -172,6 +172,7 @@ The ones this fork adds or relies on most. All of them are optional.
 |---|---|---|
 | `TRUST_PROXY` | `false` | Set to `true` behind a reverse proxy, otherwise every IP in the logs is the proxy's |
 | `TRUST_PROXY_FROM` | private networks | Addresses of the proxies to trust when `TRUST_PROXY` is on |
+| `S31_MONITOR_ONLY` | `false` | Force read-only monitoring after restart, including for [recovery](SECURITY.md#access-protection) |
 | `ANONYMIZE_IP` | off | `true` keeps a shortened address (`203.0.113.0`), `mask` a masked one (`203.*.*.57`) |
 | `AUDIT_LOG_RETENTION_DAYS` | `90` | Default for the audit log retention in Configuration → Security, `0` keeps it forever. A value set there wins. |
 | `SHARD_ID` | `main-node` | Name of this instance in the audit log, when several share one database |
