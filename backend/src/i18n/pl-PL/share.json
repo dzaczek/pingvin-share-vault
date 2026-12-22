@@ -18,5 +18,6 @@
   "maxViewsExceeded": "Przekroczono maksymalną liczbę wyświetleń",
   "restrictedToRecipients": "Ten udział jest ograniczony do określonych odbiorców. Zaloguj się, aby uzyskać dostęp.",
   "notAllowedToShare": "Nie masz uprawnień do tworzenia udziałów",
-  "maxSharesExceeded": "Osiągnięto maksymalny limit aktywnych udziałów ({max})"
+  "maxSharesExceeded": "Osiągnięto maksymalny limit aktywnych udziałów ({max})",
+  "scannerUnavailable": "Skaner antywirusowy jest teraz niedostępny. Nic nie zostało wysłane. Spróbuj później lub skontaktuj się z administratorem."
 }

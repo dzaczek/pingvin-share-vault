@@ -12,6 +12,13 @@ import shareService from "./share.service";
 import type { FileUpload } from "../types/File.type";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// The upload arrived, but the scan did not end in a clean verdict.
+export class ScanError extends Error {
+  constructor(readonly infected: boolean) {
+    super("Scan not confirmed");
+  }
+}
+
 export async function sendEncrypted(
   share: string,
   files: FileUpload[],
@@ -85,7 +92,8 @@ export async function sendEncrypted(
         timeout: 15000,
       });
       if (data.status === "CLEAN") return token;
-      if (data.status !== "PENDING") throw new Error("Scan not confirmed");
+      if (data.status !== "PENDING")
+        throw new ScanError(data.status === "INFECTED");
       errors = 0;
     } catch (error) {
       if (!isRetryableUploadError(error) || ++errors > MAX_CHUNK_UPLOAD_RETRIES)
