@@ -114,3 +114,14 @@ it.each([{}, { "sec-fetch-site": "none" }])(
     expect(service.denied(client)).toBe(true);
   },
 );
+
+it("counts the files of one missing share once", async () => {
+  const { visit, service, create } = await fixture();
+  for (let n = 0; n < 45; n++) {
+    const { res } = visit("/api/shares/gone/files/" + n);
+    res.statusCode = 404;
+    res.emit("finish");
+  }
+  expect(create).not.toHaveBeenCalled();
+  expect(service.denied(client)).toBe(false);
+});

@@ -1,22 +1,38 @@
 export default {
   "sealed.badge": "Zaszyfrowany",
-  "admin.users.edit.permissions.allow-encrypted": "Zezwalaj na szyfrowane udziały",
-  "admin.users.edit.permissions.allow-encrypted.description": "Opcja dla zalogowanych nadawców korzystających z lokalnego dysku. Wymaga ClamAV.",
+  "admin.users.edit.permissions.allow-encrypted":
+    "Zezwalaj na szyfrowane udziały",
+  "admin.users.edit.permissions.allow-encrypted.description":
+    "Opcja dla zalogowanych nadawców korzystających z lokalnego dysku. Wymaga ClamAV.",
   "sealed.enable": "Szyfruj pliki",
-  "sealed.warning": "Przeglądarka wysyła obie kopie. Serwer skanuje jawną kopię za pomocą ClamAV i ją usuwa. Nazwy i rozmiary pozostają widoczne. Przekaż pełny link samodzielnie. Utraconego klucza nie można odzyskać.",
-  "sealed.failed": "Wysyłanie lub skanowanie nie powiodło się. Sprawdź połączenie, uprawnienia i ClamAV.",
+  "sealed.warning":
+    "Przeglądarka wysyła obie kopie. Serwer skanuje jawną kopię za pomocą ClamAV i ją usuwa. Nazwy i rozmiary pozostają widoczne. Przekaż pełny link samodzielnie. Utraconego klucza nie można odzyskać.",
+  "sealed.failed":
+    "Wysyłanie nie zostało ukończone. Udział nie został opublikowany. Sprawdź połączenie i spróbuj ponownie.",
+  "sealed.infected":
+    "Skaner wykrył złośliwe oprogramowanie. Udział nie został opublikowany, a pliki usunięto.",
+  "sealed.unscanned":
+    "Skaner nie mógł sprawdzić pliku, być może jest większy, niż skaner przyjmuje. Udział nie został opublikowany. Poproś administratora o sprawdzenie ClamAV i jego limitów rozmiaru.",
+  "admin.scannerMissing":
+    "Skaner antywirusowy (ClamAV) nie odpowiada. Dopóki nie wróci, nie można wysyłać zaszyfrowanych udziałów.",
   "sealed.scan": "Skanowanie jawnej kopii…",
   "sealed.ready": "Twój link z kluczem",
-  "sealed.keep": "Zapisz cały link przed zamknięciem strony. Każdy, kto go otrzyma, ma klucz. Nie można go odzyskać z konta.",
+  "sealed.keep":
+    "Zapisz cały link przed zamknięciem strony. Każdy, kto go otrzyma, ma klucz. Nie można go odzyskać z konta.",
   "sealed.close": "Wyczyść link i zacznij od nowa",
   "sealed.copied": "Skopiowano",
   "sealed.title": "Zaszyfrowany udział",
-  "sealed.check": "Przeglądarka odszyfrowuje plik i porównuje go z kopią przeskanowaną przez ClamAV.",
+  "sealed.check":
+    "Przeglądarka odszyfrowuje plik i porównuje go z kopią przeskanowaną przez ClamAV.",
   "sealed.save": "Odszyfruj i zapisz",
   "sealed.missing": "Otwórz pełny link od nadawcy, łącznie z częścią #key=.",
-  "sealed.invalid": "Nie udało się potwierdzić zgodności pliku. Sprawdź klucz i połączenie. Pobieranie anulowano.",
-  "sealed.browser": "Dla plików powyżej 128 MiB użyj przeglądarki z zapisem strumieniowym, np. Chrome lub Edge na komputerze.",
-"share.gallery": "Galeria zdjęć", "upload.sharedError": "Nie udało się otworzyć udostępnionych plików. Wybierz je ponownie.",
+  "sealed.invalid":
+    "Nie udało się potwierdzić zgodności pliku. Sprawdź klucz i połączenie. Pobieranie anulowano.",
+  "sealed.browser":
+    "Dla plików powyżej 128 MiB użyj przeglądarki z zapisem strumieniowym, np. Chrome lub Edge na komputerze.",
+  "share.gallery": "Galeria zdjęć",
+  "upload.sharedError":
+    "Nie udało się otworzyć udostępnionych plików. Wybierz je ponownie.",
 
   "reverse.private": "Prywatny opis",
   "reverse.easy": "Wysyłaj pliki od razu po wybraniu",
@@ -243,7 +259,8 @@ export default {
   "account.reverseShares.title.empty": "Tu jest pusto 👀",
   "account.reverseShares.description.empty":
     "Nie masz żadnych udostępnień odwrotnych.",
-  "account.reverseShares.description.not-allowed": "Twoje konto nie ma uprawnień do tworzenia udziałów odwrotnych.",
+  "account.reverseShares.description.not-allowed":
+    "Twoje konto nie ma uprawnień do tworzenia udziałów odwrotnych.",
   // showCreateReverseShareModal.tsx
   "account.reverseShares.modal.title": "Utwórz udostępnianie odwrotne",
   "account.reverseShares.modal.expiration.label": "Wygasanie",
@@ -315,13 +332,19 @@ export default {
   "admin.users.edit.update.admin-privileges": "Uprawnienia administratora",
   "admin.users.edit.update.email-verified": "Adres e-mail zweryfikowany",
   "admin.users.edit.permissions.allow-share": "Zezwalaj na tworzenie udziałów",
-  "admin.users.edit.permissions.allow-share.description": "Czy ten użytkownik może przesyłać pliki i tworzyć nowe udziały",
-  "admin.users.edit.permissions.allow-reverse-share": "Zezwalaj na tworzenie udziałów odwrotnych",
-  "admin.users.edit.permissions.allow-reverse-share.description": "Czy ten użytkownik może generować linki udziałów odwrotnych",
+  "admin.users.edit.permissions.allow-share.description":
+    "Czy ten użytkownik może przesyłać pliki i tworzyć nowe udziały",
+  "admin.users.edit.permissions.allow-reverse-share":
+    "Zezwalaj na tworzenie udziałów odwrotnych",
+  "admin.users.edit.permissions.allow-reverse-share.description":
+    "Czy ten użytkownik może generować linki udziałów odwrotnych",
   "admin.users.edit.permissions.custom-max-shares": "Limit aktywnych udziałów",
-  "admin.users.edit.permissions.custom-max-shares.description": "Ogranicz maksymalną liczbę jednocześnie aktywnych udziałów, jakie może posiadać ten użytkownik",
-  "admin.users.edit.permissions.custom-max-reverse-shares": "Limit aktywnych udziałów odwrotnych",
-  "admin.users.edit.permissions.custom-max-reverse-shares.description": "Ogranicz maksymalną liczbę jednocześnie aktywnych udziałów odwrotnych, jakie może posiadać ten użytkownik",
+  "admin.users.edit.permissions.custom-max-shares.description":
+    "Ogranicz maksymalną liczbę jednocześnie aktywnych udziałów, jakie może posiadać ten użytkownik",
+  "admin.users.edit.permissions.custom-max-reverse-shares":
+    "Limit aktywnych udziałów odwrotnych",
+  "admin.users.edit.permissions.custom-max-reverse-shares.description":
+    "Ogranicz maksymalną liczbę jednocześnie aktywnych udziałów odwrotnych, jakie może posiadać ten użytkownik",
   "admin.users.edit.update.custom-share-size-limit":
     "Niestandardowy limit rozmiaru udziału",
   "admin.users.edit.update.custom-share-size-limit.description":
@@ -362,114 +385,65 @@ export default {
 
   // /admin/users/[id]
   "admin.userOverview.not-found": "Nie udało się wczytać tego konta",
-  "admin.userOverview.created":
-    "Konto założone {date}",
-  "admin.userOverview.badge.totp":
-    "2FA włączone",
-  "admin.userOverview.badge.no-totp":
-    "Bez 2FA",
-  "admin.userOverview.badge.inactive":
-    "Nieaktywowane",
-  "admin.userOverview.badge.no-password":
-    "Bez hasła",
-  "admin.userOverview.stat.storage":
-    "Miejsce",
-  "admin.userOverview.stat.storage.of":
-    "z {quota} limitu",
-  "admin.userOverview.stat.storage.no-quota":
-    "Bez limitu",
-  "admin.userOverview.stat.shares":
-    "Aktywne udostępnienia",
+  "admin.userOverview.created": "Konto założone {date}",
+  "admin.userOverview.badge.totp": "2FA włączone",
+  "admin.userOverview.badge.no-totp": "Bez 2FA",
+  "admin.userOverview.badge.inactive": "Nieaktywowane",
+  "admin.userOverview.badge.no-password": "Bez hasła",
+  "admin.userOverview.stat.storage": "Miejsce",
+  "admin.userOverview.stat.storage.of": "z {quota} limitu",
+  "admin.userOverview.stat.storage.no-quota": "Bez limitu",
+  "admin.userOverview.stat.shares": "Aktywne udostępnienia",
   "admin.userOverview.stat.shares.hint":
     "{expired, plural, one {# wygasłe} few {# wygasłe} other {# wygasłych}}, {reverse, plural, one {# odwrotne} few {# odwrotne} other {# odwrotnych}}",
-  "admin.userOverview.stat.last-login":
-    "Ostatnie logowanie",
+  "admin.userOverview.stat.last-login": "Ostatnie logowanie",
   "admin.userOverview.stat.last-login.hint":
     "{failed, plural, one {# nieudane logowanie} few {# nieudane logowania} other {# nieudanych logowań}} w 30 dni",
-  "admin.userOverview.stat.devices":
-    "Urządzenia",
+  "admin.userOverview.stat.devices": "Urządzenia",
   "admin.userOverview.stat.devices.hint":
     "{ips, plural, one {# adres IP} few {# adresy IP} other {# adresów IP}}, {sessions, plural, one {# aktywna sesja} few {# aktywne sesje} other {# aktywnych sesji}}",
   "admin.userOverview.permissions":
     "Udostępnienia {share} · Odwrotne {reverse} · Maks. udostępnień {maxShares} · Maks. odwrotnych {maxReverseShares} · Maks. rozmiar {shareSize}",
-  "admin.userOverview.tab.shares":
-    "Udostępnienia",
-  "admin.userOverview.tab.logins":
-    "Logowania",
-  "admin.userOverview.tab.uploads":
-    "Wysłane",
-  "admin.userOverview.tab.downloads":
-    "Pobrane",
-  "admin.userOverview.tab.files-of":
-    "Pobrania jego plików",
-  "admin.userOverview.tab.identities":
-    "Urządzenia i IP",
-  "admin.userOverview.tab.sessions":
-    "Sesje",
+  "admin.userOverview.tab.shares": "Udostępnienia",
+  "admin.userOverview.tab.logins": "Logowania",
+  "admin.userOverview.tab.uploads": "Wysłane",
+  "admin.userOverview.tab.downloads": "Pobrane",
+  "admin.userOverview.tab.files-of": "Pobrania jego plików",
+  "admin.userOverview.tab.identities": "Urządzenia i IP",
+  "admin.userOverview.tab.sessions": "Sesje",
   "admin.userOverview.files-of.description":
     "Kto otwierał, podglądał lub pobierał udostępnienia tego konta. Jego własne wizyty są pominięte.",
-  "admin.userOverview.shares.none":
-    "Brak udostępnień",
-  "admin.userOverview.shares.share":
-    "Udostępnienie",
-  "admin.userOverview.shares.created":
-    "Utworzone",
-  "admin.userOverview.shares.expires":
-    "Wygasa",
-  "admin.userOverview.shares.files":
-    "Pliki",
-  "admin.userOverview.shares.size":
-    "Rozmiar",
-  "admin.userOverview.shares.views":
-    "Wyświetlenia",
-  "admin.userOverview.shares.state":
-    "Stan",
-  "admin.userOverview.shares.expired":
-    "Wygasłe",
-  "admin.userOverview.shares.blocked":
-    "Zablokowane",
-  "admin.userOverview.shares.password":
-    "Hasło",
-  "admin.userOverview.reverse-shares":
-    "Udostępnienia odwrotne",
-  "admin.userOverview.reverse-shares.created":
-    "Utworzone",
-  "admin.userOverview.reverse-shares.expires":
-    "Wygasanie udostępnień",
-  "admin.userOverview.reverse-shares.uses-left":
-    "Pozostałe użycia",
-  "admin.userOverview.reverse-shares.max-size":
-    "Maks. rozmiar",
-  "admin.userOverview.reverse-shares.received":
-    "Otrzymane",
-  "admin.userOverview.identities.deviceId":
-    "Urządzenia",
-  "admin.userOverview.identities.visitorId":
-    "Fingerprinty",
-  "admin.userOverview.identities.ipAddress":
-    "Adresy IP",
-  "admin.userOverview.identities.value":
-    "Wartość",
-  "admin.userOverview.identities.events":
-    "Zdarzenia",
-  "admin.userOverview.identities.first-seen":
-    "Pierwszy raz",
-  "admin.userOverview.identities.last-seen":
-    "Ostatni raz",
-  "admin.userOverview.sessions.none":
-    "Brak aktywnych sesji",
-  "admin.userOverview.sessions.created":
-    "Zalogowano",
-  "admin.userOverview.sessions.expires":
-    "Wygasa",
-  "admin.userOverview.sessions.method":
-    "Sposób",
-  "admin.userOverview.sessions.password":
-    "Hasło",
-  "admin.userOverview.sessions.revoke":
-    "Wyloguj wszędzie",
-  "admin.userOverview.sessions.revoke.title":
-    "Wylogować to konto wszędzie?",
+  "admin.userOverview.shares.none": "Brak udostępnień",
+  "admin.userOverview.shares.share": "Udostępnienie",
+  "admin.userOverview.shares.created": "Utworzone",
+  "admin.userOverview.shares.expires": "Wygasa",
+  "admin.userOverview.shares.files": "Pliki",
+  "admin.userOverview.shares.size": "Rozmiar",
+  "admin.userOverview.shares.views": "Wyświetlenia",
+  "admin.userOverview.shares.state": "Stan",
+  "admin.userOverview.shares.expired": "Wygasłe",
+  "admin.userOverview.shares.blocked": "Zablokowane",
+  "admin.userOverview.shares.password": "Hasło",
+  "admin.userOverview.reverse-shares": "Udostępnienia odwrotne",
+  "admin.userOverview.reverse-shares.created": "Utworzone",
+  "admin.userOverview.reverse-shares.expires": "Wygasanie udostępnień",
+  "admin.userOverview.reverse-shares.uses-left": "Pozostałe użycia",
+  "admin.userOverview.reverse-shares.max-size": "Maks. rozmiar",
+  "admin.userOverview.reverse-shares.received": "Otrzymane",
+  "admin.userOverview.identities.deviceId": "Urządzenia",
+  "admin.userOverview.identities.visitorId": "Fingerprinty",
+  "admin.userOverview.identities.ipAddress": "Adresy IP",
+  "admin.userOverview.identities.value": "Wartość",
+  "admin.userOverview.identities.events": "Zdarzenia",
+  "admin.userOverview.identities.first-seen": "Pierwszy raz",
+  "admin.userOverview.identities.last-seen": "Ostatni raz",
+  "admin.userOverview.sessions.none": "Brak aktywnych sesji",
+  "admin.userOverview.sessions.created": "Zalogowano",
+  "admin.userOverview.sessions.expires": "Wygasa",
+  "admin.userOverview.sessions.method": "Sposób",
+  "admin.userOverview.sessions.password": "Hasło",
+  "admin.userOverview.sessions.revoke": "Wyloguj wszędzie",
+  "admin.userOverview.sessions.revoke.title": "Wylogować to konto wszędzie?",
   "admin.userOverview.sessions.revoke.description":
     "Wszystkie sesje tego konta kończą się od razu, na każdym urządzeniu. Konto zostaje i może zalogować się ponownie.",
   "admin.userOverview.sessions.revoke.done":
@@ -488,7 +462,8 @@ export default {
   "admin.stats.now": "Teraz",
   "admin.stats.in-period": "Ostatnie {days} dni",
   "admin.stats.users": "Użytkownicy",
-  "admin.stats.users.hint": "{admins, plural, one {# administrator} few {# administratorów} many {# administratorów} other {# administratora}}, nowi: {new}",
+  "admin.stats.users.hint":
+    "{admins, plural, one {# administrator} few {# administratorów} many {# administratorów} other {# administratora}}, nowi: {new}",
   "admin.stats.shares": "Aktywne udostępnienia",
   "admin.stats.shares.hint": "nowe w tym okresie: {new}",
   "admin.stats.files": "Pliki",
@@ -513,7 +488,8 @@ export default {
   "admin.stats.series.storage": "Miejsce",
   "admin.stats.top": "Najaktywniejsi użytkownicy",
   "admin.stats.top.storage": "Miejsce",
-  "admin.stats.top.storage.hint": "Ile teraz zajmują ich aktywne udostępnienia.",
+  "admin.stats.top.storage.hint":
+    "Ile teraz zajmują ich aktywne udostępnienia.",
   "admin.stats.top.shares": "Udostępnienia",
   "admin.stats.top.shares.hint": "Aktywne udostępnienia w tej chwili.",
   "admin.stats.top.files": "Pliki",
@@ -645,13 +621,18 @@ export default {
   "upload.reverse-share.error.invalid.description":
     "Ten link do udostępniania odwrotnego wygasł lub jest nieprawidłowy.",
   "upload.error.not-allowed.title": "Tworzenie udziałów niedozwolone",
-  "upload.error.not-allowed.description": "Twoje konto nie ma uprawnień do przesyłania plików ani tworzenia udziałów.",
+  "upload.error.not-allowed.description":
+    "Twoje konto nie ma uprawnień do przesyłania plików ani tworzenia udziałów.",
   // Dropzone.tsx
   "upload.dropzone.title": "Prześlij pliki",
-  "upload.dropzone.description.mobile": "Dotknij tutaj, aby wybrać pojedyncze pliki, zdjęcia lub wideo. Aby przesłać folder, użyj poniższego przycisku. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
-  "upload.dropzone.description.mobile.no-folder": "Dotknij tutaj, aby wybrać pojedyncze pliki, zdjęcia lub wideo. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
-  "upload.dropzone.description.desktop": "Kliknij tutaj lub przeciągnij i upuść pojedyncze pliki, zdjęcia lub wideo. Użyj poniższego przycisku, aby przesłać folder, lub naciśnij {shortcut}, aby przesłać tekst ze schowka. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
-  "upload.dropzone.description.desktop.no-folder": "Kliknij tutaj lub przeciągnij i upuść pojedyncze pliki, zdjęcia lub wideo albo naciśnij {shortcut}, aby przesłać tekst ze schowka. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
+  "upload.dropzone.description.mobile":
+    "Dotknij tutaj, aby wybrać pojedyncze pliki, zdjęcia lub wideo. Aby przesłać folder, użyj poniższego przycisku. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
+  "upload.dropzone.description.mobile.no-folder":
+    "Dotknij tutaj, aby wybrać pojedyncze pliki, zdjęcia lub wideo. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
+  "upload.dropzone.description.desktop":
+    "Kliknij tutaj lub przeciągnij i upuść pojedyncze pliki, zdjęcia lub wideo. Użyj poniższego przycisku, aby przesłać folder, lub naciśnij {shortcut}, aby przesłać tekst ze schowka. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
+  "upload.dropzone.description.desktop.no-folder":
+    "Kliknij tutaj lub przeciągnij i upuść pojedyncze pliki, zdjęcia lub wideo albo naciśnij {shortcut}, aby przesłać tekst ze schowka. Maksymalny łączny rozmiar przesyłania: {maxSize}.",
   "upload.dropzone.notify.file-too-big":
     "Twoje pliki przekraczają maksymalny rozmiar {maxSize}.",
   "upload.dropzone.glass.files.title": "Pliki",
@@ -667,10 +648,12 @@ export default {
   "share.precision.from": "Udostępnia {name}",
   "upload.precision.add-files": "Dodaj pliki",
   "upload.precision.add-folder": "Dodaj folder",
-  "upload.precision.files-hint": "Albo upuść pliki w dowolnym miejscu strony. Do {maxSize} na udział.",
+  "upload.precision.files-hint":
+    "Albo upuść pliki w dowolnym miejscu strony. Do {maxSize} na udział.",
   "upload.precision.folder-hint": "Zachowuje strukturę folderu w udziale.",
   "upload.precision.drop": "Upuść, żeby dodać pliki",
-  "upload.precision.summary": "{count, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}, {size} z {max}",
+  "upload.precision.summary":
+    "{count, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}, {size} z {max}",
   "upload.precision.uploading": "Wysyłanie plików",
   "upload.precision.progress": "{done} z {total}",
   "upload.precision.done": "Gotowe!",
@@ -833,7 +816,8 @@ export default {
   "admin.config.general.app-name.description":
     "Nazwa aplikacji, dostępna też jako {appName} w każdym szablonie maila",
   "admin.config.general.show-auth-buttons": "Pokaż przyciski uwierzytelniania",
-  "admin.config.general.show-auth-buttons.description": "Czy wyświetlać przyciski logowania i rejestracji na stronach udziałów i przesyłania.",
+  "admin.config.general.show-auth-buttons.description":
+    "Czy wyświetlać przyciski logowania i rejestracji na stronach udziałów i przesyłania.",
   "admin.config.general.default-language": "Język domyślny",
   "admin.config.general.default-language.description":
     "Dotyczy to wszystkich użytkowników, każdy użytkownik może nadal spersonalizować swój język w swoim profilu.",
@@ -887,8 +871,10 @@ export default {
   "admin.config.appearance.tab.brand": "Marka",
   "admin.config.appearance.tab.advanced": "Zaawansowane",
   "admin.config.appearance.tab.default": "domyślny",
-  "admin.config.appearance.tab.standard.empty": "Standard nie ma własnych ustawień, korzysta z zakładki Ogólne.",
-  "admin.config.appearance.tab.precision.empty": "Precision nie ma jeszcze własnych ustawień, korzysta z zakładki Ogólne.",
+  "admin.config.appearance.tab.standard.empty":
+    "Standard nie ma własnych ustawień, korzysta z zakładki Ogólne.",
+  "admin.config.appearance.tab.precision.empty":
+    "Precision nie ma jeszcze własnych ustawień, korzysta z zakładki Ogólne.",
   "admin.config.appearance.glass-variant": "Wariant szkła",
   "admin.config.appearance.glass-variant.description":
     "Regular mocniej rozmywa i zachowuje czytelność tekstu. Clear jest bardziej przezroczysty i najlepiej wygląda na kolorowym tle. Menu i okna dialogowe zawsze używają regular.",
@@ -912,11 +898,16 @@ export default {
   "admin.config.appearance.glass-background-url": "Adres tapety",
   "admin.config.appearance.glass-background-url.description":
     "Wybierz tapetę z galerii, wgraj własną albo podaj adres http(s). Galeria pokazuje zdjęcia, gdy tło jest ustawione na zdjęcie, i filmy, gdy jest ustawione na wideo. Wideo gra bez dźwięku w pętli, a dla osób, które proszą o mniej ruchu, zatrzymuje się na pierwszej klatce.",
-  "admin.wallpapers.built-in.alpine-lake": "Jezioro alpejskie, od dnia do nocy (wbudowana)",
-  "admin.wallpapers.built-in.alpine-flight": "Lot nad Alpami, od dnia do nocy (wbudowana)",
-  "admin.wallpapers.built-in.lake-voyage": "Rejs po jeziorze, od dnia do nocy (wbudowana)",
-  "admin.wallpapers.built-in.nordic-balloons": "Balony nad fiordem, od dnia do nocy (wbudowana)",
-  "admin.wallpapers.built-in.landwasser-passage": "Wiadukt Landwasser, od dnia do nocy (wbudowana)",
+  "admin.wallpapers.built-in.alpine-lake":
+    "Jezioro alpejskie, od dnia do nocy (wbudowana)",
+  "admin.wallpapers.built-in.alpine-flight":
+    "Lot nad Alpami, od dnia do nocy (wbudowana)",
+  "admin.wallpapers.built-in.lake-voyage":
+    "Rejs po jeziorze, od dnia do nocy (wbudowana)",
+  "admin.wallpapers.built-in.nordic-balloons":
+    "Balony nad fiordem, od dnia do nocy (wbudowana)",
+  "admin.wallpapers.built-in.landwasser-passage":
+    "Wiadukt Landwasser, od dnia do nocy (wbudowana)",
   "admin.wallpapers.built-in.orbital-quiet": "Cisza na orbicie (wbudowana)",
   "admin.wallpapers.built-in.dunes": "Wydmy (wbudowana)",
   "admin.wallpapers.built-in.lagoon": "Laguna (wbudowana)",
@@ -935,17 +926,28 @@ export default {
   "admin.wallpapers.empty": "Nie ma jeszcze żadnego wideo. Wgraj je poniżej.",
   "admin.wallpapers.too-large": "Plik jest za duży, maksymalnie {max}.",
   "admin.wallpapers.delete.title": "Usuń tapetę",
-  "admin.wallpapers.delete.description": "{name} zostanie usunięta na stałe. Jeśli to obecna tapeta, tło wróci do gradientu.",
-  "admin.wallpapers.requirements.title": "Jaka tapeta dobrze wygląda na dużych ekranach",
-  "admin.wallpapers.requirements.image.1": "Rozdzielczość: 3840 × 2160 (4K) lub więcej pokrywa każdy popularny ekran, także laptopy o dużej gęstości pikseli. 2560 × 1440 wystarczy na większość ekranów. 1920 × 1080 zaczyna być miękkie na dużych ekranach.",
-  "admin.wallpapers.requirements.image.2": "Kształt: poziomo 16:9. Zdjęcie wypełnia okno, a jego brzegi są ucinane na szerszych lub wyższych ekranach, np. monitorach ultrawide i telefonach, więc trzymaj główny motyw blisko środka.",
-  "admin.wallpapers.requirements.image.3": "Format: JPG albo WebP w jakości około 80%, najlepiej poniżej 5 MB, żeby strony ładowały się szybko. PNG tylko dla płaskiej grafiki. Maksymalnie 20 MB.",
-  "admin.wallpapers.requirements.image.4": "Najlepiej sprawdzają się spokojne zdjęcia: szkło rozmywa to, co jest pod nim, a zdjęcie pełne szczegółów albo bardzo jasne utrudnia czytanie tekstu na stronie.",
-  "admin.wallpapers.requirements.video.1": "Rozdzielczość: 1920 × 1080 wystarczy na większość ekranów. 3840 × 2160 tylko na duże ekrany i tylko wtedy, gdy plik zostaje mały.",
-  "admin.wallpapers.requirements.video.2": "Format: MP4 (H.264) działa wszędzie, WebM (VP9 albo AV1) jest mniejszy. Wideo zawsze gra bez dźwięku, więc ścieżkę dźwiękową można pominąć. Maksymalnie 60 MB.",
-  "admin.wallpapers.requirements.video.3": "Długość: krótka pętla 10 do 30 sekund, której koniec płynnie przechodzi w początek, najlepiej poniżej 15 MB, bo każdy odwiedzający ją pobiera.",
-  "admin.wallpapers.requirements.video.4": "Ruch: powolny i spokojny. Szybkie albo migające wideo rozprasza i może być trudne dla części osób. Osoby, które proszą o mniej ruchu, widzą tylko pierwszą klatkę.",
-  "admin.wallpapers.requirements.video.5": "Kształt: jak przy zdjęciach, poziomo 16:9 z motywem blisko środka.",
+  "admin.wallpapers.delete.description":
+    "{name} zostanie usunięta na stałe. Jeśli to obecna tapeta, tło wróci do gradientu.",
+  "admin.wallpapers.requirements.title":
+    "Jaka tapeta dobrze wygląda na dużych ekranach",
+  "admin.wallpapers.requirements.image.1":
+    "Rozdzielczość: 3840 × 2160 (4K) lub więcej pokrywa każdy popularny ekran, także laptopy o dużej gęstości pikseli. 2560 × 1440 wystarczy na większość ekranów. 1920 × 1080 zaczyna być miękkie na dużych ekranach.",
+  "admin.wallpapers.requirements.image.2":
+    "Kształt: poziomo 16:9. Zdjęcie wypełnia okno, a jego brzegi są ucinane na szerszych lub wyższych ekranach, np. monitorach ultrawide i telefonach, więc trzymaj główny motyw blisko środka.",
+  "admin.wallpapers.requirements.image.3":
+    "Format: JPG albo WebP w jakości około 80%, najlepiej poniżej 5 MB, żeby strony ładowały się szybko. PNG tylko dla płaskiej grafiki. Maksymalnie 20 MB.",
+  "admin.wallpapers.requirements.image.4":
+    "Najlepiej sprawdzają się spokojne zdjęcia: szkło rozmywa to, co jest pod nim, a zdjęcie pełne szczegółów albo bardzo jasne utrudnia czytanie tekstu na stronie.",
+  "admin.wallpapers.requirements.video.1":
+    "Rozdzielczość: 1920 × 1080 wystarczy na większość ekranów. 3840 × 2160 tylko na duże ekrany i tylko wtedy, gdy plik zostaje mały.",
+  "admin.wallpapers.requirements.video.2":
+    "Format: MP4 (H.264) działa wszędzie, WebM (VP9 albo AV1) jest mniejszy. Wideo zawsze gra bez dźwięku, więc ścieżkę dźwiękową można pominąć. Maksymalnie 60 MB.",
+  "admin.wallpapers.requirements.video.3":
+    "Długość: krótka pętla 10 do 30 sekund, której koniec płynnie przechodzi w początek, najlepiej poniżej 15 MB, bo każdy odwiedzający ją pobiera.",
+  "admin.wallpapers.requirements.video.4":
+    "Ruch: powolny i spokojny. Szybkie albo migające wideo rozprasza i może być trudne dla części osób. Osoby, które proszą o mniej ruchu, widzą tylko pierwszą klatkę.",
+  "admin.wallpapers.requirements.video.5":
+    "Kształt: jak przy zdjęciach, poziomo 16:9 z motywem blisko środka.",
   "admin.config.appearance.glass-upload-panel": "Wysyłanie jak WeTransfer",
   "admin.config.appearance.glass-upload-panel.description":
     "Strona wysyłki staje się jednym szklanym panelem: dodawanie plików albo folderu, lista plików i opcje udziału w jednym miejscu, upuszczanie plików w dowolnym miejscu strony, duży pierścień postępu i link w tym samym panelu. Strona pobierania dostaje jeden panel z dużym przyciskiem Pobierz wszystko. Precision zawsze działa w ten sposób.",
@@ -958,7 +960,8 @@ export default {
   "admin.config.security.audit-log-enabled": "Rejestrowanie zdarzeń",
   "admin.config.security.audit-log-enabled.description":
     "Zapisuje logowania, wysyłki, pobrania i wyświetlenia udziałów w dzienniku audytu oraz to, kto otworzył dany udział, w jego logu dostępu. Po wyłączeniu nic nowego nie jest zapisywane.",
-  "admin.config.security.audit-log-retention-days": "Przechowywanie dziennika audytu",
+  "admin.config.security.audit-log-retention-days":
+    "Przechowywanie dziennika audytu",
   "admin.config.security.audit-log-retention-days.description":
     "Liczba dni przechowywania dziennika audytu, starsze wpisy są usuwane co noc. 0 przechowuje go zawsze.",
   "admin.config.security.secure-cookies": "Bezpieczne pliki cookie",
@@ -1103,7 +1106,8 @@ export default {
     "Jak działa przycisk „Pobierz wszystko” w udostępnieniu. Zip tworzony po przesłaniu jest gotowy od razu, ale zajmuje drugie tyle miejsca co pliki. Zip tworzony w locie nie zajmuje miejsca, ale obciąża procesor przy każdym pobraniu i nie pokazuje postępu. Osobne pliki pobierają się jeden po drugim, a przeglądarka raz zapyta, czy strona może pobrać kilka plików.",
   "admin.config.share.download-all.disabled": "Wyłączone",
   "admin.config.share.download-all.zip-prebuilt": "Zip tworzony po przesłaniu",
-  "admin.config.share.download-all.zip-on-the-fly": "Zip tworzony w trakcie pobierania",
+  "admin.config.share.download-all.zip-on-the-fly":
+    "Zip tworzony w trakcie pobierania",
   "admin.config.share.download-all.files": "Osobne pliki, jeden po drugim",
   "admin.config.share.zip-compression-level": "Poziom kompresji Zip",
   "admin.config.share.zip-compression-level.description":
@@ -1180,7 +1184,8 @@ export default {
   "admin.config.oauth.disable-password.description":
     "Czy wyłączyć logowanie za pomocą hasła\nUpewnij się, że dostawca OAuth jest poprawnie skonfigurowany przed aktywacją tej opcji, aby uniknąć zablokowania dostępu.",
   "admin.config.oauth.allowed-hosts": "Dozwolone hosty OAuth",
-  "admin.config.oauth.allowed-hosts.description": "Rozdzielona przecinkami lista dodatkowych nazw hostów dozwolonych przy logowaniu przez OAuth (np. share.internal.example.com).",
+  "admin.config.oauth.allowed-hosts.description":
+    "Rozdzielona przecinkami lista dodatkowych nazw hostów dozwolonych przy logowaniu przez OAuth (np. share.internal.example.com).",
   "admin.config.oauth.github-enabled": "GitHub",
   "admin.config.oauth.github-enabled.description":
     "Czy login na GitHub jest włączony",
@@ -1289,8 +1294,10 @@ export default {
     "Nazwa atrybutu adresu e-mail użytkownika",
   "admin.config.ldap.field-name-email.description":
     "Nazwa atrybutu LDAP dla adresu e-mail użytkownika.",
-  "admin.config.ldap.field-name-display-name": "Nazwa atrybutu wyświetlanej nazwy użytkownika",
-  "admin.config.ldap.field-name-display-name.description": "Nazwa atrybutu LDAP dla wyświetlanej nazwy użytkownika.",
+  "admin.config.ldap.field-name-display-name":
+    "Nazwa atrybutu wyświetlanej nazwy użytkownika",
+  "admin.config.ldap.field-name-display-name.description":
+    "Nazwa atrybutu LDAP dla wyświetlanej nazwy użytkownika.",
   "admin.config.notify.success":
     "Konfiguracja została pomyślnie zaktualizowana.",
   "admin.config.notify.logo-success":
@@ -1373,7 +1380,8 @@ export default {
   "error.msg.user_not_allowed": "Nie możesz się zalogować.",
   "error.msg.cannot_get_user_info":
     "Nie można pobrać informacji o użytkowniku z tego konta {0}.",
-  "error.msg.oidc_configuration_error": "Nie udało się pobrać konfiguracji OpenID Connect od dostawcy tożsamości.",
+  "error.msg.oidc_configuration_error":
+    "Nie udało się pobrać konfiguracji OpenID Connect od dostawcy tożsamości.",
   "error.param.provider_github": "GitHub",
   "error.param.provider_google": "Google",
   "error.param.provider_microsoft": "Microsoft",
@@ -1418,7 +1426,8 @@ export default {
   "common.error.exact-length": "Musi mieć dokładnie {length} znaków",
   "common.error.invalid-number": "Musi być liczbą",
   "common.error.field-required": "To pole jest wymagane",
-  "common.error.name.invalid-chars": "Może zawierać tylko litery, spacje, przecinki, kropki, apostrofy lub myślniki",
+  "common.error.name.invalid-chars":
+    "Może zawierać tylko litery, spacje, przecinki, kropki, apostrofy lub myślniki",
   "common.error.password.lowercase":
     "Hasło musi zawierać co najmniej jedną małą literę",
   "common.error.password.uppercase":

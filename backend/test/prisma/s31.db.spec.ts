@@ -67,3 +67,78 @@ it("expires stale events and escalates after expiry", async () => {
     (await restarted.snapshot()).bans[0].until - Date.now(),
   ).toBeGreaterThan(23 * 3600000);
 });
+
+describe("dry run", () => {
+  const attack = async (service: Section31Service) => {
+    for (const user of ["a", "b", "c", "d", "e"])
+      await service.failed(address, user);
+  };
+  it("pretends to ban, says so and blocks nobody", async () => {
+    const service = await start();
+    expect(service.wouldDeny(address)).toBe(false);
+    await attack(service);
+    expect(service.wouldDeny(address)).toBe(true);
+    expect(service.wouldDeny("192.0.2.46")).toBe(false);
+    expect(service.denied(address)).toBe(false);
+    await service.rehearse(address, "refusedKnown");
+    await service.rehearse(address, "refusedWrong");
+    await service.rehearse("192.0.2.46", "refusedWrong");
+    const { rehearsal, bans } = await service.snapshot();
+    expect(bans).toHaveLength(0);
+    expect(rehearsal).toMatchObject({
+      bans: 1,
+      refusedKnown: 1,
+      refusedNew: 0,
+      refusedWrong: 2,
+    });
+    expect(rehearsal.addresses[0]).toMatchObject({
+      address,
+      bans: 1,
+      signals: ["odo"],
+      refusedKnown: 1,
+    });
+  });
+  it("survives a restart but never becomes a real ban", async () => {
+    await attack(await start());
+    const service = await start();
+    expect(service.wouldDeny(address)).toBe(true);
+    await service.save({ ...new Policy(), mode: "protect" });
+    expect(service.denied(address)).toBe(false);
+    expect((await start()).denied(address)).toBe(false);
+  });
+  it("only knows a browser by an earlier sign-in to the same account", async () => {
+    const service = await start();
+    const device = "ab".repeat(16);
+    const [one, two] = await Promise.all(
+      ["dry_one", "dry_two"].map((username) =>
+        db.user.create({
+          data: { username, email: username + "@example.org" },
+        }),
+      ),
+    );
+    const entry = await db.auditLog.create({
+      data: {
+        userId: one.id,
+        deviceId: device,
+        ipAddress: address,
+        userAgent: "",
+        action: "AUTH_LOGIN_SUCCESS",
+      },
+    });
+    const later = new Date(Date.now() + 1000);
+    const known = (login: object, id = device, before = later) =>
+      service.knownBrowser(login, id, before);
+    try {
+      expect(await known({ username: "dry_one" })).toBe(true);
+      expect(await known({ email: "Dry_One@example.org" })).toBe(true);
+      expect(await known({ username: "dry_two" })).toBe(false);
+      expect(await known({ username: "dry_one" }, "cd".repeat(16))).toBe(false);
+      expect(await known({ username: "dry_one" }, device, new Date(0))).toBe(
+        false,
+      );
+    } finally {
+      await db.auditLog.delete({ where: { id: entry.id } });
+      await db.user.deleteMany({ where: { id: { in: [one.id, two.id] } } });
+    }
+  });
+});

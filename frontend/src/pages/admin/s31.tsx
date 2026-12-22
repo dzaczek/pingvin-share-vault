@@ -31,11 +31,20 @@ interface Policy {
   minutes: number;
   starfleet: string;
 }
+const outcomes = ["refusedKnown", "refusedNew", "refusedWrong"] as const;
+type Totals = Record<"bans" | (typeof outcomes)[number], number>;
 interface Snapshot {
   labels: Record<string, string>;
   policy: Policy;
   locked: boolean;
   bans: { address: string; until: number }[];
+  rehearsal: Totals & {
+    addresses: (Totals & {
+      address: string;
+      signals: string[];
+      last: string;
+    })[];
+  };
   events: {
     id: number;
     at: string;
@@ -76,7 +85,7 @@ export default function Bridge() {
         <Loader />
       </Center>
     );
-  const { labels: t, bans, events, locked } = data;
+  const { labels: t, bans, events, locked, rehearsal } = data;
   const disabled = busy || locked;
   const date = (value: string | number) =>
     new Date(value).toLocaleString(locale);
@@ -182,6 +191,54 @@ export default function Bridge() {
           </Group>
         </Stack>
       </Paper>
+      <Title order={4}>{t.dryRun}</Title>
+      <Text size="sm" c="dimmed">
+        {t.dryRunHint}
+      </Text>
+      <SimpleGrid cols={{ base: 2, md: 4 }}>
+        {(["bans", ...outcomes] as const).map((key) => (
+          <Paper key={key} withBorder radius="md" p="md">
+            <Text
+              fz={28}
+              fw={650}
+              c={rehearsal[key] && /Known|New/.test(key) ? "orange" : undefined}
+            >
+              {rehearsal[key]}
+            </Text>
+            <Text size="sm">{key === "bans" ? t.shadowBans : t[key]}</Text>
+          </Paper>
+        ))}
+      </SimpleGrid>
+      {rehearsal.addresses.length > 0 && (
+        <Table.ScrollContainer minWidth={750}>
+          <Table striped>
+            <Table.Thead>
+              <Table.Tr>
+                {["address", "signals", "shadowBans", ...outcomes, "last"].map(
+                  (key) => (
+                    <Table.Th key={key}>{t[key]}</Table.Th>
+                  ),
+                )}
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {rehearsal.addresses.map((row) => (
+                <Table.Tr key={row.address}>
+                  <Table.Td>{row.address}</Table.Td>
+                  <Table.Td>
+                    {row.signals.map((signal) => t[signal]).join(", ")}
+                  </Table.Td>
+                  <Table.Td>{row.bans}</Table.Td>
+                  {outcomes.map((key) => (
+                    <Table.Td key={key}>{row[key]}</Table.Td>
+                  ))}
+                  <Table.Td>{date(row.last)}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      )}
       <Title order={4}>
         {t.bans} ({bans.length})
       </Title>

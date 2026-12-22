@@ -1,22 +1,36 @@
 export default {
   "sealed.badge": "Encrypted",
   "admin.users.edit.permissions.allow-encrypted": "Allow encrypted shares",
-  "admin.users.edit.permissions.allow-encrypted.description": "Optional for signed-in senders using local storage. Requires ClamAV.",
+  "admin.users.edit.permissions.allow-encrypted.description":
+    "Optional for signed-in senders using local storage. Requires ClamAV.",
   "sealed.enable": "Encrypt files",
-  "sealed.warning": "The browser sends both copies. The server scans the clear copy with ClamAV, then deletes it. Names and sizes remain visible. Copy the full link yourself. A lost key cannot be recovered.",
-  "sealed.failed": "Upload or scanning failed. The share was not published. Check your connection, permissions and ClamAV.",
+  "sealed.warning":
+    "The browser sends both copies. The server scans the clear copy with ClamAV, then deletes it. Names and sizes remain visible. Copy the full link yourself. A lost key cannot be recovered.",
+  "sealed.failed":
+    "The upload did not finish. The share was not published. Check your connection and try again.",
+  "sealed.infected":
+    "The virus scanner found malware. The share was not published and the files were deleted.",
+  "sealed.unscanned":
+    "The virus scanner could not check a file, it may be larger than the scanner accepts. The share was not published. Ask the administrator to check ClamAV and its size limits.",
+  "admin.scannerMissing":
+    "The virus scanner (ClamAV) does not answer. Encrypted shares cannot be sent until it is back.",
   "sealed.scan": "Scanning the clear copy…",
   "sealed.ready": "Your encrypted link",
-  "sealed.keep": "Save the entire link before closing this page. Anyone with it has the key. It cannot be retrieved from your account.",
+  "sealed.keep":
+    "Save the entire link before closing this page. Anyone with it has the key. It cannot be retrieved from your account.",
   "sealed.close": "Clear link and start over",
   "sealed.copied": "Copied",
   "sealed.title": "Encrypted share",
-  "sealed.check": "Your browser decrypts the download and checks it against the copy scanned by ClamAV.",
+  "sealed.check":
+    "Your browser decrypts the download and checks it against the copy scanned by ClamAV.",
   "sealed.save": "Decrypt and save",
   "sealed.missing": "Open the full link including #key= from the sender.",
-  "sealed.invalid": "Could not verify the file. Check your key and connection. The download was discarded.",
-  "sealed.browser": "For files above 128 MiB use a desktop browser supporting streaming saves, such as Chrome or Edge.",
-"share.gallery": "Photo gallery", "upload.sharedError": "Could not open shared files. Select them again.",
+  "sealed.invalid":
+    "Could not verify the file. Check your key and connection. The download was discarded.",
+  "sealed.browser":
+    "For files above 128 MiB use a desktop browser supporting streaming saves, such as Chrome or Edge.",
+  "share.gallery": "Photo gallery",
+  "upload.sharedError": "Could not open shared files. Select them again.",
 
   "reverse.private": "Private description",
   "reverse.easy": "Upload immediately when files are selected",
@@ -96,8 +110,7 @@ export default {
 
   // /auth/verify
   "verify.title": "Verify Account",
-  "verify.success":
-    "Your account has been verified. You can now sign in.",
+  "verify.success": "Your account has been verified. You can now sign in.",
   "verify.error": "The verification link is invalid or has expired.",
   "verify.button.signin": "Go to Sign In",
   "verify.info.title": "Account Verification",
@@ -395,112 +408,64 @@ export default {
 
   // /admin/users/[id]
   "admin.userOverview.not-found": "This account could not be loaded",
-  "admin.userOverview.created":
-    "Account created {date}",
-  "admin.userOverview.badge.totp":
-    "2FA on",
-  "admin.userOverview.badge.no-totp":
-    "No 2FA",
-  "admin.userOverview.badge.inactive":
-    "Not activated",
-  "admin.userOverview.badge.no-password":
-    "No password",
-  "admin.userOverview.stat.storage":
-    "Storage",
-  "admin.userOverview.stat.storage.of":
-    "of {quota} quota",
-  "admin.userOverview.stat.storage.no-quota":
-    "No quota",
-  "admin.userOverview.stat.shares":
-    "Active shares",
+  "admin.userOverview.created": "Account created {date}",
+  "admin.userOverview.badge.totp": "2FA on",
+  "admin.userOverview.badge.no-totp": "No 2FA",
+  "admin.userOverview.badge.inactive": "Not activated",
+  "admin.userOverview.badge.no-password": "No password",
+  "admin.userOverview.stat.storage": "Storage",
+  "admin.userOverview.stat.storage.of": "of {quota} quota",
+  "admin.userOverview.stat.storage.no-quota": "No quota",
+  "admin.userOverview.stat.shares": "Active shares",
   "admin.userOverview.stat.shares.hint":
     "{expired, plural, other {# expired}}, {reverse, plural, one {# reverse share} other {# reverse shares}}",
-  "admin.userOverview.stat.last-login":
-    "Last login",
+  "admin.userOverview.stat.last-login": "Last login",
   "admin.userOverview.stat.last-login.hint":
     "{failed, plural, one {# failed login} other {# failed logins}} in 30 days",
-  "admin.userOverview.stat.devices":
-    "Devices",
+  "admin.userOverview.stat.devices": "Devices",
   "admin.userOverview.stat.devices.hint":
     "{ips, plural, one {# IP address} other {# IP addresses}}, {sessions, plural, one {# active session} other {# active sessions}}",
   "admin.userOverview.permissions":
     "Shares {share} · Reverse shares {reverse} · Max shares {maxShares} · Max reverse shares {maxReverseShares} · Max share size {shareSize}",
-  "admin.userOverview.tab.shares":
-    "Shares",
-  "admin.userOverview.tab.logins":
-    "Logins",
-  "admin.userOverview.tab.uploads":
-    "Uploads",
-  "admin.userOverview.tab.downloads":
-    "Downloads",
-  "admin.userOverview.tab.files-of":
-    "Downloads of their files",
-  "admin.userOverview.tab.identities":
-    "Devices and IPs",
-  "admin.userOverview.tab.sessions":
-    "Sessions",
+  "admin.userOverview.tab.shares": "Shares",
+  "admin.userOverview.tab.logins": "Logins",
+  "admin.userOverview.tab.uploads": "Uploads",
+  "admin.userOverview.tab.downloads": "Downloads",
+  "admin.userOverview.tab.files-of": "Downloads of their files",
+  "admin.userOverview.tab.identities": "Devices and IPs",
+  "admin.userOverview.tab.sessions": "Sessions",
   "admin.userOverview.files-of.description":
     "Who opened, previewed or downloaded the shares of this account. Their own visits are left out.",
-  "admin.userOverview.shares.none":
-    "No shares",
-  "admin.userOverview.shares.share":
-    "Share",
-  "admin.userOverview.shares.created":
-    "Created",
-  "admin.userOverview.shares.expires":
-    "Expires",
-  "admin.userOverview.shares.files":
-    "Files",
-  "admin.userOverview.shares.size":
-    "Size",
-  "admin.userOverview.shares.views":
-    "Views",
-  "admin.userOverview.shares.state":
-    "State",
-  "admin.userOverview.shares.expired":
-    "Expired",
-  "admin.userOverview.shares.blocked":
-    "Blocked",
-  "admin.userOverview.shares.password":
-    "Password",
-  "admin.userOverview.reverse-shares":
-    "Reverse shares",
-  "admin.userOverview.reverse-shares.created":
-    "Created",
-  "admin.userOverview.reverse-shares.expires":
-    "Shares expire",
-  "admin.userOverview.reverse-shares.uses-left":
-    "Uses left",
-  "admin.userOverview.reverse-shares.max-size":
-    "Max size",
-  "admin.userOverview.reverse-shares.received":
-    "Received",
-  "admin.userOverview.identities.deviceId":
-    "Devices",
-  "admin.userOverview.identities.visitorId":
-    "Fingerprints",
-  "admin.userOverview.identities.ipAddress":
-    "IP addresses",
-  "admin.userOverview.identities.value":
-    "Value",
-  "admin.userOverview.identities.events":
-    "Events",
-  "admin.userOverview.identities.first-seen":
-    "First seen",
-  "admin.userOverview.identities.last-seen":
-    "Last seen",
-  "admin.userOverview.sessions.none":
-    "No active sessions",
-  "admin.userOverview.sessions.created":
-    "Signed in",
-  "admin.userOverview.sessions.expires":
-    "Expires",
-  "admin.userOverview.sessions.method":
-    "Method",
-  "admin.userOverview.sessions.password":
-    "Password",
-  "admin.userOverview.sessions.revoke":
-    "Sign out everywhere",
+  "admin.userOverview.shares.none": "No shares",
+  "admin.userOverview.shares.share": "Share",
+  "admin.userOverview.shares.created": "Created",
+  "admin.userOverview.shares.expires": "Expires",
+  "admin.userOverview.shares.files": "Files",
+  "admin.userOverview.shares.size": "Size",
+  "admin.userOverview.shares.views": "Views",
+  "admin.userOverview.shares.state": "State",
+  "admin.userOverview.shares.expired": "Expired",
+  "admin.userOverview.shares.blocked": "Blocked",
+  "admin.userOverview.shares.password": "Password",
+  "admin.userOverview.reverse-shares": "Reverse shares",
+  "admin.userOverview.reverse-shares.created": "Created",
+  "admin.userOverview.reverse-shares.expires": "Shares expire",
+  "admin.userOverview.reverse-shares.uses-left": "Uses left",
+  "admin.userOverview.reverse-shares.max-size": "Max size",
+  "admin.userOverview.reverse-shares.received": "Received",
+  "admin.userOverview.identities.deviceId": "Devices",
+  "admin.userOverview.identities.visitorId": "Fingerprints",
+  "admin.userOverview.identities.ipAddress": "IP addresses",
+  "admin.userOverview.identities.value": "Value",
+  "admin.userOverview.identities.events": "Events",
+  "admin.userOverview.identities.first-seen": "First seen",
+  "admin.userOverview.identities.last-seen": "Last seen",
+  "admin.userOverview.sessions.none": "No active sessions",
+  "admin.userOverview.sessions.created": "Signed in",
+  "admin.userOverview.sessions.expires": "Expires",
+  "admin.userOverview.sessions.method": "Method",
+  "admin.userOverview.sessions.password": "Password",
+  "admin.userOverview.sessions.revoke": "Sign out everywhere",
   "admin.userOverview.sessions.revoke.title":
     "Sign this account out everywhere?",
   "admin.userOverview.sessions.revoke.description":
@@ -521,7 +486,8 @@ export default {
   "admin.stats.now": "Right now",
   "admin.stats.in-period": "Last {days} days",
   "admin.stats.users": "Users",
-  "admin.stats.users.hint": "{admins, plural, one {# admin} other {# admins}}, {new} new",
+  "admin.stats.users.hint":
+    "{admins, plural, one {# admin} other {# admins}}, {new} new",
   "admin.stats.shares": "Active shares",
   "admin.stats.shares.hint": "{new} new in this period",
   "admin.stats.files": "Files",
@@ -556,7 +522,8 @@ export default {
   "admin.stats.top.downloads": "Downloads",
   "admin.stats.top.downloads.hint":
     "How often their files were downloaded in this period. Shares that are already deleted do not count.",
-  "admin.stats.top.files-count": "{count, plural, one {# file} other {# files}}",
+  "admin.stats.top.files-count":
+    "{count, plural, one {# file} other {# files}}",
   "admin.stats.shards": "Shards",
   "admin.stats.shards.shard": "Shard",
   "admin.stats.shards.bytes": "Uploaded",
@@ -706,10 +673,12 @@ export default {
   "share.precision.from": "Shared by {name}",
   "upload.precision.add-files": "Add files",
   "upload.precision.add-folder": "Add a folder",
-  "upload.precision.files-hint": "Or drop files anywhere on the page. Up to {maxSize} per share.",
+  "upload.precision.files-hint":
+    "Or drop files anywhere on the page. Up to {maxSize} per share.",
   "upload.precision.folder-hint": "Keeps the folder structure in the share.",
   "upload.precision.drop": "Drop to add your files",
-  "upload.precision.summary": "{count, plural, one {# file} other {# files}}, {size} of {max}",
+  "upload.precision.summary":
+    "{count, plural, one {# file} other {# files}}, {size} of {max}",
   "upload.precision.uploading": "Sending your files",
   "upload.precision.progress": "{done} of {total}",
   "upload.precision.done": "You're done!",
@@ -934,8 +903,10 @@ export default {
   "admin.config.appearance.tab.brand": "Branding",
   "admin.config.appearance.tab.advanced": "Advanced",
   "admin.config.appearance.tab.default": "default",
-  "admin.config.appearance.tab.standard.empty": "Standard has no settings of its own, it follows the general tab.",
-  "admin.config.appearance.tab.precision.empty": "Precision has no settings of its own yet, it follows the general tab.",
+  "admin.config.appearance.tab.standard.empty":
+    "Standard has no settings of its own, it follows the general tab.",
+  "admin.config.appearance.tab.precision.empty":
+    "Precision has no settings of its own yet, it follows the general tab.",
   "admin.config.appearance.glass-variant": "Glass variant",
   "admin.config.appearance.glass-variant.description":
     "Regular blurs more and keeps text easy to read. Clear is more transparent and works best over a colorful background. Menus and dialogs always use regular.",
@@ -959,11 +930,16 @@ export default {
   "admin.config.appearance.glass-background-url": "Wallpaper address",
   "admin.config.appearance.glass-background-url.description":
     "Pick a wallpaper from the gallery, upload your own or give an http(s) address. The gallery shows images when the background is set to image and videos when it is set to video. A video plays muted in a loop and stays on its first frame for people who ask for less motion.",
-  "admin.wallpapers.built-in.alpine-lake": "Alpine lake, day to night (built in)",
-  "admin.wallpapers.built-in.alpine-flight": "Alpine flight, day to night (built in)",
-  "admin.wallpapers.built-in.lake-voyage": "Lake voyage, day to night (built in)",
-  "admin.wallpapers.built-in.nordic-balloons": "Nordic balloons, day to night (built in)",
-  "admin.wallpapers.built-in.landwasser-passage": "Landwasser viaduct, day to night (built in)",
+  "admin.wallpapers.built-in.alpine-lake":
+    "Alpine lake, day to night (built in)",
+  "admin.wallpapers.built-in.alpine-flight":
+    "Alpine flight, day to night (built in)",
+  "admin.wallpapers.built-in.lake-voyage":
+    "Lake voyage, day to night (built in)",
+  "admin.wallpapers.built-in.nordic-balloons":
+    "Nordic balloons, day to night (built in)",
+  "admin.wallpapers.built-in.landwasser-passage":
+    "Landwasser viaduct, day to night (built in)",
   "admin.wallpapers.built-in.orbital-quiet": "Orbital quiet (built in)",
   "admin.wallpapers.built-in.dunes": "Dunes (built in)",
   "admin.wallpapers.built-in.lagoon": "Lagoon (built in)",
@@ -982,17 +958,28 @@ export default {
   "admin.wallpapers.empty": "No videos yet. Upload one below.",
   "admin.wallpapers.too-large": "The file is too large, {max} at most.",
   "admin.wallpapers.delete.title": "Delete wallpaper",
-  "admin.wallpapers.delete.description": "{name} is removed for good. If it is the current wallpaper, the background goes back to the gradient.",
-  "admin.wallpapers.requirements.title": "What makes a good wallpaper for large screens",
-  "admin.wallpapers.requirements.image.1": "Resolution: 3840 × 2160 (4K) or more covers every common screen, including high density laptops. 2560 × 1440 is fine for most screens. 1920 × 1080 starts to look soft on large or high density screens.",
-  "admin.wallpapers.requirements.image.2": "Shape: 16:9 landscape. The picture fills the window and its edges are cut on wider or taller screens, such as ultrawide monitors and phones, so keep the subject near the middle.",
-  "admin.wallpapers.requirements.image.3": "Format: JPG or WebP at about 80% quality, ideally under 5 MB so pages load fast. PNG only for flat graphics. 20 MB at most.",
-  "admin.wallpapers.requirements.image.4": "Calm pictures work best: glass blurs what is behind it, and a busy or very bright picture makes text on the page harder to read.",
-  "admin.wallpapers.requirements.video.1": "Resolution: 1920 × 1080 is enough for most screens. Use 3840 × 2160 for large screens only if the file stays small.",
-  "admin.wallpapers.requirements.video.2": "Format: MP4 (H.264) plays everywhere, WebM (VP9 or AV1) is smaller. It always plays muted, so the sound track can be left out. 60 MB at most.",
-  "admin.wallpapers.requirements.video.3": "Length: a short loop of 10 to 30 seconds whose end flows into its start, ideally under 15 MB, since every visitor downloads it.",
-  "admin.wallpapers.requirements.video.4": "Motion: slow and calm. Fast or flashing video distracts and can be hard for some people. People who ask for less motion only see the first frame.",
-  "admin.wallpapers.requirements.video.5": "Shape: as for images, 16:9 landscape with the subject near the middle.",
+  "admin.wallpapers.delete.description":
+    "{name} is removed for good. If it is the current wallpaper, the background goes back to the gradient.",
+  "admin.wallpapers.requirements.title":
+    "What makes a good wallpaper for large screens",
+  "admin.wallpapers.requirements.image.1":
+    "Resolution: 3840 × 2160 (4K) or more covers every common screen, including high density laptops. 2560 × 1440 is fine for most screens. 1920 × 1080 starts to look soft on large or high density screens.",
+  "admin.wallpapers.requirements.image.2":
+    "Shape: 16:9 landscape. The picture fills the window and its edges are cut on wider or taller screens, such as ultrawide monitors and phones, so keep the subject near the middle.",
+  "admin.wallpapers.requirements.image.3":
+    "Format: JPG or WebP at about 80% quality, ideally under 5 MB so pages load fast. PNG only for flat graphics. 20 MB at most.",
+  "admin.wallpapers.requirements.image.4":
+    "Calm pictures work best: glass blurs what is behind it, and a busy or very bright picture makes text on the page harder to read.",
+  "admin.wallpapers.requirements.video.1":
+    "Resolution: 1920 × 1080 is enough for most screens. Use 3840 × 2160 for large screens only if the file stays small.",
+  "admin.wallpapers.requirements.video.2":
+    "Format: MP4 (H.264) plays everywhere, WebM (VP9 or AV1) is smaller. It always plays muted, so the sound track can be left out. 60 MB at most.",
+  "admin.wallpapers.requirements.video.3":
+    "Length: a short loop of 10 to 30 seconds whose end flows into its start, ideally under 15 MB, since every visitor downloads it.",
+  "admin.wallpapers.requirements.video.4":
+    "Motion: slow and calm. Fast or flashing video distracts and can be hard for some people. People who ask for less motion only see the first frame.",
+  "admin.wallpapers.requirements.video.5":
+    "Shape: as for images, 16:9 landscape with the subject near the middle.",
   "admin.config.appearance.glass-upload-panel": "Upload like WeTransfer",
   "admin.config.appearance.glass-upload-panel.description":
     "The upload page becomes one glass panel: add files or a folder, the file list and the share options in one place, drop files anywhere on the page, a large progress ring and the link in the same panel. The download page gets one panel with a big Download all button. Precision always works this way.",
@@ -1147,7 +1134,8 @@ export default {
     "How the download all button of a share works. A zip built after upload is ready at once but takes as much space again as the files. A zip built on the fly takes no space but costs CPU on every download and shows no progress. Separate files are downloaded one after another, and the browser asks once whether the site may do that.",
   "admin.config.share.download-all.disabled": "Off",
   "admin.config.share.download-all.zip-prebuilt": "Zip built after upload",
-  "admin.config.share.download-all.zip-on-the-fly": "Zip built while downloading",
+  "admin.config.share.download-all.zip-on-the-fly":
+    "Zip built while downloading",
   "admin.config.share.download-all.files": "Separate files, one after another",
   "admin.config.share.zip-compression-level": "Zip compression level",
   "admin.config.share.zip-compression-level.description":
@@ -1191,8 +1179,7 @@ export default {
   "admin.config.smtp.port": "Port",
   "admin.config.smtp.port.description": "Port of the SMTP server",
   "admin.config.smtp.email": "Email",
-  "admin.config.smtp.email.description":
-    "Email address used to send messages.",
+  "admin.config.smtp.email.description": "Email address used to send messages.",
   "admin.config.smtp.username": "Username",
   "admin.config.smtp.username.description": "Username of the SMTP server",
   "admin.config.smtp.password": "Password",
@@ -1330,7 +1317,8 @@ export default {
   "admin.config.ldap.field-name-email": "User email attribute name",
   "admin.config.ldap.field-name-email.description":
     "LDAP attribute containing the user’s email address.",
-  "admin.config.ldap.field-name-display-name": "User display name attribute name",
+  "admin.config.ldap.field-name-display-name":
+    "User display name attribute name",
   "admin.config.ldap.field-name-display-name.description":
     "LDAP attribute containing the user’s display name.",
   "admin.config.notify.success": "Configuration updated successfully.",

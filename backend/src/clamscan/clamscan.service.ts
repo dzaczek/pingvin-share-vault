@@ -4,6 +4,7 @@ import { quarantine, purge, exclusive } from "../file/encrypted";
 import { Injectable, Logger } from "@nestjs/common";
 import * as NodeClam from "clamscan";
 import * as fs from "fs";
+import { connect } from "net";
 import * as path from "path";
 import { Readable } from "stream";
 import { FileService } from "src/file/file.service";
@@ -61,6 +62,25 @@ export class ClamScanService {
       });
 
     return this.clamScan;
+  }
+
+  // Asks clamd directly, so an outage shows before anyone uploads a file.
+  async available(): Promise<boolean> {
+    const alive = await new Promise<boolean>((resolve) => {
+      const socket = connect({ host: CLAMAV_HOST, port: CLAMAV_PORT });
+      const finish = (answer: boolean) => {
+        socket.destroy();
+        resolve(answer);
+      };
+      socket.setTimeout(3000, () => finish(false));
+      socket.once("error", () => finish(false));
+      socket.once("close", () => finish(false));
+      socket.once("connect", () => socket.write("zPING\0"));
+      socket.once("data", (data) => finish(data.toString().startsWith("PONG")));
+    });
+    // it may have just come back, do not sit out the cooldown
+    if (alive && !this.clamScan) this.lastInitAttempt = 0;
+    return alive;
   }
 
   // scanStream() can fail mid-scan if ClamAV restarts, retry a few times
@@ -140,16 +160,23 @@ export class ClamScanService {
         where: identity,
         data: { scanStatus: status },
       });
-      if (changed.count) await this.discardEncrypted(share);
+      // the row stays until the next sweep, so the sender can learn why
+      if (changed.count) await this.discardEncrypted(share, true);
       else await purge(share);
     } catch {
       this.logger.error("Encrypted cleanup pending retry");
     }
   }
 
-  private async discardEncrypted(share: Share) {
+  private async discardEncrypted(share: Share, keepVerdict = false) {
     await purge(share);
     await this.fileService.deleteAllFiles(share.id, share.createdAt);
+    if (keepVerdict) {
+      await this.prisma.file.deleteMany({
+        where: { shareId: share.id, share: { createdAt: share.createdAt } },
+      });
+      return;
+    }
     await this.prisma.share.deleteMany({
       where: {
         id: share.id,

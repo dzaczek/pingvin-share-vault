@@ -57,8 +57,16 @@ export function probe(path: string, marker: string) {
     return "cms";
 }
 
+// All files of one share are one missing thing: a gallery whose share is gone
+// asks for every photo at once.
+export const missingKey = (path: string) =>
+  path.replace(/^(\/api\/shares\/[^/]+)\/.*/, "$1");
+
 type Hit = { time: number; key: string };
 export type Signal = "odo" | "missing" | "probe" | "cms" | "holodeck";
+// How a sign-in ended that enforcement would have refused.
+export const verdicts = ["refusedKnown", "refusedNew", "refusedWrong"] as const;
+export type Verdict = (typeof verdicts)[number];
 export class WindowScore {
   private logins: Hit[] = [];
   private paths: Hit[] = [];

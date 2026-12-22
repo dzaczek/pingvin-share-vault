@@ -1,5 +1,6 @@
 import EncryptedBadge from "../../components/share/EncryptedBadge";
-import { sendEncrypted } from "../../services/encryptedShare";
+import { ScanError, sendEncrypted } from "../../services/encryptedShare";
+import { getApiErrorMessage } from "../../utils/error.util";
 import { consumeSharedFiles } from "../../utils/shareTarget.util";
 import {
   Box,
@@ -184,8 +185,13 @@ const Upload = ({
         setSealedLink(
           origin.replace(/\/$/, "") + "/share/" + id + "#key=" + token,
         );
-      } catch {
-        toast.error(t("sealed.failed"));
+      } catch (e) {
+        toast.error(
+          e instanceof ScanError
+            ? t(e.infected ? "sealed.infected" : "sealed.unscanned")
+            : (getApiErrorMessage(e) ?? t("sealed.failed")),
+          { autoClose: false },
+        );
         await shareService.remove(id).catch(() => undefined);
       } finally {
         setScanning(false);

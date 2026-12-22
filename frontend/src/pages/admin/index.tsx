@@ -1,4 +1,4 @@
-import { Center, Grid, Paper, Stack, Text, Title } from "@mantine/core";
+import { Alert, Center, Grid, Paper, Stack, Text, Title } from "@mantine/core";
 import { createStyles } from "@mantine/emotion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -15,6 +15,7 @@ import { FormattedMessage } from "react-intl";
 import Meta from "../../components/Meta";
 import useTranslate from "../../hooks/useTranslate.hook";
 import configService from "../../services/config.service";
+import systemService from "../../services/system.service";
 import { shortCommit } from "../../utils/buildCommit";
 import { REPOSITORY_URL } from "../../utils/repository.util";
 
@@ -72,7 +73,13 @@ const Admin = () => {
     },
   ]);
 
+  const [scannerMissing, setScannerMissing] = useState(false);
+
   useEffect(() => {
+    systemService
+      .isScannerMissing()
+      .then(setScannerMissing)
+      .catch(() => undefined);
     configService
       .isNewReleaseAvailable()
       .then((isNewReleaseAvailable) => {
@@ -96,6 +103,11 @@ const Admin = () => {
       <Title mb={30} order={3}>
         <FormattedMessage id="admin.title" />
       </Title>
+      {scannerMissing && (
+        <Alert color="orange" mb="md">
+          <FormattedMessage id="admin.scannerMissing" />
+        </Alert>
+      )}
       <Stack justify="space-between" style={{ height: "calc(100vh - 180px)" }}>
         <Paper withBorder p={40}>
           <Grid>
