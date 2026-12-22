@@ -1,3 +1,4 @@
+import EncryptedBadge from "./EncryptedBadge";
 import {
   Alert,
   Button,
@@ -44,6 +45,7 @@ export default function SealedDownloads({ share }: { share: Share }) {
     <Paper p="lg" mx="auto" maw={760} withBorder>
       <Stack>
         <Meta title={t("sealed.title")} />
+        <EncryptedBadge />
         <Title order={3}>{share.name || share.id}</Title>
         {share.description && <Text>{share.description}</Text>}
         <Text size="sm">{t("sealed.check")}</Text>

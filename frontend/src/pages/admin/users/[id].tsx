@@ -1,3 +1,4 @@
+import EncryptedBadge from "../../../components/share/EncryptedBadge";
 import {
   Anchor,
   Badge,
@@ -450,6 +451,7 @@ const SharesTable = ({ overview }: { overview: UserOverview }) => {
                   >
                     {share.name || share.id}
                   </Anchor>
+                  {share.encrypted && <EncryptedBadge />}
                 </Table.Td>
                 <Table.Td>{date(share.createdAt)}</Table.Td>
                 <Table.Td>{expiry(share.expiration)}</Table.Td>

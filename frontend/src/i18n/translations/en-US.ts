@@ -1,4 +1,5 @@
 export default {
+  "sealed.badge": "Encrypted",
   "admin.users.edit.permissions.allow-encrypted": "Allow encrypted shares",
   "admin.users.edit.permissions.allow-encrypted.description": "Optional for signed-in senders using local storage. Requires ClamAV.",
   "sealed.enable": "Encrypt files",

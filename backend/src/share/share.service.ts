@@ -1,3 +1,4 @@
+import { pendingEncryptedUsage } from "../file/quarantineQuota";
 import { requireSender, exclusive, checkCapacity } from "../file/encrypted";
 import {
   BadRequestException,
@@ -30,7 +31,10 @@ import {
   parseRelativeDateToAbsolute,
 } from "src/utils/date.util";
 import { byteToHumanSizeString } from "src/utils/fileSize.util";
-import { getUserActiveStorageUsage } from "src/utils/storageQuota.util";
+import {
+  getShareSizeLimit,
+  getUserActiveStorageUsage,
+} from "src/utils/storageQuota.util";
 import { SHARE_DIRECTORY } from "../constants";
 import { CreateShareDTO } from "./dto/createShare.dto";
 import { UpdateShareDTO } from "./dto/updateShare.dto";
@@ -79,6 +83,7 @@ export class ShareService {
       (await this.reverseShareService.isValid(reverseShareToken))
         ? await this.reverseShareService.getByToken(reverseShareToken)
         : null;
+    let projectedBytes = share.size ?? 0;
     if (share.encrypted) {
       requireSender(user);
       if (
@@ -90,10 +95,17 @@ export class ShareService {
         throw new BadRequestException(
           "Encrypted shares require local storage and manual link delivery",
         );
-      await checkCapacity(
+      const stored = await checkCapacity(
         share.size ?? 0,
         Number(this.config.get("share.chunkSize")),
       );
+      const pending = await pendingEncryptedUsage(this.prisma, user.id);
+      if (
+        stored + pending.total >
+        getShareSizeLimit({ creator: user }, this.config.get("share.maxSize"))
+      )
+        throw new BadRequestException(this.i18n.t("file.maxSizeExceeded"));
+      projectedBytes = stored + pending.partial;
     }
     const quotaOwner = reverseShare ? reverseShare.creator : user;
 
@@ -128,9 +140,12 @@ export class ShareService {
       }
     }
 
-    if (share.size) {
+    if (projectedBytes) {
       const systemInfo = await this.systemService.getSystemInfo();
-      if (systemInfo && systemInfo.total - systemInfo.used < share.size) {
+      if (
+        systemInfo &&
+        systemInfo.total - systemInfo.used < (share.size ?? 0)
+      ) {
         throw new BadRequestException(this.i18n.t("share.notEnoughSpace"));
       }
 
@@ -141,7 +156,7 @@ export class ShareService {
           quotaOwner.id,
         );
 
-        const projectedUsage = activeStorageUsage + share.size;
+        const projectedUsage = activeStorageUsage + projectedBytes;
         if (projectedUsage > quotaLimit) {
           const exceededBytes = projectedUsage - quotaLimit;
           const exceededSize = byteToHumanSizeString(exceededBytes);

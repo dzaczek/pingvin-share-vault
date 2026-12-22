@@ -15,7 +15,7 @@ it("checks capacity for both copies and frame overhead on a shared volume", asyn
   await expect(checkCapacity(100, 10000)).rejects.toBeInstanceOf(
     BadRequestException,
   );
-  await expect(checkCapacity(50, 10000)).resolves.toBeUndefined();
+  await expect(checkCapacity(50, 10000)).resolves.toBe(114);
 });
 it("serializes writes and releases the lock after failure", async () => {
   await expect(

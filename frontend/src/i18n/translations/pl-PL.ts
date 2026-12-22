@@ -1,4 +1,5 @@
 export default {
+  "sealed.badge": "Zaszyfrowany",
   "admin.users.edit.permissions.allow-encrypted": "Zezwalaj na szyfrowane udziały",
   "admin.users.edit.permissions.allow-encrypted.description": "Opcja dla zalogowanych nadawców korzystających z lokalnego dysku. Wymaga ClamAV.",
   "sealed.enable": "Szyfruj pliki",

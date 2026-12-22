@@ -86,6 +86,7 @@ export type UserOverview = {
     scanStatus: string;
     blocked: boolean;
     removedReason: string | null;
+    encrypted: boolean;
     passwordProtected: boolean;
     maxViews: number | null;
   }[];

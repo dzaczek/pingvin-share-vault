@@ -72,6 +72,7 @@ const data: UserOverview = {
       scanStatus: "CLEAN",
       blocked: false,
       removedReason: null,
+      encrypted: true,
       passwordProtected: true,
       maxViews: 10,
     },
@@ -119,6 +120,7 @@ describe("admin user page", () => {
     expect(screen.getByText("4 failed logins in 30 days")).toBeInTheDocument();
     // a share that never expires
     expect(screen.getByText("live-share")).toBeInTheDocument();
+    expect(screen.getByText("Encrypted")).toBeInTheDocument();
     expect(screen.getByText("∞")).toBeInTheDocument();
     expect(screen.getByText("2 / 10")).toBeInTheDocument();
   });

@@ -1,3 +1,4 @@
+import EncryptedBadge from "../../share/EncryptedBadge";
 import {
   ActionIcon,
   Anchor,
@@ -435,6 +436,7 @@ const ManageShareTable = ({
                       ) : (
                         <Text c="dimmed">Brak ID</Text>
                       )}
+                      {share.encrypted && <EncryptedBadge />}
                     </Table.Td>
                     <Table.Td>
                       <ScanStatusIcon
@@ -500,11 +502,7 @@ const ManageShareTable = ({
                     )}
                     <Table.Td>
                       <Group justify="flex-end" wrap="nowrap">
-                        {share.encrypted ? (
-                          <span title={t("sealed.missing")}>
-                            {t("sealed.title")}
-                          </span>
-                        ) : (
+                        {!share.encrypted && (
                           <>
                             <HoverTip label={t("common.button.info")}>
                               <ActionIcon

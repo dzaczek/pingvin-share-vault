@@ -1,3 +1,4 @@
+import EncryptedBadge from "../../components/share/EncryptedBadge";
 import { byteToHumanSizeString } from "../../utils/fileSize.util";
 import {
   ActionIcon,
@@ -110,7 +111,7 @@ const MyShares = () => {
                   <Table.Tr key={share.id}>
                     <Table.Td>
                       <Group gap="xs">
-                        {share.id}{" "}
+                        {share.id} {share.encrypted && <EncryptedBadge />}
                         {share.security?.passwordProtected && (
                           <HoverTip label="Password Protected">
                             <span style={{ display: "inline-flex" }}>
@@ -175,11 +176,7 @@ const MyShares = () => {
                     </Table.Td>
                     <Table.Td>
                       <Group justify="flex-end">
-                        {share.encrypted ? (
-                          <span title={t("sealed.missing")}>
-                            {t("sealed.title")}
-                          </span>
-                        ) : (
+                        {!share.encrypted && (
                           <>
                             <Link href={`/share/${share.id}/edit`}>
                               <HoverTip label={t("account.shares.button.edit")}>

@@ -16,6 +16,14 @@ Use a separate database and data volume. This branch adds SQLite columns for the
 
 3. In **Admin → Users**, grant both share creation and **Allow encrypted shares**. A sender selects **Encrypt files** for a new regular share. Existing share passwords and expiration still apply. Copy the full link after scanning and deliver it manually. Closing the page loses the sender's copy. Revocation prevents new uploads and publication of in-progress transfers. It does not recall links already delivered.
 
+## Quarantine limits and labels
+
+The sender's share size limit (or the instance maximum when unset) is a combined budget for all of that sender's encrypted uploads awaiting a scan. The account's remaining storage quota also applies. Both limits use stored bytes, including 64 bytes per frame. The temporary clear copy consumes disk space but is never billed twice. For example, with a 1 GiB share limit and 600 MiB awaiting a scan, up to 424 MiB of stored data can enter quarantine if the account and disk have enough room.
+
+Creation checks an estimate from the declared size. It does not reserve space. Each chunk is checked against current usage, including unfinished files. Multiple files can require more frames than the initial estimate. Successful scans release the quarantine budget while the encrypted files still count toward account storage. The application cannot enlarge a temporary volume or raise ClamAV limits.
+
+A violet lock badge marked **Encrypted** identifies encrypted shares in the sender and administrator lists, account details, upload status and download view. Password protection and scan status are separate indicators.
+
 ## Privacy and integrity
 
 The browser generates a new 256-bit AES-GCM key per share. The sender transfers roughly twice the file size. The server and TLS-terminating proxies can see the clear copy during upload. This is **not end-to-end encryption**. Avoid body logging, caching or disk spooling by intermediary proxies. Deletion unlinks temporary files and does not guarantee forensic erasure.

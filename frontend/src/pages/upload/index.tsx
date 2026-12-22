@@ -1,3 +1,4 @@
+import EncryptedBadge from "../../components/share/EncryptedBadge";
 import { sendEncrypted } from "../../services/encryptedShare";
 import { consumeSharedFiles } from "../../utils/shareTarget.util";
 import {
@@ -438,6 +439,7 @@ const Upload = ({
     return (
       <Paper p="lg" mx="auto" maw={620} withBorder>
         <Stack>
+          <EncryptedBadge />
           <Title order={3}>
             {t(scanning ? "sealed.scan" : "sealed.ready")}
           </Title>

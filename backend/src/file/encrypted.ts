@@ -37,6 +37,7 @@ export async function checkCapacity(bytes: number, limit: number) {
     throw new BadRequestException(
       "Insufficient space for encrypted upload and scan",
     );
+  return stored;
 }
 export function quarantine(share: Identity) {
   return join(

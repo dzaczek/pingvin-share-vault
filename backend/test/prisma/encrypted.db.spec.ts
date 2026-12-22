@@ -30,11 +30,11 @@ const local = new LocalFileService(
   { t: (k: string) => k } as never,
 );
 const userId = randomUUID();
-const upload = async () => {
+const upload = async (creatorId = userId) => {
   const id = randomUUID(),
     file = randomUUID();
   const share = await db.share.create({
-    data: { id, encrypted: true, creatorId: userId, expiration: new Date(0) },
+    data: { id, encrypted: true, creatorId, expiration: new Date(0) },
   });
   await mkdir(join(SHARE_DIRECTORY, id));
   const send = (index: number, text: string, encrypted = true) =>
@@ -106,6 +106,81 @@ it("rejects unpaired writes and preserves offsets on retries", async () => {
   await scanner("offline").cleanEncrypted(true);
   expect(existsSync(quarantine(share))).toBe(false);
   expect(existsSync(join(SHARE_DIRECTORY, id))).toBe(false);
+});
+describe("encrypted quarantine budget", () => {
+  const limits = (
+    shareSizeLimit: string | null,
+    storageQuotaLimit: string | null,
+  ) =>
+    db.user.update({
+      where: { id: userId },
+      data: { shareSizeLimit, storageQuotaLimit },
+    });
+  afterEach(async () => {
+    await limits(null, null);
+    await scanner("offline").cleanEncrypted(true);
+  });
+
+  it.each([
+    ["134", null],
+    [null, "134"],
+  ])(
+    "shares the budget across parallel uploads (%s, %s)",
+    async (limit, quota) => {
+      await limits(limit, quota);
+      const uploads = [await upload(), await upload()];
+      const results = await Promise.allSettled(
+        uploads.map((u) => u.send(0, "hello")),
+      );
+      expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      expect(results.find((r) => r.status === "rejected")).toMatchObject({
+        reason: { status: 413 },
+      });
+      const winner = results.findIndex((r) => r.status === "fulfilled");
+      expect(existsSync(quarantine(uploads[1 - winner].share))).toBe(false);
+      await uploads[winner].send(1, "!");
+      await expect(uploads[1 - winner].send(0, "hello")).rejects.toMatchObject({
+        status: 413,
+      });
+      await scanner("offline").cleanEncrypted(true);
+      await (await upload()).send(0, "hello");
+    },
+  );
+
+  it("keeps quarantine budgets independent across accounts", async () => {
+    await limits("69", "69");
+    const id = randomUUID();
+    await db.user.create({
+      data: {
+        id,
+        username: id,
+        email: id + "@example.org",
+        isActivated: true,
+        allowEncryptedShare: true,
+        shareSizeLimit: "69",
+        storageQuotaLimit: "69",
+      },
+    });
+    try {
+      await (await upload(id)).send(0, "hello");
+      await (await upload()).send(0, "hello");
+    } finally {
+      await scanner("offline").cleanEncrypted(true);
+      await db.user.delete({ where: { id } });
+    }
+  });
+
+  it("rechecks quota and charges each completed file just once", async () => {
+    const first = await upload();
+    await first.send(0, "hello");
+    await limits(null, "133");
+    await expect(first.send(1, "!")).rejects.toMatchObject({ status: 413 });
+    await limits(null, "203");
+    await first.send(1, "!");
+    const second = await upload();
+    await second.send(0, "hello");
+    await expect(second.send(1, "!")).rejects.toMatchObject({ status: 413 });
+  });
 });
 it.each(["clean", "infected", "offline", "revoked"])(
   "processes a %s verdict before publication",
