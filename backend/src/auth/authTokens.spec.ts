@@ -220,3 +220,59 @@ describe("getIdOfCurrentUser", () => {
     expect(prisma.refreshToken.findFirst).not.toHaveBeenCalled();
   });
 });
+
+describe("signing up", () => {
+  it("answers without the password hash or other secrets", async () => {
+    const authService = {
+      signUp: jest.fn().mockResolvedValue({
+        accessToken: "access",
+        refreshToken: "refresh",
+        user: {
+          id: "u1",
+          email: "someone@example.com",
+          password: "$argon2id$hash",
+          totpSecret: "totp",
+          activationToken: "activation",
+        },
+      }),
+      addTokensToResponse: jest.fn(),
+    };
+    const controller = new AuthController(
+      authService as any,
+      {} as any,
+      { get: () => true } as any,
+      {} as any,
+      {} as any,
+    );
+
+    const body: any = await controller.signUp(
+      {} as any,
+      { ip: "ip" } as any,
+      {} as any,
+    );
+
+    expect(body).toMatchObject({
+      accessToken: "access",
+      refreshToken: "refresh",
+      user: { id: "u1", email: "someone@example.com" },
+    });
+    expect(JSON.stringify(body)).not.toMatch(/argon2id|totp"|"activation"/);
+  });
+
+  it("still reports that the address has to be verified", async () => {
+    const controller = new AuthController(
+      {
+        signUp: jest.fn().mockResolvedValue({ verificationRequired: true }),
+        addTokensToResponse: jest.fn(),
+      } as any,
+      {} as any,
+      { get: () => true } as any,
+      {} as any,
+      {} as any,
+    );
+
+    expect(
+      await controller.signUp({} as any, { ip: "ip" } as any, {} as any),
+    ).toEqual({ verificationRequired: true });
+  });
+});

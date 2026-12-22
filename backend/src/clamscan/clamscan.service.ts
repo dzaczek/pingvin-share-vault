@@ -108,6 +108,9 @@ export class ClamScanService {
           String((await fs.promises.stat(source)).size) !== file.plainSize
         )
           throw new Error();
+        // clamd gives no verdict for an empty stream, and there is nothing
+        // in it to scan
+        if (file.plainSize === "0") continue;
         const result = await this.scanFile(scanner, () =>
           fs.createReadStream(source),
         );

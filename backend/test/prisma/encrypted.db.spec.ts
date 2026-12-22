@@ -213,3 +213,29 @@ it.each(["clean", "infected", "offline", "revoked"])(
     }
   },
 );
+
+// clamd has no verdict for an empty stream, clamscan reports null for it
+it.each(["clean", "infected"])(
+  "publishes an empty file only next to %s files",
+  async (verdict) => {
+    const { id, share, send } = await upload();
+    await send(0, "hello");
+    await send(1, "!");
+    await local.create(
+      Buffer.alloc(28, 1).toString("base64"),
+      { index: 0, total: 1, encrypted: true },
+      { id: randomUUID(), name: "empty" },
+      id,
+    );
+    const locked = await db.share.update({
+      where: { id },
+      data: { uploadLocked: true },
+      include: { files: true },
+    });
+    expect(locked.files.map((f) => f.plainSize).sort()).toEqual(["0", "6"]);
+    await scanner(verdict).scanEncrypted(locked);
+    const result = await db.share.findUnique({ where: { id } });
+    expect(result?.scanStatus).toBe(verdict === "clean" ? "CLEAN" : undefined);
+    expect(existsSync(quarantine(share))).toBe(false);
+  },
+);
