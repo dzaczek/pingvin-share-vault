@@ -8,7 +8,11 @@ import { OAuthProvider, OAuthToken } from "./oauthProvider.interface";
 export class DiscordProvider implements OAuthProvider<DiscordToken> {
   constructor(private config: ConfigService) {}
 
-  getAuthEndpoint(state: string): Promise<string> {
+  getAuthEndpoint(
+    state: string,
+    redirectUri = this.config.get("general.appUrl") +
+      "/api/oauth/callback/discord",
+  ): Promise<string> {
     let scope = "identify email";
     if (this.config.get("oauth.discord-limitedGuild")) {
       scope += " guilds";
@@ -17,8 +21,7 @@ export class DiscordProvider implements OAuthProvider<DiscordToken> {
       "https://discord.com/api/oauth2/authorize?" +
         new URLSearchParams({
           client_id: this.config.get("oauth.discord-clientId"),
-          redirect_uri:
-            this.config.get("general.appUrl") + "/api/oauth/callback/discord",
+          redirect_uri: redirectUri,
           response_type: "code",
           state,
           scope,
@@ -37,7 +40,11 @@ export class DiscordProvider implements OAuthProvider<DiscordToken> {
     );
   }
 
-  async getToken(query: OAuthCallbackDto): Promise<OAuthToken<DiscordToken>> {
+  async getToken(
+    query: OAuthCallbackDto,
+    redirectUri = this.config.get("general.appUrl") +
+      "/api/oauth/callback/discord",
+  ): Promise<OAuthToken<DiscordToken>> {
     const res = await fetch("https://discord.com/api/v10/oauth2/token", {
       method: "post",
       headers: {
@@ -47,11 +54,12 @@ export class DiscordProvider implements OAuthProvider<DiscordToken> {
       body: new URLSearchParams({
         code: query.code,
         grant_type: "authorization_code",
-        redirect_uri:
-          this.config.get("general.appUrl") + "/api/oauth/callback/discord",
+        redirect_uri: redirectUri,
       }),
     });
+    if (!res.ok) throw new ErrorPageException("invalid_token");
     const token = (await res.json()) as DiscordToken;
+    if (!token?.access_token) throw new ErrorPageException("invalid_token");
     return {
       accessToken: token.access_token,
       refreshToken: token.refresh_token,
@@ -70,6 +78,7 @@ export class DiscordProvider implements OAuthProvider<DiscordToken> {
         Authorization: `${token.tokenType || "Bearer"} ${token.accessToken}`,
       },
     });
+    if (!res.ok) throw new ErrorPageException("cannot_get_user_info");
     const user = (await res.json()) as DiscordUser;
     if (user.verified === false) {
       throw new ErrorPageException("unverified_account", undefined, [
@@ -92,7 +101,6 @@ export class DiscordProvider implements OAuthProvider<DiscordToken> {
       providerUsername: user.global_name ?? user.username,
       email: user.email,
       emailVerified: user.verified === true,
-      idToken: `discord:${token.idToken}`,
     };
   }
 

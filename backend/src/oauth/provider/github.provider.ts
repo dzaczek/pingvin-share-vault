@@ -9,35 +9,43 @@ import { OAuthProvider, OAuthToken } from "./oauthProvider.interface";
 export class GitHubProvider implements OAuthProvider<GitHubToken> {
   constructor(private config: ConfigService) {}
 
-  getAuthEndpoint(state: string): Promise<string> {
+  getAuthEndpoint(
+    state: string,
+    redirectUri = this.config.get("general.appUrl") +
+      "/api/oauth/callback/github",
+  ): Promise<string> {
     return Promise.resolve(
       "https://github.com/login/oauth/authorize?" +
         new URLSearchParams({
           client_id: this.config.get("oauth.github-clientId"),
-          redirect_uri:
-            this.config.get("general.appUrl") + "/api/oauth/callback/github",
+          redirect_uri: redirectUri,
           state: state,
           scope: "user:email",
         }).toString(),
     );
   }
 
-  async getToken(query: OAuthCallbackDto): Promise<OAuthToken<GitHubToken>> {
-    const res = await fetch(
-      "https://github.com/login/oauth/access_token?" +
-        new URLSearchParams({
-          client_id: this.config.get("oauth.github-clientId"),
-          client_secret: this.config.get("oauth.github-clientSecret"),
-          code: query.code,
-        }).toString(),
-      {
-        method: "post",
-        headers: {
-          Accept: "application/json",
-        },
+  async getToken(
+    query: OAuthCallbackDto,
+    redirectUri = this.config.get("general.appUrl") +
+      "/api/oauth/callback/github",
+  ): Promise<OAuthToken<GitHubToken>> {
+    const res = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-    );
+      body: new URLSearchParams({
+        client_id: this.config.get("oauth.github-clientId"),
+        client_secret: this.config.get("oauth.github-clientSecret"),
+        code: query.code,
+        redirect_uri: redirectUri,
+      }),
+    });
+    if (!res.ok) throw new ErrorPageException("invalid_token");
     const token = (await res.json()) as GitHubToken;
+    if (!token?.access_token) throw new ErrorPageException("invalid_token");
     return {
       accessToken: token.access_token,
       tokenType: token.token_type,
@@ -47,7 +55,11 @@ export class GitHubProvider implements OAuthProvider<GitHubToken> {
   }
 
   async getUserInfo(token: OAuthToken<GitHubToken>): Promise<OAuthSignInDto> {
-    if (!token.scope.includes("user:email")) {
+    if (
+      !token.scope
+        ?.split(/[,\s]+/)
+        .some((scope) => scope === "user:email" || scope === "user")
+    ) {
       throw new ErrorPageException("no_email", undefined, ["provider_github"]);
     }
     const user = await this.getGitHubUser(token);
@@ -63,7 +75,6 @@ export class GitHubProvider implements OAuthProvider<GitHubToken> {
       email,
       // getGitHubEmail only returns a verified address
       emailVerified: true,
-      idToken: `github:${token.idToken}`,
     };
   }
 
@@ -76,18 +87,20 @@ export class GitHubProvider implements OAuthProvider<GitHubToken> {
         Authorization: `${token.tokenType ?? "Bearer"} ${token.accessToken}`,
       },
     });
+    if (!res.ok) throw new ErrorPageException("cannot_get_user_info");
     return (await res.json()) as GitHubUser;
   }
 
   private async getGitHubEmail(
     token: OAuthToken<GitHubToken>,
   ): Promise<string | undefined> {
-    const res = await fetch("https://api.github.com/user/public_emails", {
+    const res = await fetch("https://api.github.com/user/emails", {
       headers: {
         Accept: "application/vnd.github+json",
         Authorization: `${token.tokenType ?? "Bearer"} ${token.accessToken}`,
       },
     });
+    if (!res.ok) throw new ErrorPageException("cannot_get_user_info");
     const emails = (await res.json()) as GitHubEmail[];
     return emails.find((e) => e.primary && e.verified)?.email;
   }
