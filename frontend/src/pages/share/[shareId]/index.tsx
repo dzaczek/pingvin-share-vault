@@ -1,3 +1,4 @@
+import SealedDownloads from "../../../components/share/SealedDownloads";
 import {
   ActionIcon,
   Box,
@@ -180,6 +181,8 @@ const Share = ({ shareId }: { shareId: string }) => {
   useEffect(() => {
     getFiles();
   }, []);
+
+  if (share?.encrypted) return <SealedDownloads share={share} />;
 
   if (isRestricted) {
     return (

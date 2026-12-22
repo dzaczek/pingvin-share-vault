@@ -39,7 +39,13 @@ export class UserController {
     if (!user) return null;
     const userDTO = new UserDTO().from(user);
     userDTO.hasPassword = !!user.password;
-    return userDTO;
+    return {
+      ...userDTO,
+      canEncrypt:
+        !!user.allowEncryptedShare &&
+        user.allowShare &&
+        !this.config.get("s3.enabled"),
+    };
   }
 
   @Patch("me")

@@ -88,3 +88,29 @@ it("applies a temporary limit after ten different API misses", async () => {
     true,
   ]);
 });
+
+// an image in a shared file, or a gallery whose share is gone, makes the
+// browser of an innocent visitor ask for these paths
+it.each(["same-origin", "same-site"])(
+  "does not score requests a page of this instance sent (%s)",
+  async (site) => {
+    const { visit, service, create } = await fixture();
+    const headers = { "sec-fetch-site": site };
+    expect(visit("/api/.env", headers).next).toHaveBeenCalled();
+    for (let n = 0; n < 40; n++) {
+      const { res } = visit("/api/shares/gone/files/" + n, headers);
+      res.statusCode = 404;
+      res.emit("finish");
+    }
+    expect(create).not.toHaveBeenCalled();
+    expect(service.denied(client)).toBe(false);
+  },
+);
+it.each([{}, { "sec-fetch-site": "none" }])(
+  "still scores a probe that no page sent (%j)",
+  async (headers) => {
+    const { visit, service } = await fixture();
+    visit("/api/.env", headers);
+    expect(service.denied(client)).toBe(true);
+  },
+);

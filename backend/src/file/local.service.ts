@@ -1,3 +1,5 @@
+import { pendingEncryptedUsage, withOwnerQuota } from "./quarantineQuota";
+import { frame, appendPair, overhead, requireSender } from "./encrypted";
 import {
   BadRequestException,
   HttpException,
@@ -38,7 +40,7 @@ export class LocalFileService {
 
   async create(
     data: string,
-    chunk: { index: number; total: number },
+    chunk: { index: number; total: number; encrypted?: boolean },
     file: { id?: string; name: string },
     shareId: string,
   ) {
@@ -57,135 +59,178 @@ export class LocalFileService {
       },
     });
 
+    if (!share) throw new NotFoundException();
     if (share.uploadLocked)
       throw new BadRequestException(this.i18n.t("file.alreadyCompleted"));
 
-    let diskFileSize: number;
-    try {
-      diskFileSize = (
-        await fs.stat(`${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`)
-      ).size;
-    } catch {
-      diskFileSize = 0;
+    if (!!share.encrypted !== !!chunk.encrypted)
+      throw new BadRequestException("Upload format mismatch");
+    if (share.encrypted) requireSender(share.creator);
+    const raw = Buffer.from(data, "base64");
+    const pair = share.encrypted
+      ? frame(
+          raw,
+          chunk.index,
+          chunk.total,
+          Number(this.config.get("share.chunkSize")),
+        )
+      : null;
+    const buffer = pair?.stored ?? raw;
+    if (pair && share.files.some((f) => f.id === file.id)) {
+      if (chunk.index === chunk.total - 1) return file;
+      throw new BadRequestException("File already stored");
     }
+    const owner = share.reverseShare?.creator ?? share.creator;
+    const target = this.getSafeFilePath(shareId, file.id);
+    const partial = this.getSafeFilePath(shareId, `${file.id}.tmp-chunk`);
+    const write = async () => {
+      let diskFileSize: number;
+      try {
+        diskFileSize = (await fs.stat(partial)).size;
+      } catch {
+        diskFileSize = 0;
+      }
 
-    // If the sent chunk index and the expected chunk index doesn't match throw an error
-    const chunkSize = this.config.get("share.chunkSize");
-    const expectedChunkIndex = Math.ceil(diskFileSize / chunkSize);
+      // If the sent chunk index and the expected chunk index doesn't match throw an error
+      const chunkSize = pair
+        ? pair.capacity + overhead
+        : this.config.get("share.chunkSize");
+      const expectedChunkIndex = Math.ceil(diskFileSize / chunkSize);
 
-    if (expectedChunkIndex != chunk.index)
-      throw new BadRequestException({
-        message: this.i18n.t("file.unexpectedChunk"),
-        error: "unexpected_chunk_index",
-        expectedChunkIndex,
-      });
+      if (expectedChunkIndex != chunk.index)
+        throw new BadRequestException({
+          message: this.i18n.t("file.unexpectedChunk"),
+          error: "unexpected_chunk_index",
+          expectedChunkIndex,
+        });
 
-    const buffer = Buffer.from(data, "base64");
+      if (pair && diskFileSize !== chunk.index * chunkSize)
+        throw new BadRequestException("Invalid offset");
 
-    // Check if there is enough space on the server
-    const space = await fs.statfs(SHARE_DIRECTORY);
-    const availableSpace = space.bavail * space.bsize;
-    if (availableSpace < buffer.byteLength) {
-      throw new InternalServerErrorException(
-        this.i18n.t("file.notEnoughSpace"),
+      // Check if there is enough space on the server
+      const space = await fs.statfs(SHARE_DIRECTORY);
+      const availableSpace = space.bavail * space.bsize;
+      if (availableSpace < buffer.byteLength) {
+        throw new InternalServerErrorException(
+          this.i18n.t("file.notEnoughSpace"),
+        );
+      }
+
+      // Check if share size limit is exceeded
+      const fileSizeSum = share.files.reduce(
+        (n, { size }) => n + parseInt(size),
+        0,
       );
-    }
 
-    // Check if share size limit is exceeded
-    const fileSizeSum = share.files.reduce(
-      (n, { size }) => n + parseInt(size),
-      0,
-    );
-
-    // partial uploads of the share's other files count too, otherwise files
-    // uploading at the same time each see room for themselves
-    const otherPartials = await this.otherPartialUploadsSize(shareId, file.id);
-    const shareSizeSum =
-      fileSizeSum + otherPartials + diskFileSize + buffer.byteLength;
-
-    const limit = getShareSizeLimit(share, this.config.get("share.maxSize"));
-    if (shareSizeSum > limit) {
-      throw new HttpException(
-        this.i18n.t("file.maxSizeExceeded"),
-        HttpStatus.PAYLOAD_TOO_LARGE,
+      // partial uploads of the share's other files count too, otherwise files
+      // uploading at the same time each see room for themselves
+      const otherPartials = await this.otherPartialUploadsSize(
+        shareId,
+        file.id,
       );
-    }
+      const shareSizeSum =
+        fileSizeSum + otherPartials + diskFileSize + buffer.byteLength;
 
-    const quotaOwner = share.reverseShare
-      ? share.reverseShare.creator
-      : share.creator;
-    const quotaOwnerId = share.reverseShare
-      ? share.reverseShare.creatorId
-      : share.creatorId;
-
-    if (quotaOwnerId && quotaOwner?.storageQuotaLimit) {
-      const quotaLimit = parseInt(quotaOwner.storageQuotaLimit);
-      const activeStorageUsage = await getUserActiveStorageUsage(
-        this.prisma,
-        quotaOwnerId,
-      );
-      const projectedUsage =
-        activeStorageUsage + otherPartials + diskFileSize + buffer.byteLength;
-
-      if (projectedUsage > quotaLimit) {
-        const exceededBytes = projectedUsage - quotaLimit;
-        const exceededSize = byteToHumanSizeString(exceededBytes);
+      const limit = getShareSizeLimit(share, this.config.get("share.maxSize"));
+      const pending =
+        owner && (pair || owner.storageQuotaLimit)
+          ? await pendingEncryptedUsage(this.prisma, owner.id, shareId)
+          : { partial: 0, total: 0 };
+      if (shareSizeSum + (pair ? pending.total : 0) > limit) {
         throw new HttpException(
-          share.reverseShare
-            ? this.i18n.t("file.reverseShareQuotaExceeded", {
-                args: { exceededSize },
-              })
-            : this.i18n.t("file.storageQuotaExceeded", {
-                args: { exceededSize },
-              }),
+          this.i18n.t("file.maxSizeExceeded"),
           HttpStatus.PAYLOAD_TOO_LARGE,
         );
       }
-    }
 
-    await fs.appendFile(
-      `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
-      buffer,
-    );
+      const quotaOwner = share.reverseShare
+        ? share.reverseShare.creator
+        : share.creator;
+      const quotaOwnerId = share.reverseShare
+        ? share.reverseShare.creatorId
+        : share.creatorId;
 
-    const isLastChunk = chunk.index == chunk.total - 1;
-    if (isLastChunk) {
-      // The lock was read when this chunk arrived. Completing the share in
-      // the meantime locks it before the virus scan lists the files, so a
-      // file landing now would never be scanned. A file already at this id
-      // was scanned, it must not be swapped for other bytes either.
-      const target = this.getSafeFilePath(shareId, file.id);
-      const current = await this.prisma.share.findUnique({
-        where: { id: shareId },
-        select: { uploadLocked: true },
-      });
-      if (current?.uploadLocked || existsSync(target)) {
-        await fs.rm(`${target}.tmp-chunk`, { force: true });
-        throw new BadRequestException(
-          this.i18n.t(
-            current?.uploadLocked ? "file.alreadyCompleted" : "file.nameInUse",
-          ),
+      if (quotaOwnerId && quotaOwner?.storageQuotaLimit) {
+        const quotaLimit = parseInt(quotaOwner.storageQuotaLimit);
+        const activeStorageUsage = await getUserActiveStorageUsage(
+          this.prisma,
+          quotaOwnerId,
         );
+        const projectedUsage =
+          activeStorageUsage +
+          pending.partial +
+          otherPartials +
+          diskFileSize +
+          buffer.byteLength;
+
+        if (projectedUsage > quotaLimit) {
+          const exceededBytes = projectedUsage - quotaLimit;
+          const exceededSize = byteToHumanSizeString(exceededBytes);
+          throw new HttpException(
+            share.reverseShare
+              ? this.i18n.t("file.reverseShareQuotaExceeded", {
+                  args: { exceededSize },
+                })
+              : this.i18n.t("file.storageQuotaExceeded", {
+                  args: { exceededSize },
+                }),
+            HttpStatus.PAYLOAD_TOO_LARGE,
+          );
+        }
       }
 
-      await fs.rename(
-        `${SHARE_DIRECTORY}/${shareId}/${file.id}.tmp-chunk`,
-        `${SHARE_DIRECTORY}/${shareId}/${file.id}`,
-      );
-      const fileSize = (
-        await fs.stat(`${SHARE_DIRECTORY}/${shareId}/${file.id}`)
-      ).size;
-      await this.prisma.file.create({
-        data: {
-          id: file.id,
-          name: file.name,
-          size: fileSize.toString(),
-          share: { connect: { id: shareId } },
-        },
-      });
-    }
+      if (pair)
+        await appendPair(
+          share,
+          file.id,
+          chunk.index * pair.capacity,
+          pair.clear,
+          buffer,
+          partial,
+        );
+      else await fs.appendFile(partial, buffer);
 
-    return file;
+      const isLastChunk = chunk.index == chunk.total - 1;
+      if (isLastChunk) {
+        // The lock was read when this chunk arrived. Completing the share in
+        // the meantime locks it before the virus scan lists the files, so a
+        // file landing now would never be scanned. A file already at this id
+        // was scanned, it must not be swapped for other bytes either.
+        const current = await this.prisma.share.findUnique({
+          where: { id: shareId },
+          select: { uploadLocked: true },
+        });
+        if (current?.uploadLocked || existsSync(target)) {
+          await fs.rm(partial, { force: true });
+          throw new BadRequestException(
+            this.i18n.t(
+              current?.uploadLocked
+                ? "file.alreadyCompleted"
+                : "file.nameInUse",
+            ),
+          );
+        }
+
+        await fs.rename(partial, target);
+        const fileSize = (await fs.stat(target)).size;
+        await this.prisma.file.create({
+          data: {
+            id: file.id,
+            name: file.name,
+            size: fileSize.toString(),
+            ...(pair
+              ? { plainSize: String(fileSize - overhead * chunk.total) }
+              : {}),
+            share: { connect: { id: shareId } },
+          },
+        });
+      }
+
+      return file;
+    };
+    return owner && (pair || owner.storageQuotaLimit)
+      ? withOwnerQuota(owner.id, write)
+      : write();
   }
 
   async get(
@@ -274,10 +319,14 @@ export class LocalFileService {
   }
 
   private getSafeFilePath(shareId: string, fileId: string): string {
-    const baseDir = resolve(SHARE_DIRECTORY, shareId);
+    const root = resolve(SHARE_DIRECTORY);
+    const baseDir = resolve(root, shareId);
     const resolvedPath = resolve(baseDir, fileId);
 
-    if (!resolvedPath.startsWith(baseDir + sep)) {
+    if (
+      !baseDir.startsWith(root + sep) ||
+      !resolvedPath.startsWith(baseDir + sep)
+    ) {
       throw new BadRequestException(this.i18n.t("file.invalidIdFormat"));
     }
 

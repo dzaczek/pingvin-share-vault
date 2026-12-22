@@ -1,0 +1,3 @@
+ALTER TABLE "User" ADD COLUMN "allowEncryptedShare" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Share" ADD COLUMN "encrypted" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "File" ADD COLUMN "plainSize" TEXT;

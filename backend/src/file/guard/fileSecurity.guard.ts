@@ -51,6 +51,15 @@ export class FileSecurityGuard extends ShareSecurityGuard {
       },
     });
 
+    if (
+      share?.encrypted &&
+      (!share.uploadLocked ||
+        share.scanStatus !== "CLEAN" ||
+        !request.params.fileId ||
+        (request.query?.download !== undefined &&
+          request.query.download !== "true"))
+    )
+      throw new NotFoundException();
     if (!share || share.removedReason)
       throw new NotFoundException(this._i18n.t("file.notFound"));
 

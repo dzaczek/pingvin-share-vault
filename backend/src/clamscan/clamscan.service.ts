@@ -1,3 +1,6 @@
+import { Cron } from "@nestjs/schedule";
+import { Share, File as StoredFile } from "@prisma/client";
+import { quarantine, purge, exclusive } from "../file/encrypted";
 import { Injectable, Logger } from "@nestjs/common";
 import * as NodeClam from "clamscan";
 import * as fs from "fs";
@@ -81,6 +84,124 @@ export class ClamScanService {
         await new Promise((r) => setTimeout(r, SCAN_RETRY_DELAY_MS));
     }
     return { isInfected: false, failed: true };
+  }
+
+  // Only an explicit clean verdict for every clear copy may publish a share.
+  async scanEncrypted(share: Share & { files: StoredFile[] }) {
+    const identity = {
+      id: share.id,
+      createdAt: share.createdAt,
+      encrypted: true,
+      scanStatus: "PENDING",
+      uploadLocked: true,
+    };
+    let status = "FAILED";
+    try {
+      const scanner = await this.getClamScan();
+      if (!scanner || !share.files.length) throw new Error();
+      const names = await fs.promises.readdir(quarantine(share));
+      if (names.length !== share.files.length) throw new Error();
+      for (const file of share.files) {
+        const source = path.join(quarantine(share), file.id);
+        if (
+          !names.includes(file.id) ||
+          String((await fs.promises.stat(source)).size) !== file.plainSize
+        )
+          throw new Error();
+        // clamd gives no verdict for an empty stream, and there is nothing
+        // in it to scan
+        if (file.plainSize === "0") continue;
+        const result = await this.scanFile(scanner, () =>
+          fs.createReadStream(source),
+        );
+        if (result.isInfected) status = "INFECTED";
+        if (result.failed || result.isInfected) throw new Error();
+      }
+      await purge(share);
+      const published = await this.prisma.share.updateMany({
+        where: {
+          ...identity,
+          blockedAt: null,
+          removedReason: null,
+          creator: {
+            isActivated: true,
+            allowShare: true,
+            allowEncryptedShare: true,
+          },
+        },
+        data: { scanStatus: "CLEAN" },
+      });
+      if (published.count === 1) return;
+    } catch {
+      this.logger.warn("Encrypted share not published: " + status);
+    }
+    try {
+      const changed = await this.prisma.share.updateMany({
+        where: identity,
+        data: { scanStatus: status },
+      });
+      if (changed.count) await this.discardEncrypted(share);
+      else await purge(share);
+    } catch {
+      this.logger.error("Encrypted cleanup pending retry");
+    }
+  }
+
+  private async discardEncrypted(share: Share) {
+    await purge(share);
+    await this.fileService.deleteAllFiles(share.id, share.createdAt);
+    await this.prisma.share.deleteMany({
+      where: {
+        id: share.id,
+        createdAt: share.createdAt,
+        encrypted: true,
+        scanStatus: { not: "CLEAN" },
+      },
+    });
+  }
+
+  // This storage backend runs one application process per volume. An
+  // interrupted paired upload cannot be resumed without its browser key.
+  async onApplicationBootstrap() {
+    await this.cleanEncrypted(true);
+  }
+
+  @Cron("*/10 * * * *", { waitForCompletion: true })
+  async sweepEncrypted() {
+    await this.cleanEncrypted(false);
+  }
+
+  async cleanEncrypted(startup: boolean) {
+    const stale = new Date(Date.now() - 3600000);
+    const pending = await this.prisma.share.findMany({
+      where: { encrypted: true, scanStatus: { not: "CLEAN" } },
+    });
+    for (const share of pending) {
+      if (
+        !startup &&
+        share.scanStatus === "PENDING" &&
+        (share.uploadLocked || (share.updatedAt ?? share.createdAt) > stale)
+      )
+        continue;
+      try {
+        await exclusive(share.id, async () => {
+          const claimed = await this.prisma.share.updateMany({
+            where: {
+              id: share.id,
+              createdAt: share.createdAt,
+              updatedAt: share.updatedAt,
+              uploadLocked: share.uploadLocked,
+              scanStatus: share.scanStatus,
+              encrypted: true,
+            },
+            data: { uploadLocked: true, scanStatus: "FAILED" },
+          });
+          if (claimed.count) await this.discardEncrypted(share);
+        });
+      } catch {
+        this.logger.warn("Encrypted cleanup pending retry");
+      }
+    }
   }
 
   async check(shareId: string): Promise<{

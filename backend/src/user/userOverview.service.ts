@@ -78,6 +78,7 @@ export class UserOverviewService {
       failedLogins30d,
       shares: user.shares.map((share) => ({
         id: share.id,
+        encrypted: share.encrypted,
         name: share.name,
         createdAt: share.createdAt,
         expiration: share.expiration,

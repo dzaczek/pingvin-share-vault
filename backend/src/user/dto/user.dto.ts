@@ -75,6 +75,11 @@ export class UserDTO {
   @Expose()
   @IsOptional()
   @IsBoolean()
+  allowEncryptedShare?: boolean;
+
+  @Expose()
+  @IsOptional()
+  @IsBoolean()
   allowCreateReverseShares: boolean;
 
   @Expose()

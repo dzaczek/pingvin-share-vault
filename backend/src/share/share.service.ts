@@ -1,3 +1,5 @@
+import { pendingEncryptedUsage } from "../file/quarantineQuota";
+import { requireSender, exclusive, checkCapacity } from "../file/encrypted";
 import {
   BadRequestException,
   ForbiddenException,
@@ -29,7 +31,10 @@ import {
   parseRelativeDateToAbsolute,
 } from "src/utils/date.util";
 import { byteToHumanSizeString } from "src/utils/fileSize.util";
-import { getUserActiveStorageUsage } from "src/utils/storageQuota.util";
+import {
+  getShareSizeLimit,
+  getUserActiveStorageUsage,
+} from "src/utils/storageQuota.util";
 import { SHARE_DIRECTORY } from "../constants";
 import { CreateShareDTO } from "./dto/createShare.dto";
 import { UpdateShareDTO } from "./dto/updateShare.dto";
@@ -78,6 +83,30 @@ export class ShareService {
       (await this.reverseShareService.isValid(reverseShareToken))
         ? await this.reverseShareService.getByToken(reverseShareToken)
         : null;
+    let projectedBytes = share.size ?? 0;
+    if (share.encrypted) {
+      requireSender(user);
+      if (
+        reverseShare ||
+        this.configService.get("s3.enabled") ||
+        share.recipients?.length ||
+        share.security?.restrictToRecipients
+      )
+        throw new BadRequestException(
+          "Encrypted shares require local storage and manual link delivery",
+        );
+      const stored = await checkCapacity(
+        share.size ?? 0,
+        Number(this.config.get("share.chunkSize")),
+      );
+      const pending = await pendingEncryptedUsage(this.prisma, user.id);
+      if (
+        stored + pending.total >
+        getShareSizeLimit({ creator: user }, this.config.get("share.maxSize"))
+      )
+        throw new BadRequestException(this.i18n.t("file.maxSizeExceeded"));
+      projectedBytes = stored + pending.partial;
+    }
     const quotaOwner = reverseShare ? reverseShare.creator : user;
 
     // an upload into someone else's reverse share is their inbound share and
@@ -111,9 +140,12 @@ export class ShareService {
       }
     }
 
-    if (share.size) {
+    if (projectedBytes) {
       const systemInfo = await this.systemService.getSystemInfo();
-      if (systemInfo && systemInfo.total - systemInfo.used < share.size) {
+      if (
+        systemInfo &&
+        systemInfo.total - systemInfo.used < (share.size ?? 0)
+      ) {
         throw new BadRequestException(this.i18n.t("share.notEnoughSpace"));
       }
 
@@ -124,7 +156,7 @@ export class ShareService {
           quotaOwner.id,
         );
 
-        const projectedUsage = activeStorageUsage + share.size;
+        const projectedUsage = activeStorageUsage + projectedBytes;
         if (projectedUsage > quotaLimit) {
           const exceededBytes = projectedUsage - quotaLimit;
           const exceededSize = byteToHumanSizeString(exceededBytes);
@@ -207,6 +239,7 @@ export class ShareService {
     const shareTuple = await this.prisma.share.create({
       data: {
         ...shareData,
+        encrypted: share.encrypted === true,
         expiration: expirationDate,
         creator: { connect: user ? { id: user.id } : undefined },
         security: { create: share.security },
@@ -220,7 +253,10 @@ export class ShareService {
               ].map((email) => ({ email }))
             : [],
         },
-        storageProvider: this.configService.get("s3.enabled") ? "S3" : "LOCAL",
+        storageProvider:
+          !share.encrypted && this.configService.get("s3.enabled")
+            ? "S3"
+            : "LOCAL",
       },
     });
 
@@ -316,7 +352,20 @@ export class ShareService {
     }
   }
 
-  async complete(id: string) {
+  async encryptedStatus(id: string) {
+    const share = await this.prisma.share.findUnique({
+      where: { id },
+      select: { encrypted: true, scanStatus: true, uploadLocked: true },
+    });
+    if (!share?.encrypted || !share.uploadLocked) throw new NotFoundException();
+    return { status: share.scanStatus };
+  }
+
+  async complete(id: string, encrypted = false) {
+    return encrypted ? exclusive(id, () => this.finish(id)) : this.finish(id);
+  }
+
+  private async finish(id: string) {
     const share = await this.prisma.share.findUnique({
       where: { id },
       include: {
@@ -327,6 +376,8 @@ export class ShareService {
       },
     });
 
+    if (!share) throw new NotFoundException();
+    if (share.encrypted) requireSender(share.creator);
     if (await this.isShareCompleted(id))
       throw new BadRequestException(this.i18n.t("share.alreadyCompleted"));
 
@@ -422,6 +473,18 @@ export class ShareService {
       }
     }
 
+    if (share.encrypted) {
+      void this.clamScanService.scanEncrypted(share);
+      this.auditLog.log("SHARE_CREATE", {
+        resourceId: id,
+        metadata: { encrypted: true, files: share.files.length },
+      });
+      return {
+        id: share.id,
+        encrypted: true,
+        notifyReverseShareCreator: undefined,
+      };
+    }
     // Asynchronously create a zip of all files
     if (share.files.length > 1 && this.zipsInBackground())
       void this.createZip(id);
@@ -532,6 +595,7 @@ export class ShareService {
 
     if (!share) throw new NotFoundException(this.i18n.t("share.notFound"));
 
+    if (share.encrypted) throw new ForbiddenException();
     // Reopened in one conditional write, and only the request that actually
     // turned the lock off gives back the reverse share use completing took.
     // Two reopenings at once used to both refund it.
@@ -628,7 +692,12 @@ export class ShareService {
       throw new NotFoundException(this.i18n.t("share.notFound"));
 
     // a zip that failed or was cut short by a restart gets another go
-    if (!share.isZipReady && share._count.files > 1 && this.zipsInBackground())
+    if (
+      !share.encrypted &&
+      !share.isZipReady &&
+      share._count.files > 1 &&
+      this.zipsInBackground()
+    )
       void this.createZip(id);
 
     return share;
@@ -701,6 +770,7 @@ export class ShareService {
 
     if (!share) throw new NotFoundException(this.i18n.t("share.notFound"));
 
+    if (share.encrypted) throw new ForbiddenException();
     // an infected share has already had its files removed, rescanning it
     // would find nothing and quietly mark it clean
     if (share.removedReason || share._count.files === 0)
@@ -727,6 +797,7 @@ export class ShareService {
         include: { security: true },
       }));
 
+    if (currentShare.encrypted) throw new ForbiddenException();
     if (body.security?.password && currentShare.security?.restrictToRecipients)
       throw new BadRequestException(
         "Cannot set a password on a share restricted to recipients.",
