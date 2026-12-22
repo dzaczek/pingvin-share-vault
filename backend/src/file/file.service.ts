@@ -1,4 +1,5 @@
 import { exclusive, purge } from "./encrypted";
+import { inTurn } from "./quarantineQuota";
 import {
   Inject,
   Injectable,
@@ -82,7 +83,9 @@ export class FileService {
       );
     const created = share?.encrypted
       ? await exclusive(shareId, write)
-      : await write();
+      : // each file has to see the ones before it, or files sent at the same
+        // time all fit the share limit
+        await inTurn(`share:${shareId}`, write);
     if (chunk.index == chunk.total - 1)
       void this.auditUpload(shareId, created.id);
     return created;
@@ -180,14 +183,16 @@ export class FileService {
       throw new BadRequestException(this.i18n.t("file.s3NotSupported"));
     }
     const name = this.cleanName(fileName);
-    await this.assertPresignedUploadAllowed(shareId, name);
-    const completed = await this.s3FileService.completePreSignedUpload(
-      shareId,
-      fileId,
-      name,
-      uploadId,
-      parts,
-    );
+    const completed = await inTurn(`share:${shareId}`, async () => {
+      await this.assertPresignedUploadAllowed(shareId, name);
+      return this.s3FileService.completePreSignedUpload(
+        shareId,
+        fileId,
+        name,
+        uploadId,
+        parts,
+      );
+    });
     void this.auditUpload(shareId, completed.id);
     return completed;
   }

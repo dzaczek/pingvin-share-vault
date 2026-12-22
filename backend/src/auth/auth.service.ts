@@ -39,6 +39,9 @@ export class AuthService {
     private auditLog: AuditLogService,
   ) {}
   private readonly logger = new Logger(AuthService.name);
+  // Checked when there is no password to check, so that the time an answer
+  // takes does not tell which accounts exist.
+  private readonly decoyHash = argon.hash(crypto.randomUUID());
 
   async signUp(
     dto: AuthRegisterDTO,
@@ -136,7 +139,11 @@ export class AuthService {
         },
       });
 
-      if (user?.password && (await argon.verify(user.password, dto.password))) {
+      const matches = await argon.verify(
+        user?.password ?? (await this.decoyHash),
+        dto.password,
+      );
+      if (user?.password && matches) {
         if (!user.isActivated) {
           this.auditLog.log("AUTH_LOGIN_FAILED", {
             userId: user.id,
