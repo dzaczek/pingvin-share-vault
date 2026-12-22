@@ -77,3 +77,34 @@ it.each([
   await expect(service.deleteAllFiles("s")).rejects.toThrow();
   expect(send).toHaveBeenCalledTimes(1);
 });
+
+it("never falls back to recorded names after an incomplete page traversal", async () => {
+  const { service, files, send } = build();
+  send
+    .mockResolvedValueOnce({
+      ...first,
+      IsTruncated: true,
+      NextContinuationToken: "page2",
+    })
+    .mockResolvedValueOnce({})
+    .mockRejectedValueOnce(
+      Object.assign(new Error("listing interrupted"), { name: "AccessDenied" }),
+    );
+  await expect(service.deleteAllFiles("s")).rejects.toThrow(
+    "listing interrupted",
+  );
+  expect(files).not.toHaveBeenCalled();
+  expect(send).toHaveBeenCalledTimes(3);
+});
+
+it("reports a failed individual delete when listing is unavailable", async () => {
+  const { service, send } = build();
+  send
+    .mockRejectedValueOnce(Object.assign(new Error(), { name: "AccessDenied" }))
+    .mockRejectedValueOnce(new Error("delete failed"));
+  await expect(service.deleteAllFiles("s")).rejects.toThrow("delete failed");
+  expect(send.mock.calls[1][0].input).toMatchObject({
+    Bucket: "bucket",
+    Key: "root/s/a",
+  });
+});
