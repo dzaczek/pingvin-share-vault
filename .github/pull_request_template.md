@@ -25,6 +25,10 @@ If you answer No and this PR that appears to be fully or largely AI-generated, i
 
 ## How has it been tested?
 
+## Security impact
+
+For changes to permissions, authentication, files, storage or releases, describe the affected rule and its regression test. Update the [threat model](https://github.com/dzaczek/pingvin-share-vault/blob/main/THREAT_MODEL.md) when the rule changes.
+
 ## Screenshots
 
 N/A
